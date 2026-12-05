@@ -2,7 +2,8 @@
 title: "Worklog: 1.7 ASCII Banner bundled fonts"
 description: "Local execution evidence for the six-font browser repair"
 date: "2026-12-05"
-status: "in-progress"
+status: "completed-locally"
+finished: "2026-12-05T12:43:52Z"
 tags:
   - type: worklog
   - domain: [developer, testing]
@@ -83,3 +84,41 @@ Evidence: `/opt/agents/scratch/tmp/ascii-17-manifest.json`,
 `ascii-17-focused-gate2.log` in the same scratch directory.
 
 Gate commit: `test(ascii): qualify bundled fonts in browser (1.7.2)`.
+
+## Gate 1.7.3: Clean qualification and sealed closeout
+
+Gate 1.7.2 commit: `eef1d9699f22b245bdc062a0dedca5bd2699652b`.
+A fresh `git clone --no-hardlinks --single-branch --branch task/1-7-ascii-banner-fonts`
+from the local execution repository created `/opt/agents/scratch/tmp/ascii-17-clean`.
+It has its own dependency installation, not a linked existing node_modules.
+
+Under Node **22.23.5** / npm **12.0.2**:
+
+- `npm ci`: exit 0; 375 packages installed. The install reported two audit
+  advisories (one low, one high); dependency changes are outside this repair.
+- `npm run test`: **67 files / 658 tests passed**, exit 0, no unhandled errors.
+- `npm run build`: exit 0; 27 prerendered routes and metadata generated. The
+  existing application large-chunk notice remains; no bundle warning threshold
+  or unrelated tool changed.
+- `node scripts/ascii-banner-smoke.mjs http://127.0.0.1:4197`: **19/19 passed**,
+  Chromium **156.0.8078.4**, zero page/console errors, zero forbidden requests.
+  The clean checkout remained clean after install/test/build/browser commands.
+
+Clean receipts: `/opt/agents/scratch/tmp/ascii-17-clean-install.log`,
+`ascii-17-clean-test.log`, `ascii-17-clean-build.log`, `ascii-17-clean-browser.json`.
+The review document retains the complete gate-2 request list, chunk names,
+output lengths, mutations, commands and proposed PR body containing `Closes #20`.
+
+Final allowlist verification: dependency manifests/lockfile, workflows, Vite
+configuration, AGENTS.md, routing, registry and the entire tool component are
+unchanged from `dcca9732493fc5bfd659e9d47208aa9b1bb37926`. No source changes follow
+clean qualification. The final commit is the documentation-only 1.7.3 gate;
+resolve its SHA with `git log -1 --format=%H -- work-logs/worklog-2026-12-05-ascii-banner-fonts.md`.
+
+No push, PR operation, merge, deployment or issue closure occurred. Production
+source identity, external edge analytics, live privacy and edition air-gap
+acceptance remain unqualified. No implementation gaps remain in the bounded
+local repair. Operator review is the next integration step.
+
+Sealed 2026-12-05T12:43:52Z. Gate commit:
+`docs(ascii): record local font qualification (1.7.3)`.

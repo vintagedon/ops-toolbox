@@ -2,7 +2,7 @@
 title: "1.7 ASCII Banner local qualification"
 description: "Bundled font, browser and request-lifetime evidence for operator review"
 date: "2026-12-05"
-status: "in-progress"
+status: "completed-locally"
 tags:
   - type: reference
   - domain: [developer, testing]
@@ -105,3 +105,39 @@ These are local build and blocked-external-network results. The local origin
 remained available; this is not a browser offline-mode or live privacy claim.
 No production build/source stamp, edge analytics, CI run or deployment was
 qualified. Issue #20 remains open pending separately authorized integration.
+
+
+## Clean qualification and operator handoff
+
+A fresh local clone at `eef1d9699f22b245bdc062a0dedca5bd2699652b`,
+`/opt/agents/scratch/tmp/ascii-17-clean`, completed `npm ci`, all **658 tests
+in 67 files**, `npm run build`, and all **19 browser checks** against its own
+build at `http://127.0.0.1:4197`. It remained clean after those commands.
+Toolchain: Node 22.23.5/npm 12.0.2; browser Chromium 156.0.8078.4.
+The closeout gate changes documentation only; the qualified implementation is
+exactly gate 1.7.2. Gate SHAs and log locations are recorded in the worklog.
+
+The install reported two audit advisories (one low, one high); no dependency
+updates are in scope and no audit fix was applied. Build retained its existing
+large-chunk notice for the broader application. Neither was a test/build failure.
+
+Allowlist review confirmed no change to package manifests/lockfile, Vite config,
+workflows, AGENTS.md, route/registry, or `src/tools/AsciiBanner.jsx`. All gates
+remain local. This closes the local technical work, not issue #20 or production
+acceptance. Operator review and any push/PR/deployment require the separate
+integration step.
+
+Proposed PR title: `Fix ASCII Banner with six lazy bundled fonts`
+
+Proposed PR body:
+
+> ASCII Banner previously fetched font files that the deployed SPA did not
+> serve, leaving typed text with no banner. Register the six offered fonts from
+> local lazy chunks and disable missing-font fetch fallback. Keep the existing
+> input, clipboard/download and request lifetime behavior.
+>
+> Validation: clean Node 22.23.5/npm 12.0.2 install, 658 tests, production build,
+> and 19 Chromium checks with external HTTP(S) blocked. Missing-font and lifetime
+> mutations fail as expected. Production/privacy acceptance remains separate.
+>
+> Closes #20
