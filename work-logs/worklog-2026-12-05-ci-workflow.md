@@ -1,0 +1,26 @@
+---
+title: "CI workflow execution"
+date: "2026-12-05"
+status: "in-progress"
+tags:
+  - type: worklog
+  - domain: architecture
+---
+
+# CI workflow execution (1.6)
+
+Authority: Don approved the December 5 package and clarified direct Codex execution. Existing explicit workflow approval retained. Tracking #22. Base a034c8203f09172f4822c2b67c241698751e54f5; branch task/1-6-ci-workflow on ml01a. Prior Kilo attempts ended from HTTP429 without source edits; no Kilo executor remains active. Local commits only; hosted CI and production acceptance remain pending.
+
+Runtime: Codex current chat; model identity/usage unavailable from native metadata. Toolchain Node22.23.5/npm12.0.2. Repository-specific worklog, gate and no-push conventions override generic lifecycle archive/publication.
+
+## Gate1.6.1
+
+Verified exact upstream refs before editing:
+
+```text
+3d3c42e5aac5ba805825da76410c181273ba90b1	refs/tags/v7.0.1
+949feb2413d6458794dcd2491c4babbbce0c15c1	refs/tags/v7.1.0
+4d27395796ac319302594769cfe812bd207490b1	refs/heads/v1
+```
+
+Applied frozen SHA pins and ubuntu26.04 only. Every line other than uses/runs-on remains byte-identical to base; programmatic comparison passed. YAML/action-reference validation recorded with final gate checks. No inputs, conditions, triggers or verify steps changed.
