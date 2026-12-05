@@ -277,3 +277,7 @@ move back to an image this workflow no longer runs on. For both jobs (lines 15 a
   workflow change, qualified by its own PR preview and the following production
   deploy (main stays production, the PR stays a preview, closing the PR removes
   only its preview).
+
+### December 5 implementation handoff: D1 and W1–W3
+
+The approved [spec1.6](../spec-m1-6-ci-workflow.md) implements the corrected SHA/runner pins and an independent image build/start/browser-smoke job. Local route/browser checks and failure mutations pass. D1 and W1–W3 remain pending hosted CI/deployment acceptance; this implementation note does not claim a Docker image was run on ml01a or that the hosted warnings have disappeared. Close these findings only after spec1.6's PR and post-merge acceptance evidence is recorded.

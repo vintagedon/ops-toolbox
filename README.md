@@ -160,6 +160,8 @@ The build emits `dist/` with one prerendered `index.html` per route (home, every
 
 ## 🐳 Self-Host (Docker)
 
+CI builds, starts and browser-smoke-tests the Docker image on main pushes and open pull request updates.
+
 The repo ships a multi-stage Docker image that builds the SPA and serves the prerendered site from nginx. The runtime container **makes no external network calls**, so it runs in a disconnected enclave — the air-gap claim is literally true inside the container.
 
 ```bash
