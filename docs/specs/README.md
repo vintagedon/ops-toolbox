@@ -10,28 +10,36 @@ tags:
 
 # Weekend release specifications
 
-These are proposed, bounded work specifications. Preparation is authorized;
-feature implementation has not started. The operator selected a workspace with
+These bounded specifications distinguish delivered work from the remaining release
+package. The December 5 instruction authorizes hardening 1.1, 1.3 and 1.4 together
+and moving repairs and CI alongside it. See the [shared integration contract](release-package-contract.md). The operator selected a workspace with
 persistent navigation, multifunction pages, Sentinel styling, a Text Transformer,
 cloud subnet planning, and separate full and air-gapped releases. Details below
 are proposed defaults for review. Spec numbers identify work, not a product version.
 
 | Order | Specification | Result | State |
 |---|---|---|---|
-| 1 | [1.0 Dependency maintenance](spec-m1-0-dependency-maintenance.md) | Qualify major upgrades left after compatible closeout fixes | Merged ([#13](https://github.com/vintagedon/ops-toolbox/pull/13), `069a9e7`); D1 and W1 to W3 in its [review document](reviews/review-m1-0-dependency-maintenance.md) await the operator |
+| 1 | [1.0 Dependency maintenance](spec-m1-0-dependency-maintenance.md) | Qualify major upgrades left after compatible closeout fixes | Merged ([#13](https://github.com/vintagedon/ops-toolbox/pull/13), `069a9e7`); D1 and W1 to W3 in its [review document](reviews/review-m1-0-dependency-maintenance.md) are tracked by approved CI spec 1.6 |
 | 2 | [1.2 Text Transformer](spec-m1-2-text-transformer.md) | Ordered text operations with original/input/preview and safe file handling | Merged ([#16](https://github.com/vintagedon/ops-toolbox/pull/16), `6262e00`) at spec v0.6 |
-| 3 | [1.5 Paste BOM fidelity and test reliability](spec-m1-5-bom-paste-and-test-reliability.md) | Imported BOM survives a paste; passphrase and ASCII Banner tests stop flaking (#14, #15) | v0.2, approved for dispatch (`recqF2TzzUDjAc4su`) |
-| 4 | [1.6 CI workflow](spec-m1-6-ci-workflow.md) | Pinned actions and runner, plus a Docker image that is built, run and smoke-tested in CI (closes D1) | v0.1, GPT review; workflow change approved by Don (`recqF2TzzUDjAc4su`) |
-| 5 | [1.1 Sentinel workspace](spec-m1-1-sentinel-workspace.md) | Persistent navigation, useful front page, coherent themes and capability filters | v0.4 draft: console layout, command-line search and category pages; waits on Sentinel spec 09 and its amendment 09a |
-| 6 | [1.4 Release editions](spec-m1-4-release-editions.md) | One codebase, full and air-gapped artifacts, first connected DNS tool | v0.3 draft: qualifies the tools present at its start; DNS Lookup and editions decided; needs hardening |
-| 7 | [1.3 Cloud subnet planner](spec-m1-3-cloud-subnet-planner.md) | Local provider-aware IPv4 planning, visual map and reusable exports | v0.2 draft: gate 5 adds the planner to both editions |
+| 3 | [1.5 Paste BOM fidelity and test reliability](spec-m1-5-bom-paste-and-test-reliability.md) | Imported BOM survives a paste; passphrase and ASCII Banner tests stop flaking (#14, #15) | Merged ([#21](https://github.com/vintagedon/ops-toolbox/pull/21), `a034c82`), spec v0.3; #14, #15 and #19 closed |
+| 4 | [1.6 CI workflow](spec-m1-6-ci-workflow.md) | Pinned actions and runner, plus a Docker image that is built, run and smoke-tested in CI (closes D1) | v0.1 reviewed; execution authorized December 5 ([#22](https://github.com/vintagedon/ops-toolbox/issues/22)); workflow approval retained |
+| 5 | [1.1 Sentinel workspace](spec-m1-1-sentinel-workspace.md) | Persistent navigation, useful front page, coherent themes and capability filters | v0.5 hardened package: console layout/search/categories; waits on Sentinel PR #9 repair, acceptance and merge |
+| 6 | [1.4 Release editions](spec-m1-4-release-editions.md) | One codebase, full and air-gapped artifacts, first connected DNS tool | v0.4 hardened package: full/airgap artifacts and DNS; final integration follows 1.1 |
+| 7 | [1.3 Cloud subnet planner](spec-m1-3-cloud-subnet-planner.md) | Local provider-aware IPv4 planning, visual map and reusable exports | v0.3 hardened package: extends the existing subnet route in both editions; final integration follows 1.4 |
+| Parallel repair | [1.7 ASCII Banner fonts](spec-m1-7-ascii-banner-fonts.md) | Six bundled fonts with real browser rendering proof | v0.1 reviewed; execution authorized December 5; tracks existing [#20](https://github.com/vintagedon/ops-toolbox/issues/20) |
 
-Order (proposed by Claude, agreed by Don 2026-11-22, batch approval `recqF2TzzUDjAc4su`):
-1.0 and 1.2 have shipped. 1.5 runs next. 1.6 (CI workflow) runs after GPT reviews it.
-1.1 waits until Sentinel spec 09 and its amendment 09a merge, because it pins that
-merge. 1.4 runs before 1.3: it qualifies the tools shipped at its starting commit,
-and 1.3 then adds the cloud planner to both editions and qualifies it there. This
-order supersedes the 2026-11-15 sequencing described below.
+December 5 package order supersedes the November 22 and November 15 execution
+sequencing below. 1.0, 1.2 and 1.5 have shipped. CI 1.6 and font repair 1.7 run
+independently; Sentinel 09b repairs its existing PR #9 in the other repository.
+The feature package is hardened together. After contract review, independent DNS/
+edition preparation and pure subnet modules may overlap. Final feature integration
+remains **1.1 workspace → 1.4 editions → 1.3 planner**. 1.1 implementation still
+requires the accepted Sentinel PR #9 merge SHA; font repair must land before its
+final all-tools action check. No new tool is counted for the upgraded subnet route.
+
+[Package review](reviews/review-release-package-2026-12-05.md) records the shared
+interface and qualification checks. Current run evidence belongs in each spec's
+worklog and dispatch record, not a second live status table here.
 
 Triad review (Claude, 2026-11-15) hardened 1.0 and 1.2 for dispatch after GPT
 review and carried its findings into 1.1. The November 4 central blank line

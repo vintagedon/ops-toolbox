@@ -2,8 +2,8 @@
 title: "1.1 Sentinel workspace"
 description: "A scalable workspace shell, useful home page, and coherent accessible themes"
 date: "2026-11-14"
-version: "0.4"
-status: "draft"
+version: "0.5"
+status: "reviewed"
 tags:
   - type: specification
   - domain: design-system
@@ -22,6 +22,17 @@ v0.4 (Claude, 2026-11-22, batch approval `recqF2TzzUDjAc4su`): home and navigati
 layout from Don's console mock (layout only; the palette is unchanged), a command
 line as the search, and a page per category. Still waits on Sentinel spec 09 and its
 amendment 09a; the dispatch-ready sections come with hardening at dispatch.
+v0.5 (2026-12-05, approved release-package hardening): fixes execution boundaries,
+shared interfaces, bounded qualification and closeout. Accepted design is unchanged;
+implementation still waits for the merged Sentinel prerequisite below.
+
+**Task 1.1 (#N, recorded at dispatch).** Gates 1.1.1–1.1.4; one local commit and
+worklog checkpoint per gate. Read the [release package contract](release-package-contract.md)
+before dispatch. Final feature integration order is **1.1 → 1.4 → 1.3**. Independent
+pure-module preparation in the later lanes may proceed; integration of their
+registry, routes and generated output waits for this shell. The integration owner
+resolves shared-file changes; this spec does not grant other lanes concurrent
+ownership of its shell or registry semantics.
 
 ## Outcome
 
@@ -36,16 +47,24 @@ Use the Sentinel baseline at the merge commit of Sentinel PR #9 on
 `vintagedon/sentinel-website-framework` `main`, which carries spec 09 (Ember and Sea
 palettes) and its amendment 09a on one branch; record its full SHA at dispatch. Its parent baseline is `a5e64fd4ab61a16fbacf414dd9a2740d8bddca2a`
 (the merge of PR #6 on 2026-11-10). This spec does not dispatch until PR #9
-merges. At dispatch, record any other Sentinel commits merged after PR #9; do not adopt them.
+merges. At hardening, PR #9 is still unmerged at head `9a5f3e4`; that head is
+reference evidence, not the accepted baseline. At dispatch, record the verified
+full merge SHA and any other Sentinel commits merged after PR #9; do not adopt them.
 Read its design contract, implementation guide and shared tokens; carry attribution
 and license with copied material. Do not import the unmerged schema explorer or
 home widget grid. Keep React/Vite; use local React adapters where needed.
 
 Registry data remains canonical for routes, navigation, search and capability
-labels. Retain `processingMode: local|remote|hybrid`, `offlineCapable`, category and
-status. Define local-only filtering as local processing AND no tool network
-requirement; it must not imply that hiding remote tools blocks network requests.
-Separate processing location from the ability to operate disconnected.
+labels, with no React or component imports in the registry. Retain every existing
+ID, path and category, `processingMode: local|remote|hybrid`, boolean
+`offlineCapable`, and status. Local-only is exactly
+`processingMode === 'local' && offlineCapable === true`, also the airgap admission
+rule in 1.4. It must not imply that hiding remote tools blocks network requests.
+Separate processing location from the ability to operate disconnected. Put composed
+filters and category route derivation in pure `src/lib/toolFilters.js`, accepting
+registry entries as input so 1.4 can pass its admitted entries. Retain existing
+registry helper exports for compatibility. This unit owns semantics; 1.4 owns
+edition-specific entry selection, builds, exports and DNS integration.
 
 Desktop: left navigator plus main content, together spanning about 90% of the
 viewport width on large screens, with the index filling the main area beside the
@@ -62,8 +81,11 @@ copied. System resolves an OS dark preference to Ember and a light preference to
 Light. High-Contrast Slate and plain Dark leave the menu, and Moss stays out of it.
 Keep density and font controls. Keep `ops-theme-preference` and migrate stored
 values explicitly, without a flash: `dark` and `slate` become `ember`; `light` and
-`system` stay; anything else falls back to the default. `data-theme` keeps driving
-Ops styles with the values `light`, `ember` and `sea`; mirror the resolved palette
+`system` stay; valid `ember` and `sea` preferences also survive reload; anything
+else, including missing or unreadable storage, falls back to Sea. Persist the
+literal `system` preference so it remains distinguishable from the missing-value
+Sea default. The pre-paint bootstrap and hook must agree, including storage failure.
+`data-theme` keeps driving Ops styles with the values `light`, `ember` and `sea`; mirror the resolved palette
 to `data-sentinel-theme`. Never add `.dark`.
 
 **Accessibility guarantee.** AGENTS.md names High-Contrast Slate "the
@@ -103,38 +125,213 @@ its content.
 - **Left out.** The manifesto, the "All systems nominal" status, the clock, the
   version string and the specimen switcher.
 
+## Execution environment and dispatch
+
+| Item | Required evidence / boundary |
+|---|---|
+| Checkout | Use a clean worktree of the approved integration base on `task/1-1-sentinel-workspace`; record host, absolute path, base SHA, issue and branch. The current `codex/december-release-package` worktree prepares this spec only. Primary deployment checkout stays unchanged. |
+| Prerequisites | Spec 1.2 is already shipped. Verify Sentinel PR #9 is merged and pin its full merge SHA; verify spec 09 and amendment 09a are present there. A branch head or anticipated merge SHA is not sufficient. |
+| Toolchain | Node 22 (at least 22.12.0) / npm 12.0.2 parity: `npx -y -p node@22 -p npm@12.0.2 -- <command>`. Record actual `node -v` and `npm -v`; host defaults do not prove parity. |
+| Browser | Chromium against the production build on a loopback preview server. Record Playwright/browser versions and executable path. ML01a's existing Python Playwright environment at `/opt/agents/venv` and browser cache may be used when available; confirm compatibility before claiming checks. Never use the shared nginx/deployed site for local previews. |
+| Network | Installation and read-only retrieval of the pinned Sentinel source/license are allowed. Browser qualification blocks and records requests outside the preview origin. No runtime CDN, font service, API or telemetry is introduced. |
+| Parallel work | Repairs and CI use their own approved scopes. Integration owner resolves registry, `src/App.jsx`, prerender/meta scripts and lockfile conflicts. Requalify the resulting integration commit; do not overwrite another lane's edits. |
+
+## Scope
+
+### Modify / create
+
+- `src/lib/toolRegistry.js`: metadata documentation and compatible helpers only;
+  `src/lib/toolFilters.js` (new): composed filters and category route derivation.
+- `src/App.jsx`, `src/components/ToolLayout.jsx`, `DirectoryGrid.jsx`,
+  `SettingsFlyout.jsx`, `NotFound.jsx` (all under `src/components/`), plus new
+  `src/components/WorkspaceNav.jsx`, `src/components/ToolSearch.jsx` and
+  `src/pages/Category.jsx`: workspace, search and category navigation only.
+- `src/hooks/useTheme.js`, `index.html` pre-paint/theme defaults,
+  `src/styles/design-tokens.css`, `src/styles/accessibility.css`, `src/index.css`,
+  `tailwind.config.js`: Sentinel adapters, semantic tokens, forced-colors and
+  workspace layout. Add `src/styles/sentinel-tokens.css` and an adjacent
+  `src/styles/sentinel-attribution.md` if copying the pinned token material;
+  preserve upstream attribution/license without relicensing the application.
+- In `src/tools/`, semantic color substitutions only in `AsciiBanner.jsx`,
+  `Base64Codec.jsx`, `BcryptHashVerifier.jsx`, `CidrExpander.jsx`, `CronParser.jsx`,
+  `CsvToJson.jsx`, `JsonDiff.jsx`, `JsonYamlConverter.jsx`, `MarkdownPreviewer.jsx`,
+  `PasswordGenerator.jsx`, `RegexTester.jsx`, `SqlFormatter.jsx`,
+  `SshKeyGenerator.jsx`, `SubnetCalculator.jsx`, `UrlQueryEncoder.jsx`,
+  `UserAgentDecoder.jsx`, `UuidGenerator.jsx` and
+  `mermaid-renderer/MermaidRenderer.jsx`. `src/pages/About.jsx` permits the same
+  substitutions and shipped shell/privacy wording. No tool behavior changes.
+- `scripts/prerender.mjs`, `scripts/generate-meta.mjs`: registry-derived category
+  routes, descriptions and counts; `scripts/generate_og_card.py` and
+  `public/og.png`: current registry-derived count; `assets/directory-hero.png`:
+  screenshot of the shipped home page, with matching README alt text.
+- Focused tests: `tests/lib/toolRegistry.test.js`, `tests/lib/toolFilters.test.js`,
+  `tests/hooks/useTheme.test.js`, `tests/components/{DirectoryGrid,SettingsFlyout,NotFound,WorkspaceNav,ToolSearch}.test.jsx`,
+  `tests/pages/Category.test.jsx`, `tests/App.test.jsx`,
+  `tests/migration/semanticColors.test.js`, `tests/build/categoryRoutes.test.js`.
+  New test directories require an interior README. Existing tool tests may change
+  only assertions tied to the semantic palette, never their business expectations.
+- `README.md`, `docs/architecture.md`, `docs/apps/tool-reference.md`,
+  `docs/design/contrast-standard.md`, and interior READMEs of changed directories:
+  describe shipped behavior and added files. In `AGENTS.md`, only the **Project
+  Identity / Stack** line and **Key Constraints / Theme via `data-theme`** bullet
+  may change to Light/Ember/Sea/System and the replacement accessibility guarantee.
+  Those two changes are explicitly approved; leave the raw `slate-*` prohibition,
+  archived-spec history and every other AGENTS section unchanged.
+- This spec (execution status/amendments),
+  `work-logs/worklog-YYYY-MM-DD-sentinel-workspace.md`,
+  `docs/specs/reviews/review-m1-1-sentinel-workspace.md`, and its interior README.
+
+Paths above are relative to the repository root. New components may be kept in the
+listed existing files instead; any additional production file requires a recorded
+scope amendment by the integration owner before editing it.
+
+### Do not touch
+
+- `.github/workflows/`, deployment settings, `staticwebapp.config.json`, Docker
+  files, dependencies, lockfile, `vite.config.js`, or test-runner configuration.
+  No new workflow authority comes from this package; CI work belongs to its lane.
+- Tool computations, exports, input persistence, wordlists, crypto, fonts or tool
+  inventories. No DNS implementation, cloud subnet logic or edition build switch.
+- Existing IDs/paths/categories, React 18, Vite 8, Tailwind 3, lazy tool imports,
+  bundled typography, shared clipboard/debounce primitives and error boundaries.
+- Accounts, favorites, recent tools, service workers, third-party scripts, upstream
+  Sentinel changes, unmerged widgets, and a component-framework replacement.
+
 ## Gates and acceptance
 
-1. **Data first.** Document the metadata contract and test composed filters and
-   route parity. Use fixtures for future remote/hybrid tools; current tools remain
-   local. No registry count or all-local test may silently block future editions.
-2. **Theme adapter.** Implement semantic mapping, updated palettes and migration.
-   Audit text at 4.5:1 and controls/focus at 3:1 for every selectable palette.
-   Check system preference, reload, storage failure, reduced motion and bundled
-   fonts. Preserve the accessibility baseline and visible keyboard focus.
-   Replace raw palette classes with semantic tokens first: at `75ba911`, 20 files
-   in `src/` use `text-black` or `bg-white` (38 uses), which no palette reaches.
-   `grep -rnwE '(text|bg|border|ring)-(black|white)' src` returns nothing.
-   Stored `dark` and `slate` load as Ember with no flash on first paint. Under
-   emulated `forced-colors: active`, focus rings, control boundaries and status
-   shapes stay visible on home and three representative tools.
-3. **Shell and home.** Refactor `ToolLayout`, directory and shared navigation.
-   Keyboard users can find/open a tool, skip navigation, use settings and return
-   home. Preserve meaningful headings, per-tool lazy imports and error boundaries.
-   Existing standalone URLs remain valid; no speculative mega-workspace rewrites.
-   The home and navigation layout above is implemented: `/` focuses the command
-   line, Enter opens the top match, every registry category has a prerendered
-   page in the sitemap, and a test fails if any tool path collides with
-   `category`. At 2560 px the navigator and main area together span at least 85% of
-   the viewport width, and the index spans the full width of the main area.
-4. **Qualification.** All tests/build plus every registered tool (25 after spec 1.2) and About/home. Test 320,
-   768, 1440 and 2560 px, all themes, Mono/Comfortable, 200% zoom and navigation focus.
-   No page overflow from ordinary controls; wide data tables may scroll inside a
-   labelled region. Inspect rendered screens and record contrast/browser results.
+Start each gate with focused failing tests for its new behavior; implement only
+that gate's scope, run the stated checks, append evidence, then commit locally.
+Mutation checks run in a disposable copy, must fail for the named reason, and must
+be restored before qualification. A failed check is a stop, not an invitation to
+retry until green or weaken the assertion.
 
-Update architecture, tool reference and privacy wording only to describe shipped
-behavior. Reshoot `assets/directory-hero.png` from the shipped home page and update
-its README alt text; update the count in `scripts/generate_og_card.py` and
-regenerate `public/og.png`. Both say 24 tools today. Output: reviewed shell on main
-before spec 1.4 begins. Spec 1.2 shipped first, on the current shell, by operator
-decision of 2026-11-15; this spec restyles it with the other tools.
+### Gate 1.1.1 — Data and route contract
+
+Document the metadata contract and implement pure composed filters and category
+route derivation before shell work. Preserve registry order for equal search
+matches; search is case-insensitive across name, description and category. Category,
+query and local-only conditions compose with AND; inputs are not mutated. Current
+tools remain local. Remove fixed-count/all-local assertions that incorrectly treat
+today's inventory as a permanent constraint; retain a baseline ID/path/category
+fixture proving no existing tool disappears or moves.
+
+- [ ] `npm run test -- tests/lib/toolRegistry.test.js tests/lib/toolFilters.test.js`
+  passes. Fixtures cover all six `processingMode`/`offlineCapable` combinations;
+  only local/true passes local-only. Cover composed filters, empty/whitespace query,
+  no matches, stable order and non-mutated input.
+- [ ] Category routes derive from the input entries, with unique nonempty slugs.
+  Existing categories map to `/category/data`, `/category/developer`,
+  `/category/networking` and `/category/security`; unknown categories render NotFound.
+  Reject tool paths equal to `category` or starting `category/`, and colliding
+  category slugs. Tests use fixtures without adding live tools.
+- [ ] Mutation M1: replace the local-only AND with OR; the six-case fixture fails.
+  Mutation M2: admit a `category/networking` tool path; the collision test fails.
+- [ ] Record unchanged existing IDs/paths/categories and the public filter helper
+  exports in the worklog for 1.4. No hard-coded UI tool totals remain in this gate's
+  new contract; counts are derived from the supplied registry entries.
+
+### Gate 1.1.2 — Theme adapter and semantic colors
+
+Implement the approved Light/Ember/Sea/System menu, palette mapping and migration.
+First replace raw palette classes with semantic tokens in the listed files. Keep
+all density/font controls and the global accessibility baseline.
+
+- [ ] `npm run test -- tests/hooks/useTheme.test.js tests/components/SettingsFlyout.test.jsx tests/migration/semanticColors.test.js`
+  passes. Cover missing/unknown/blocked storage, existing light/ember/sea/system,
+  dark/slate migration, explicit System persistence, OS preference changes and
+  reload. Both theme attributes agree before React mounts and after interaction;
+  first paint uses the resolved background without a Dark/Slate flash.
+- [ ] `rg -n '(text|bg|border|ring)-(black|white)' src` has no matches (exit 1 is
+  expected). The committed pattern test enforces the same absence.
+- [ ] For Light, Ember and Sea, record rendered text/background pairs at 4.5:1
+  and controls/focus at 3:1, including secondary text and statuses. System is
+  checked with both OS preferences. Keep visible keyboard focus, instant theme
+  changes, reduced-motion suppression and bundled font requests.
+- [ ] Under `forced-colors: active`, inspect home, Text Transformer, Subnet
+  Calculator and Password Generator: focus rings, control boundaries and status
+  shapes remain distinguishable. Evidence includes screenshots and keyboard checks.
+- [ ] Mutation M3: restore `dark` as a resolved legacy preference; migration and
+  pre-paint agreement tests fail. Restore the mutation before the gate commit.
+
+### Gate 1.1.3 — Workspace, home and category pages
+
+Implement the accepted layout above, preserving meaningful headings, skip navigation,
+per-tool lazy imports, error boundaries and every existing standalone URL. New
+category routes participate in prerendering, sitemap and descriptive metadata.
+
+- [ ] Run `npm run build`, then
+  `npm run test -- tests/App.test.jsx tests/components tests/pages/Category.test.jsx tests/build/categoryRoutes.test.js`;
+  both pass. Build checks compare generated category HTML and sitemap
+  entries with registry-derived routes and assert route-specific titles/canonicals.
+- [ ] Search tests cover `/` from a noneditable target, Enter opening the first
+  match, Enter with no matches doing nothing, Escape clearing while retaining
+  focus, combined filters and reset. Shortcuts do not steal input from input,
+  textarea, select, contenteditable or an IME composition. A category-page reset
+  clears query/local-only but preserves its route's category scope.
+- [ ] Mobile navigation has a named toggle, selected-route indication, Escape
+  dismissal and focus return; keyboard users can skip navigation, open a tool,
+  use settings and return home. Route selection closes the mobile panel and leaves
+  focus in a usable place. Test these interactions, not just component presence.
+- [ ] Fresh direct loads and client-side navigation both reach every category,
+  every registered tool, home and About. A nonexistent category reaches NotFound.
+  At 2560 px, navigator plus main area spans at least 85% of the viewport and the
+  index fills the main area; prose stays approximately 70 characters wide.
+- [ ] Mutation M4: omit one category from prerender output; the build-output parity
+  check fails. No screenshot-only check substitutes for this route proof.
+
+### Gate 1.1.4 — Qualification and closeout
+
+Include the independently reviewed 1.7 font repair before this final all-tools
+action qualification. Its absence blocks this gate, not the earlier workspace
+gates; do not inject test-only fonts to conceal a broken shipped tool.
+
+- [ ] From a clean checkout under the recorded parity toolchain, `npm ci`,
+  `npm run test` and `npm run build` exit 0, with no unhandled test errors. Preserve
+  already approved repairs; do not bypass a failing tool to qualify the shell.
+- [ ] Browser matrix: load every registered tool (25 at this baseline), home,
+  About and every category at 320, 768, 1440 and 2560 px in Light, Ember and Sea.
+  For each, verify visible heading, usable controls, selected route and no page
+  overflow; wide data tables may scroll within a labelled region. At 1440 px also
+  exercise System under both OS preferences and Mono/Comfortable across these
+  pages. Check home and the three gate-2 representative tools at 200% zoom with
+  keyboard navigation. Save the route/viewport/theme matrix and failures explicitly.
+- [ ] In a fresh browser context, block/log requests outside the local preview
+  origin, exercise search/settings/navigation and one representative action in
+  every tool. No external request, browser exception or unexpected console error
+  is accepted. Font loading, reduced motion and forced-colors checks from gate 2
+  remain valid for the final build.
+- [ ] Reshoot `assets/directory-hero.png`, update README alt text, derive the OG
+  count from registry data in `scripts/generate_og_card.py`, regenerate
+  `public/og.png`, and visually inspect both assets. Update architecture, tool
+  reference and privacy wording only to describe shipped behavior; make no
+  blanket zero-network promise that becomes false when 1.4 adds DNS.
+- [ ] Review the diff against the allowed files and two permitted AGENTS sections.
+  The review document records the final base, Sentinel SHA/license, tests,
+  mutations, screenshots, contrast results and any unresolved operator decision.
+
+## Stop conditions and closeout
+
+Stop implementation dispatch while Sentinel PR #9 is unmerged or the accepted
+merge SHA cannot be verified. Stop the affected gate if pinned palette values do
+not meet the declared contrast contract, if a necessary edit falls outside scope,
+if qualification infrastructure cannot run the required checks, or if another
+lane changes a shared interface without integration-owner reconciliation. Record
+the evidence and precise remaining decision; unrelated approved lanes may continue.
+Do not invent a replacement palette, adopt a later upstream commit, conceal a
+browser/test failure, or turn a prerequisite into an assumed success.
+
+At every gate append the base/commit SHA, exact commands and exit status, files
+changed, decisions, mutation results and evidence paths to
+`work-logs/worklog-YYYY-MM-DD-sentinel-workspace.md`. Seal it at local closeout;
+prepare a PR body carrying `Closes #N` and the review/validation summary. Record
+whether the result is blocked, locally qualified or accepted; those are distinct.
+The local review artifact is `docs/specs/reviews/review-m1-1-sentinel-workspace.md`.
+
+Follow the [package contract](release-package-contract.md) and AGENTS push posture:
+one local commit per gate, operator review before any push; never push `main`,
+mark ready or merge. Authorized publication uses a draft PR, and acceptance still
+requires green CI and operator review. The release sequence requires the accepted
+1.1 shell integrated on main before 1.4 integration, then 1.3. Preparing later pure
+modules does not waive this order or the Sentinel prerequisite. Spec 1.2 shipped
+first on the prior shell by the 2026-11-15 decision; this unit restyles it with the
+other tools without altering its behavior.
