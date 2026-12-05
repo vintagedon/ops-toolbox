@@ -1,7 +1,7 @@
 ---
 title: "CI workflow execution"
 date: "2026-12-05"
-status: "in-progress"
+status: "locally-qualified"
 tags:
   - type: worklog
   - domain: architecture
@@ -34,3 +34,19 @@ Three required mutations failed nonzero at the intended checks: all-path shell s
 ## Gate1.6.3
 
 Added independent docker_image_job with the existing push/open-PR condition, contents:read, pinned actions/runner and30-minute limit. Docker build/run failure fails its step; health waiting fails after36 five-second checks or unhealthy state with container logs. Smoke nonzero fails its step. Unconditional final step logs/removes the container even after a prior failure. No needs dependency gates deployment. Browser tooling is playwright1.64.1 (version verified in registry), installed without saving manifests/lock. Existing Azure inputs/triggers/conditions/verify content preserved. README adds one sentence;1.0 review carries explicitly pending hosted acceptance.
+
+## Gate1.6.4 — local closeout
+
+648/648 tests across66files pass underNode22.23.5/npm12.0.2; build passes and emits27prerendered routes. Independent whole-branch Codex review of24d6f18/f97b6d4/7ec126a foundno blockingissues, includingfailurepropagation,cleanup,toolinstall,lazyroute/networkchecks andscope. Gitdiffwhitespace/YAML/pinchecks pass;protected package/Docker/nginx filesunchanged. No source edits followed review; thisgatechangesonly executionstatus/worklog. Final-commit clean-checkout receipts are recorded by the coordinator in the shared execution evidence after thiscloseoutcommit.
+
+No operatorproductdecision wasneeded; Don's executorclarification is recorded. NativeCodex model/usage unavailable; precedingKilo failuresremainseparate. No Docker daemonaccessattempted,hostedCI orproductionacceptanceclaimed. D1/W1-W3 stayopen untilhostedproof. No push/PR/merge. Local review ready.
+
+### Proposed PR
+
+Title: CI: pin actions and smoke-test the Docker image
+
+Pin checkout/setup-node/Azuredeploy and theUbuntu runner to the reviewedversions whilepreservingdeployment inputs,triggers andverification. AddanindependentDockerjob thatbuilds,starts,waitsforhealth andchecks prerenderedroutes,SPA404 andMermaid lazyloading inChromium, withautomaticcleanup.
+
+Validation:648tests,build,localbrowserchecks andthreefailingmutations; unchangedDocker/nginx/packagefiles. HostedDocker execution andpreview/main/cleanupverification remainPR/postmergeacceptance.
+
+Closes #22
