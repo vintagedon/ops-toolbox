@@ -24,3 +24,9 @@ Verified exact upstream refs before editing:
 ```
 
 Applied frozen SHA pins and ubuntu26.04 only. Every line other than uses/runs-on remains byte-identical to base; programmatic comparison passed. YAML/action-reference validation recorded with final gate checks. No inputs, conditions, triggers or verify steps changed.
+
+## Gate1.6.2
+
+Added scripts/docker-smoke.mjs. Valid nginx-equivalent local server: five checks passed (home title, direct Text Transformer title, unknown shell, browser NotFound, loaded Mermaid lazy chunk/heading). Chromium156.0.8078.4 via installed Playwright1.64 driver; Node22.23.5/npm12.0.2. No browser errors or off-origin requests. Browser and fetch checks have30-second timeouts.
+
+Three required mutations failed nonzero at the intended checks: all-path shell server and missing tool route both fail direct tool title; wrong Mermaid heading fails browser lazy-tool check after30seconds. Mutations used disposable script copies; source unchanged. npm ci/build succeeded. Package manifests/lockfile untouched. YAML parses and all action references are40-hex SHA pins. Test output retained in shared ci-1-6/codex-validation evidence; above outcomes are the portable inline receipt.
