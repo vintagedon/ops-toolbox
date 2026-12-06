@@ -62,7 +62,8 @@ export default function SubnetMap({ leaves, total, selected, onSelect }) {
         <span>{uint32ToIp(first)}</span><span>{uint32ToIp(end)}</span>
       </div>
       <figcaption id={id+'-help'} className="text-sm text-text-secondary">
-        Width shows address count. Use the arrow keys to move between blocks. The table can select even the smallest subnet.
+        <span className="subnet-screen-only">Width shows address count. Use the arrow keys to move between blocks. The table can select even the smallest subnet.</span>
+        <span className="subnet-print-only">Legend: solid and hatched blocks alternate in address order. Width shows address count.</span>
       </figcaption>
     </figure>
   );

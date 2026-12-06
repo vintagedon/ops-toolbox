@@ -187,3 +187,21 @@ fixture, export gating for invalid plans, JSON/CSV/SVG/print controls,
 200% zoom, and the final fresh edition runs remain open. The reviewed pure
 JSON and export paths stay available for 1.3.3, with no persistence or new
 dependencies.
+
+## Gate 1.3.3-prep — Portability wiring candidate
+
+Don authorized finishing 1.3 locally and asked to see the finished planner
+before shipping. Wired JSON Load/Save, CSV/SVG downloads, and the browser's
+print preview to the accepted workspace. A stale file read cannot replace
+newer work. Failed imports preserve the current plan and undo. Invalid plans
+can still be saved as JSON but cannot be exported as validated visuals.
+The print ledger reuses the existing table in unscrolled, paginated form.
+
+Integrator amendment: one tool-private CSS file owns print-only presentation.
+The opt-in 1.4 artifact runner calls the new planner scenarios through its
+existing byte checks and request interception. Vitest excludes the scenario
+module from default discovery. No edition policy, application route, CI,
+dependencies, deployment, or unrelated tool changed.
+Focus suites: 8 UI tests red before wiring, then 53 portability and pure
+serialization tests pass. Gates remain open pending clean built-artifact,
+actual print preview, and standalone SVG qualification.

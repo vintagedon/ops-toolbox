@@ -52,3 +52,16 @@ This runner covers every route but only representative actions. A full action pa
 For spec 1.3 and later, route discovery follows the supplied manifests automatically. Update the subnet action selector/assertions when its UI changes, and add meaningful cloud-planning/export fixtures rather than weakening the existing split/join check. Run against each required archive/image surface; one passing pair does not qualify other packaging surfaces or production.
 
 Privacy fixtures deliberately use `example.invalid` or local dummy paths. They are intercepted and aborted, but any attempt still fails. A pre-repair build is expected to fail these probes; only a passing run against rebuilt artifact bytes can qualify a renderer repair.
+
+## Planner qualification
+
+The full runner also qualifies the planner on both editions. To run only
+its cases, pass `--subnet-planner` to the same Node command above. It still
+checks both served artifacts' file hashes and uses the same fresh browser
+contexts and request interception. Default Vitest excludes both opt-in files.
+
+Optionally set `OPS_PLANNER_EVIDENCE` to a writable scratch directory for the
+downloaded JSON, CSV, standalone SVG, and the actual paginated PDF of the
+1,024-leaf fixture. The harness also covers malformed/oversized imports,
+invalid plans, all profiles, focus and map/table selection at 320, 768 and
+1440 CSS pixels. Run headed print-preview and browser-zoom checks separately.

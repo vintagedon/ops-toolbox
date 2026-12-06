@@ -1,6 +1,6 @@
 /** @file Cloud subnet planner workspace and generic compatibility tests. @license MIT */
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import { render, screen, fireEvent, within, act } from '@testing-library/react';
 import SubnetCalculator from '../../src/tools/SubnetCalculator.jsx';
 
 const edit = (name, value) => fireEvent.change(screen.getByLabelText(name), { target: { value } });
@@ -103,5 +103,97 @@ describe('SubnetCalculator', () => {
     expect(scroll).toHaveAttribute('tabindex','0');
     fireEvent.click(rowPicker('10.0.0.0/18'));
     expect(mapPicker('10.0.0.0/18')).toHaveAttribute('aria-pressed','true');
+  });
+});
+
+describe('planner portability controls', () => {
+  const fileInput = () => screen.getByLabelText('Plan JSON file');
+  const file = (text, size = text.length, name = 'office.json') =>
+    ({ name, size, text: vi.fn(async () => text) });
+  const load = value => fireEvent.change(fileInput(), {target:{files:[value]}});
+  const action = name => screen.getByRole('button', {name, exact:true});
+  const json = (overrides = {}) => JSON.stringify({
+    schemaVersion:1, ruleRevision:'2026-12-05.1', profile:'azure',
+    root:{network:167777280,prefix:24,note:'Imported office',children:null},
+    ...overrides
+  });
+
+  it('loads a known plan, recomputes forged totals, and clears prior undo', async () => {
+    render(<SubnetCalculator />);
+    press('Split');
+    load(file(json({total:999, assignable:1})));
+    expect(await screen.findByText('Loaded office.json.')).toBeVisible();
+    expect(screen.getByLabelText('Network Address')).toHaveValue('10.0.20.0');
+    expect(screen.getByLabelText('/ Prefix')).toHaveValue(24);
+    expect(screen.getByLabelText('Planning profile')).toHaveValue('azure');
+    expect(screen.getByLabelText('Subnet note')).toHaveValue('Imported office');
+    expect(within(screen.getByRole('region',{name:'Capacity'})).getByText('251')).toBeVisible();
+    expect(action('Undo')).toBeDisabled();
+  });
+
+  it.each([
+    ['malformed JSON', '{'],
+    ['unknown version',json({schemaVersion:2})],
+    ['unknown rule revision',json({ruleRevision:'unknown'})],
+  ])('preserves selection, notes and undo after %s', async (_, text) => {
+    render(<SubnetCalculator />);
+    press('Split');
+    fireEvent.click(rowPicker('10.0.128.0/17'));
+    edit('Subnet note', 'Keep this');
+    load(file(text));
+    expect(await screen.findByRole('alert')).toBeVisible();
+    expect(rowPicker('10.0.128.0/17')).toHaveAttribute('aria-pressed','true');
+    expect(screen.getByLabelText('Subnet note')).toHaveValue('Keep this');
+    expect(action('Undo')).toBeEnabled();
+    press('Undo');
+    expect(rowPicker('10.0.0.0/16')).toBeVisible();
+  });
+
+  it('rejects an oversized file before reading any bytes', async () => {
+    render(<SubnetCalculator />);
+    const oversized = file('{}', 2 * 1024 * 1024 + 1);
+    load(oversized);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/2 MiB/);
+    expect(oversized.text).not.toHaveBeenCalled();
+    expect(rowPicker('10.0.0.0/16')).toBeVisible();
+  });
+
+  it('ignores stale loads after choosing a newer file or editing the current plan', async () => {
+    render(<SubnetCalculator />);
+    let resolveFirst;
+    let resolveLast;
+    load({name:'slow.json',size:100,text:()=>new Promise(resolve=>{resolveFirst=resolve;})});
+    load(file(json(),100,'newer.json'));
+    expect(await screen.findByText('Loaded newer.json.')).toBeVisible();
+    await act(async ()=>resolveFirst(json({profile:'aws'})));
+    expect(screen.getByLabelText('Planning profile')).toHaveValue('azure');
+    load({name:'last.json',size:100,text:()=>new Promise(resolve=>{resolveLast=resolve;})});
+    edit('Subnet note', 'Edited while reading');
+    await act(async ()=>resolveLast(json({profile:'gcp'})));
+    expect(screen.getByLabelText('Subnet note')).toHaveValue('Edited while reading');
+  });
+
+  it('keeps JSON Save available for an invalid plan but disables CSV, SVG and print', async () => {
+    render(<SubnetCalculator />);
+    load(file(json({ profile:'aws', root:{network:167777280,prefix:29,note:'Keep the invalid work',children:null} })));
+    expect(await screen.findByText('Plan needs validation')).toBeVisible();
+    expect(action('Save JSON')).toBeEnabled();
+    for (const name of ['Export CSV','Export SVG','Print plan']) expect(action(name)).toBeDisabled();
+    expect(screen.getByLabelText('Subnet note')).toHaveValue('Keep the invalid work');
+  });
+
+  it('names and types each download and invokes the browser print action', () => {
+    const createObjectURL = vi.fn(()=>'blob:plan');
+    vi.stubGlobal('URL',Object.assign(class extends URL {},{createObjectURL,revokeObjectURL:vi.fn()}));
+    const downloads = [];
+    vi.spyOn(HTMLAnchorElement.prototype,'click').mockImplementation(function(){downloads.push(this.download);});
+    const print = vi.spyOn(window,'print').mockImplementation(()=>{});
+    try {
+      render(<SubnetCalculator />);
+      for (const action of ['Save JSON','Export CSV','Export SVG','Print plan']) press(action);
+      expect(downloads).toEqual(['subnet-plan-10.0.0.0-16.json','subnet-plan-10.0.0.0-16.csv','subnet-plan-10.0.0.0-16.svg']);
+      expect(createObjectURL.mock.calls.map(([blob])=>blob.type)).toEqual(['application/json','text/csv;charset=utf-8','image/svg+xml']);
+      expect(print).toHaveBeenCalledOnce();
+    } finally { vi.unstubAllGlobals(); }
   });
 });

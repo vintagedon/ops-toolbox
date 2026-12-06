@@ -1,0 +1,35 @@
+/** @file print.css — Paginated subnet ledger without workspace chrome. @license MIT */
+
+.subnet-print-only { display: none; }
+.subnet-print-results { display: contents; }
+
+@media print {
+  .workspace-shell:has(.subnet-print-heading) { display: block; min-height: 0; background: var(--color-bg-base); }
+  .workspace-shell:has(.subnet-print-heading) > :not(.workspace-body),
+  .workspace-body:has(.subnet-print-heading) > :not(main),
+  main:has(.subnet-print-heading) > nav,
+  main:has(.subnet-print-heading) .workbench-header,
+  main:has(.subnet-print-heading) .subnet-screen-only,
+  .subnet-print-heading[data-print-valid="false"] + .subnet-print-results { display: none; }
+  .workspace-body:has(.subnet-print-heading),
+  main:has(.subnet-print-heading) .workbench-content { display: block; }
+  main:has(.subnet-print-heading) { padding: 0; }
+  .subnet-print-only { display: revert; }
+  .subnet-print-heading { margin-block-end: .75rem; }
+  .subnet-print-heading h1 { font-size: 1.4rem; font-weight: 700; }
+  .subnet-print-heading p { font-size: .8rem; }
+  .subnet-print-results > section { margin-block-end: .75rem; }
+  .subnet-print-results > section:first-child { break-inside: avoid; }
+  .subnet-print-results .workbench-panel-body { padding: .5rem; }
+  .subnet-print-results figure svg { print-color-adjust: exact; }
+  .subnet-print-ledger { overflow: visible; border: 0; }
+  .subnet-print-ledger table { width: 100%; min-width: 0; table-layout: fixed; }
+  .subnet-print-ledger thead { display: table-header-group; }
+  .subnet-print-ledger tr { break-inside: avoid; }
+  .subnet-print-ledger :is(th, td) { padding: .25rem; font-size: .67rem; white-space: normal; overflow-wrap: anywhere; }
+  .subnet-print-ledger :is(th, td):nth-child(1) { width: 16%; }
+  .subnet-print-ledger :is(th, td):nth-child(2) { width: 24%; }
+  .subnet-print-ledger :is(th, td):nth-child(3),
+  .subnet-print-ledger :is(th, td):nth-child(4),
+  .subnet-print-ledger :is(th, td):nth-child(5) { width: 10%; }
+}

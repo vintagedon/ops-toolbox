@@ -9,6 +9,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { resolve, isAbsolute, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
+import { qualifySubnetPlanner } from './subnetPlanner.test.js';
 
 // Intentionally standalone: see README.md. Default Vitest excludes this exact file.
 const required = name => {
@@ -18,7 +19,9 @@ const required = name => {
 const modulePath = required('PLAYWRIGHT_MODULE');
 assert(isAbsolute(modulePath), 'PLAYWRIGHT_MODULE must be an absolute installed Playwright module path');
 const onlineOnly = process.argv.includes('--dns-online');
-assert(process.argv.slice(2).every(arg => arg === '--dns-online'), 'Only --dns-online is supported');
+const plannerOnly = process.argv.includes('--subnet-planner');
+assert(!onlineOnly || !plannerOnly, 'Choose one opt-in mode');
+assert(process.argv.slice(2).every(arg => ['--dns-online', '--subnet-planner'].includes(arg)), 'Only --dns-online and --subnet-planner are supported');
 const surfaces = await Promise.all(['full', 'airgap'].map(async edition => {
   const prefix = `OPS_${edition.toUpperCase()}`;
   const url = new URL(required(`${prefix}_URL`));
@@ -37,7 +40,7 @@ const surfaces = await Promise.all(['full', 'airgap'].map(async edition => {
   return { edition, url: url.origin, directory, manifest };
 }));
 const { chromium } = await import(pathToFileURL(modulePath).href);
-const report = { startedAt: new Date().toISOString(), mode: onlineOnly ? 'real-provider-only' : 'deterministic', cases: [] };
+const report = { startedAt: new Date().toISOString(), mode: onlineOnly ? 'real-provider-only' : plannerOnly ? 'subnet-planner-only' : 'deterministic', cases: [] };
 const browser = await chromium.launch();
 report.browser = browser.version();
 let failures = 0;
@@ -74,8 +77,9 @@ async function artifactIdentity(surface, result) {
   result.files = surface.manifest.files.length;
 }
 
-async function visit(surface, route, result, action = async () => {}, dnsMode = null) {
-  const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1280, height: 900 } });
+async function visit(surface, route, result, action = async () => {}, dnsMode = null, { viewport = { width: 1280, height: 900 }, theme } = {}) {
+  const context = await browser.newContext({ serviceWorkers: 'block', viewport });
+  if (theme) await context.addInitScript(value => localStorage.setItem('ops-theme-preference', value), theme);
   const requests = [], unexpected = [], errors = [], dnsRequests = [];
   result.requests = requests;
   await context.route('**/*', async intercepted => {
@@ -119,11 +123,12 @@ const localActions = {
   'subnet-calculator': async page => {
     await page.getByPlaceholder('10.0.0.0', { exact: true }).fill('192.0.2.0');
     await page.locator('main input[type=number]').fill('24'); await button(page, 'Go').click();
-    await page.locator('main').getByText('192.0.2.0/24', { exact: true }).first().waitFor();
+    const table = page.getByRole('table', { name: 'Leaf subnets' });
+    await button(table, '192.0.2.0/24').waitFor();
     await button(page, 'Split').click();
-    for (const value of ['192.0.2.0/25', '192.0.2.128/25']) await page.locator('main').getByText(value, { exact: true }).first().waitFor();
-    await button(page, 'Join').first().click();
-    await page.locator('main').getByText('192.0.2.0/24', { exact: true }).first().waitFor();
+    for (const value of ['192.0.2.0/25', '192.0.2.128/25']) await button(table, value).waitFor();
+    await button(page, 'Join').click();
+    await button(table, '192.0.2.0/24').waitFor();
   },
   'text-transformer': async page => {
     const input = 'a\n \t\n\u00A0\n\u200B\n\uFEFF\nb';
@@ -218,7 +223,7 @@ try {
       await button(page, 'Look up').click(); await page.getByRole('table', { name: 'DNS answers' }).waitFor();
       assert.deepEqual(queries, [expectedQuery]); assert(await page.locator('tbody tr').count() > 0);
     }, { value: 'real' }));
-  } else {
+  } else if (!plannerOnly) {
     for (const surface of surfaces) {
       for (const route of surface.manifest.routePaths) await run(`${surface.edition}: route ${route}`, result => visit(surface, route, result, async page => {
         assert((await page.locator('main h1').first().innerText()).trim(), 'Route must render a nonempty primary heading');
@@ -281,6 +286,9 @@ try {
       }
       assert.equal(queries.length, 2);
     }, mode));
+  }
+  if (!onlineOnly) {
+    for (const surface of surfaces) await qualifySubnetPlanner({ surface, run, visit });
   }
 } catch (error) {
   failures++; report.fatal = error.stack;
