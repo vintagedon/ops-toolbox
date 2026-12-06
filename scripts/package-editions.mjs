@@ -35,6 +35,20 @@ function physicalOutputPath(destination) {
   }
 }
 
+// Retry only transient rollback locks. Move the sidecar back into staging
+// rather than recursively removing a path in the operator's output directory.
+function restoreChecksum(from, to) {
+  let waitBuffer;
+  for (let attempt = 0; ; attempt++) {
+    try { renameSync(from, to); return; }
+    catch (error) {
+      if (attempt === 3 || (error.code !== 'EBUSY' && error.code !== 'EPERM')) throw error;
+      waitBuffer ??= new Int32Array(new SharedArrayBuffer(4));
+      Atomics.wait(waitBuffer, 0, 0, 50 * (attempt + 1));
+    }
+  }
+}
+
 export function packageEdition({directory,outputDirectory='artifacts',entries=toolRegistry,allowDirty=false,run=execFileSync}={}) {
   const report=verifyEdition({directory,entries});
   if(report.source.unverified)throw new Error('Unverified source is a development smoke artifact and cannot be packaged, including with --allow-dirty');
@@ -65,12 +79,12 @@ export function packageEdition({directory,outputDirectory='artifacts',entries=to
       renameSync(stagedArchive, archive);
     } catch (publishError) {
       try {
-        if (prior) renameSync(priorChecksum, checksum);
-        else rmSync(checksum, { force: true });
+        if (prior) restoreChecksum(priorChecksum, checksum);
+        else restoreChecksum(checksum, stagedChecksum);
       } catch (restoreError) {
         recoveryNeeded = true;
         throw new AggregateError([publishError, restoreError],
-          `Archive publication failed: ${publishError.message}; checksum rollback failed: ${restoreError.message}. Staging retained at ${staging}`,
+          `Archive publication failed: ${publishError.message}; checksum rollback failed: ${restoreError.message}. The new checksum remains at ${checksum}, but the archive was not replaced. Do not use the pair until recovered. Staging retained at ${staging}`,
           { cause: publishError });
       }
       throw publishError;

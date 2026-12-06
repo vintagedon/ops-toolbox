@@ -8,6 +8,14 @@ import { execFileSync } from 'node:child_process';
 import { buildEdition, getBuildPaths, readProvenance, bundleNotices } from '../../scripts/build-editions.mjs';
 import { verifyEdition, writeEditionManifest } from '../../scripts/verify-editions.mjs';
 import { packageEdition, isWithinPayload } from '../../scripts/package-editions.mjs';
+const fsFault = vi.hoisted(() => ({ rename: null }));
+vi.mock('node:fs', async importOriginal => {
+ const actual = await importOriginal();
+ return { ...actual, renameSync: (from, to) => {
+  fsFault.rename?.(from, to);
+  return actual.renameSync(from, to);
+ } };
+});
 const roots=[];
 const local={id:'local',path:'local',name:'Local Tool',description:'Transform text locally.',category:'Data',processingMode:'local',offlineCapable:true,componentPath:'./tools/Local'};
 const remote={id:'dns-lookup',path:'dns-lookup',name:'DNS Lookup',description:'Explicit DNS lookup.',category:'Networking',processingMode:'remote',offlineCapable:false,componentPath:'./tools/DnsLookup'};
@@ -185,6 +193,56 @@ describe('publication rename and cleanup outcomes',()=>{
   if(existing)expect(readFileSync(checksum,'utf8')).toBe('prior checksum');
   else expect(existsSync(checksum)).toBe(false);
   expect(readdirSync(outputDirectory).sort()).toEqual(existing?[archiveName,archiveName+'.sha256']:[archiveName]);
+ });
+
+ it.each([false,true])('retries a transient sidecar rollback lock (existing: %s)',existing=>{
+  const root=fixture();const {directory}=build(root);const outputDirectory=join(root,'artifacts');
+  const archive=join(outputDirectory,archiveName),checksum=archive+'.sha256';
+  mkdirSync(outputDirectory);
+  if(existing){writeFileSync(archive,'prior archive');writeFileSync(checksum,'prior checksum');}
+  const publicationError=Object.assign(new Error('archive destination blocked'),{code:'EACCES'});
+  let failed=false,locks=0;
+  fsFault.rename=(from,to)=>{
+   if(to===archive){failed=true;throw publicationError;}
+   if(failed&&(from===checksum||to===checksum)&&++locks===1)throw Object.assign(new Error('transient lock'),{code:'EBUSY'});
+  };
+  try {
+   let error;try{packageEdition({directory,outputDirectory,entries});}catch(value){error=value;}
+   expect(error).toBe(publicationError);
+   expect(locks).toBe(2);
+   if(existing)expect(readFileSync(checksum,'utf8')).toBe('prior checksum');
+   else expect(existsSync(checksum)).toBe(false);
+   expect(readdirSync(outputDirectory).sort()).toEqual(existing?[archiveName,archiveName+'.sha256']:[]);
+  } finally {fsFault.rename=null;}
+ });
+
+ it.each([false,true])('preserves staging and reports the destination if rollback is blocked (existing: %s)',existing=>{
+  const root=fixture();const {directory}=build(root);const outputDirectory=join(root,'artifacts');
+  const archive=join(outputDirectory,archiveName),checksum=archive+'.sha256';
+  mkdirSync(outputDirectory);
+  if(existing){writeFileSync(archive,'prior archive');writeFileSync(checksum,'prior checksum');}
+  const publicationError=Object.assign(new Error('archive destination blocked'),{code:'EACCES'});
+  const rollbackError=Object.assign(new Error('sidecar lock persists'),{code:'EPERM'});
+  let failed=false,locks=0;
+  fsFault.rename=(from,to)=>{
+   if(to===archive){failed=true;throw publicationError;}
+   if(failed&&(from===checksum||to===checksum)){locks++;throw rollbackError;}
+  };
+  try {
+   let error;try{packageEdition({directory,outputDirectory,entries});}catch(value){error=value;}
+   expect(error).toBeInstanceOf(AggregateError);
+   expect(error.errors).toEqual([publicationError,rollbackError]);expect(error.cause).toBe(publicationError);
+   expect(error.message).toContain('The new checksum remains at '+checksum);
+   expect(error.message).toContain('archive was not replaced');
+   expect(locks).toBe(4);
+   expect(readFileSync(checksum,'utf8')).toMatch(/^[a-f0-9]{64}  /);
+   const staging=readdirSync(outputDirectory).find(name=>name.startsWith('.ops-package-'));
+   expect(staging).toBeTruthy();
+   if(existing){
+    expect(readFileSync(archive,'utf8')).toBe('prior archive');
+    expect(readFileSync(join(outputDirectory,staging,'previous.sha256'),'utf8')).toBe('prior checksum');
+   }else expect(existsSync(archive)).toBe(false);
+  } finally {fsFault.rename=null;}
  });
 
  it.skipIf(process.platform==='win32'||process.getuid?.()===0)('reports that publication completed if only staging cleanup fails',()=>{

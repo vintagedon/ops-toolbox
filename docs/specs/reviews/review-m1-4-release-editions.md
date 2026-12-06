@@ -230,3 +230,10 @@ fails, the previous sidecar is restored or the new one removed. A failed
 rollback preserves staging for recovery. Cleanup retries transient failures
 and distinguishes an already-published pair from a failed publication.
 Fresh hosted and built-artifact checks apply to this follow-up.
+
+Kilo's next pass reported no warnings. Its two remaining suggestions were
+exercised by fault injection. Both sidecar rollback paths now retry transient
+rename locks, with no recursive removal at the destination. Persistent failure
+reports that the new checksum remains, that the archive was not replaced, and
+where the staged recovery files are. The test also checks the previous checksum
+is retained when one existed.

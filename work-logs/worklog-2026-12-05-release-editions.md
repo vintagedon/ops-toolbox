@@ -606,3 +606,9 @@ across renderer, packaging and shared clipboard suites. Tests cover first and
 repeat publication when the checksum is blocked, restoration when the archive
 rename fails, and the completed-publication diagnostic on cleanup failure.
 Mermaid's chart styling remains in the roadmap and is unchanged here.
+
+The follow-up on `82b9333` found only two rollback suggestions. Tests injected
+transient and persistent sidecar locks with and without a previous checksum.
+Four cases failed before the fix. All 62 packaging tests pass after bounded
+rollback retries and the explicit destination/recovery diagnostic. The change
+is confined to the archive helper and its tests. Runtime is unchanged.
