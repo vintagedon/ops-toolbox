@@ -89,7 +89,14 @@ valid invalid-profile work is preserved with leaf errors.
 Before reading any selected file, the future UI must call
 `assertImportSize(file.size)` and surface an error if it fails; only then read the
 file and call `importPlanJSON(text, previousState)`. Text parsing independently
-checks the 2 MiB UTF-8 limit. No file-reading adapter, download UI, storage or
+checks the 2 MiB UTF-8 limit. Save uses compact JSON and the same byte budget:
+every successful Save can be loaded again. Imports also check the canonical saved
+size before replacing state, because adding metadata or normalizing number spelling
+can increase bytes. A canonical document over the budget fails atomically with a
+size error even if the raw input fits. Note edits themselves remain unrestricted;
+if local notes make Save exceed 2 MiB, Save throws an explicit error asking the user
+to shorten notes. The future UI must show that error; notes and current state remain
+unchanged, with no truncation or unloadable download. No file-reading adapter, download UI, storage or
 history is included in these pure modules. JSON Save preserves invalid plans;
 CSV/SVG throw on invalid plans. The later print UI must use the same validity
 check. CSV neutralizes formula prefixes behind whitespace/control characters;

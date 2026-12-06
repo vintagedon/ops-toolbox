@@ -8,6 +8,42 @@ const saved = () => JSON.parse(exportPlanJSON(createPlan('10.0.0.0/24')));
 const node = (network, prefix, children = null) => ({ network, prefix, note: '', children });
 
 describe('bounded atomic JSON portability', () => {
+  it.each(['a', 'é'])('round trips an exact 2 MiB compact save with %s note text', character => {
+    const data = { schemaVersion: 1, profile: 'generic', ruleRevision: RULE_REVISION, verifiedDate: '2026-12-05', needsValidation: false, root: node(167772160, 24) };
+    const encoder = new TextEncoder();
+    const budget = 2097152 - encoder.encode(JSON.stringify(data)).byteLength;
+    const width = encoder.encode(character).byteLength;
+    data.root.note = character.repeat(Math.floor(budget / width)) + 'a'.repeat(budget % width);
+    const input = JSON.stringify(data);
+    expect(encoder.encode(input).byteLength).toBe(2097152);
+    const loaded = importPlanJSON(input, createPlan('192.168.0.0/24'));
+    expect(loaded.error).toBeNull();
+    const output = exportPlanJSON(loaded.state);
+    expect(encoder.encode(output).byteLength).toBe(2097152);
+    const reloaded = importPlanJSON(output, loaded.state);
+    expect(reloaded.error).toBeNull();
+    expect(reloaded.state.root.note).toBe(data.root.note);
+  });
+  it('rejects imported canonical metadata growth atomically within the same 2 MiB budget', () => {
+    const data = { schemaVersion: 1, profile: 'generic', ruleRevision: RULE_REVISION, root: node(167772160, 24) };
+    data.root.note = 'a'.repeat(2097152 - new TextEncoder().encode(JSON.stringify(data)).byteLength);
+    const input = JSON.stringify(data);
+    expect(new TextEncoder().encode(input).byteLength).toBe(2097152);
+    const previous = act(createPlan('10.0.0.0/24'), { type: 'split', id: '10.0.0.0/24' });
+    const result = importPlanJSON(input, previous);
+    expect(result.error).toMatch(/canonical.*2 MiB/i);
+    expect(result.state).toBe(previous);
+  });
+  it.each(['a'.repeat(2097153), '💻'.repeat(524288)])('rejects oversized Save without truncating local notes or changing state (%#)', note => {
+    const original = createPlan('10.0.0.0/24');
+    const edited = act(original, { type: 'note', id: original.selection, note });
+    const before = { ...edited };
+    expect(() => exportPlanJSON(edited)).toThrow(/save.*2 MiB.*shorten notes/i);
+    expect(edited).toEqual(before);
+    expect(edited.root.note).toBe(note);
+    expect(original.root.note).toBe('');
+  });
+
   it('round trips hierarchy/notes/profile, discards IDs and recomputes forged counts', () => {
     let state = createPlan('10.0.0.0/24', 'gcp');
     state = act(state, { type: 'split', id: state.selection });

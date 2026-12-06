@@ -89,3 +89,38 @@ The implementation is frozen for independent review. This checkpoint is **partia
 1.3.3 Save/Load/download/print UI and rendered SVG/print inspection, integrated
 1.3.4/1.3.5 edition/browser checks and 1.3.6 closeout remain pending their upstream
 prerequisites. No browser/print portability or release readiness is claimed.
+
+## Independent review disposition — 1.3.3-prep size-bound repair
+
+The independent reviewer checked frozen `e2ebc47006cb96ae8922ca6ea3fdc0dfc6454270`,
+independently passed its 108 focused tests, and identified one P2 finding: pretty
+JSON formatting could expand a valid exact-2-MiB import beyond the reload limit;
+unrestricted local notes could also produce an unloadable Save. No other finding
+was reported in that review.
+
+Reproduced the defect with five failing regressions before changing production
+code: exact-byte ASCII and multibyte round trips, canonical metadata expansion,
+and oversized ASCII/multibyte local notes. `/tmp/ops-planner-size-red.log` records
+**5 failed, 30 passed** in the export suite.
+
+Save now uses compact JSON and checks the same 2 MiB UTF-8 byte budget as Load.
+Every successful Save is reloadable within that budget. Oversized Save throws a
+clear error instructing the user to shorten notes; it neither mutates nor truncates
+the existing plan. Note edits themselves remain unrestricted, and the future UI
+must surface this Save error instead of downloading an unloadable document.
+Import checks canonical Save size before replacing state: metadata/number spelling
+may add bytes to an otherwise bounded raw document, and an oversized canonical
+result is rejected atomically with an explicit 2 MiB budget error. Exact-limit
+canonical documents round trip with ASCII or multibyte notes. This boundary and
+the future UI obligation are documented in `src/lib/README.md`.
+
+Validation after repair (same Node v22.23.5 / npm 12.0.2):
+
+- Five-file focused command recorded above: **113 passed**, `/tmp/ops-planner-size-focused.log`.
+- `npm run test`: **741 passed**, 70 files, `/tmp/ops-planner-size-full.log`.
+- `npm run build`: **passed**, 27 prerendered routes and sitemap entries; existing large-chunk warning only, `/tmp/ops-planner-size-build.log`.
+- `git diff --check`: passed.
+
+Frozen again for independent re-review. This local corrective checkpoint remains
+1.3.3-prep; all UI/browser/print/upstream/edition prerequisites listed above remain
+pending and no publication is authorized or performed.

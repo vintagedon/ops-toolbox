@@ -15,10 +15,17 @@ export function assertImportSize(bytes) {
   if (!Number.isSafeInteger(bytes) || bytes < 0 || bytes > MAX_IMPORT_BYTES) throw new Error('Plan import must be at most 2 MiB');
 }
 
-/** Save remains available for invalid plans, explicitly marked as needing validation. */
+/**
+ * Save preserves invalid plans, marked as needing validation, within the import budget.
+ * Oversized local notes remain in memory; callers must show the thrown Save-size error.
+ */
 export function exportPlanJSON(state) {
   const summary = inspectPlan(state);
-  return JSON.stringify({ schemaVersion: PLAN_SCHEMA_VERSION, profile: state.profile, ruleRevision: RULE_REVISION, verifiedDate: RULE_VERIFIED_DATE, needsValidation: !summary.valid, root: validateTree(state.root) }, null, 2);
+  const text = JSON.stringify({ schemaVersion: PLAN_SCHEMA_VERSION, profile: state.profile, ruleRevision: RULE_REVISION, verifiedDate: RULE_VERIFIED_DATE, needsValidation: !summary.valid, root: validateTree(state.root) });
+  if (text.length > MAX_IMPORT_BYTES || new TextEncoder().encode(text).byteLength > MAX_IMPORT_BYTES) {
+    throw new Error('Plan Save exceeds 2 MiB; shorten notes before saving.');
+  }
+  return text;
 }
 
 /**
@@ -38,6 +45,11 @@ export function importPlanJSON(text, previousState) {
     getProfile(data.profile);
     if (!knownRevisions.has(data.ruleRevision)) throw new Error('Unknown plan rule revision');
     const state = planFromTree(data.root, data.profile);
+    // Canonical metadata/number spelling can add bytes even to compact input.
+    // Do not replace the current plan with a document that cannot be saved again.
+    try { exportPlanJSON(state); } catch {
+      throw new Error('Canonical plan exceeds the 2 MiB save budget; shorten notes before loading.');
+    }
     return { state, error: null };
   } catch (error) { return { state: previousState, error: error.message }; }
 }
