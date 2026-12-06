@@ -152,8 +152,10 @@ Reusable components used across multiple tools:
 | `ErrorBanner` | Inline error display with optional dismiss |
 | `ResultPanel` | Read-only output panel with optional copy |
 | `ToolLayout` | App shell with header, nav, footer |
-| `DirectoryGrid` | Grouped index with task search, category and local-only filters |
-| `WorkspaceNav` | Persistent categories/tools; mobile dismissal and focus return |
+| `ToolLibraryHero` | Home title, toolbox illustration and counts from the selected registry |
+| `DirectoryGrid` | Category card library with task search, category and local-only filters |
+| `ToolWorkbench` and `ToolPanel` | Tool heading and labelled input, configuration, result or preview panels |
+| `WorkspaceNav` | Persistent sidebar with search, collapsible categories and mobile focus handling |
 | `ToolSearch` | Slash, Enter and Escape discovery shortcuts |
 | `Category` | Validates a registry category slug and scopes the index |
 | `NotFound` | 404 page with random tool suggestions |

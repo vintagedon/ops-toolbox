@@ -4,6 +4,7 @@
  * @license MIT
  * @see https://github.com/vintagedon/ops-toolbox
  */
+import { ToolWorkbench, ToolPanel } from '../components/ToolWorkbench';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { OPERATIONS, createOperation, parseText, transformText } from '../lib/textTransform.js';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
@@ -180,12 +181,8 @@ export default function TextTransformer() {
   }
 
   return (
-    <div className="w-full min-w-0 space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-text-primary mb-2">Text Transformer</h1>
-        <p className="text-text-secondary">Paste text or import one UTF-8 file. Preview ordered changes locally, then copy, download or apply.</p>
-      </div>
-      <section className="space-y-3" aria-label="Operations">
+    <ToolWorkbench toolId="text-transformer" title="Text Transformer" description="Paste text or import one UTF-8 file. Preview ordered changes locally, then copy, download or apply.">
+      <ToolPanel title="Operations">
         <div className="flex flex-wrap items-center gap-2">
           <label className="text-sm text-text-secondary" htmlFor="text-operation">Operation</label>
           <select id="text-operation" className={control} value={adding} onChange={event => setAdding(event.target.value)}>
@@ -208,33 +205,35 @@ export default function TextTransformer() {
           ))}
         </ol>
         {!operations.length && <p className="text-sm text-text-secondary">No operations. Preview matches Input.</p>}
-      </section>
-      <div className="flex flex-wrap gap-2 items-center">
-        <label className={`${control} cursor-pointer`}>Import UTF-8 file (up to 2 MiB)<input type="file" accept=".txt,text/plain" className="block w-full text-sm mt-1" onChange={importFile} /></label>
-        <button className={button} disabled={unavailable} onClick={apply}>Apply</button>
-        <button className={button} disabled={!undo.length} onClick={undoApply}>Undo Apply</button>
-        <span className="text-xs text-text-secondary">{undo.length}/10 undo steps</span>
-        <button className={button} onClick={restore}>Restore original</button>
-      </div>
-      <ErrorBanner message={error || (!stale ? result.error : null)} />
-      {mixed && <p className="text-sm text-status-info" role="status">Mixed line endings imported. Output uses LF unless an operation chooses another style.</p>}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 min-w-0">
-        <div className="min-w-0 space-y-2">
-          <label htmlFor="text-input" className="block font-medium text-text-primary">Input</label>
-          <p className="text-xs text-text-secondary">{beforeLines} lines, {source.text.length} characters (UTF-16 units)</p>
-          <textarea id="text-input" className={`${control} w-full h-96 font-mono resize-y`} value={source.text} onChange={event => changeInput(event.target.value)} onPaste={paste} spellCheck={false} />
+        <div className="flex flex-wrap gap-2 items-center">
+          <label className={`${control} cursor-pointer`}>Import UTF-8 file (up to 2 MiB)<input type="file" accept=".txt,text/plain" className="block w-full text-sm mt-1" onChange={importFile} /></label>
+          <button className={button} disabled={unavailable} onClick={apply}>Apply</button>
+          <button className={button} disabled={!undo.length} onClick={undoApply}>Undo Apply</button>
+          <span className="text-xs text-text-secondary">{undo.length}/10 undo steps</span>
+          <button className={button} onClick={restore}>Restore original</button>
         </div>
-        <div className="min-w-0 space-y-2">
-          <span id="text-preview-label" className="block font-medium text-text-primary">Preview</span>
-          <p className="text-xs text-text-secondary">{afterLines} lines, {result.text.length} characters (UTF-16 units)</p>
-          <p className="text-xs text-text-secondary" role="status">{stale ? 'Updating preview...' : result.error ? 'Fix the operation to continue.' : 'Preview is current.'}</p>
-          <pre role="textbox" aria-readonly="true" aria-labelledby="text-preview-label" aria-busy={stale} tabIndex={0} className={`${control} w-full h-96 overflow-auto whitespace-pre-wrap break-words font-mono`}>{result.text}</pre>
+        <ErrorBanner message={error || (!stale ? result.error : null)} />
+        {mixed && <p className="text-sm text-status-info" role="status">Mixed line endings imported. Output uses LF unless an operation chooses another style.</p>}
+      </ToolPanel>
+      <div className="workbench-grid">
+        <ToolPanel title="Source text">
+          <label htmlFor="text-input" className="sr-only">Input</label>
+          <p className="workbench-editor-meta text-xs text-text-secondary">{beforeLines} lines, {source.text.length} characters (UTF-16 units)</p>
+          <textarea id="text-input" className={`${control} workbench-text-editor w-full font-mono resize-y`} value={source.text} onChange={event => changeInput(event.target.value)} onPaste={paste} spellCheck={false} />
+        </ToolPanel>
+        <ToolPanel title="Result preview" kind="result">
+          <span id="text-preview-label" className="sr-only">Preview</span>
+          <div className="workbench-editor-meta flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-text-secondary">
+            <p>{afterLines} lines, {result.text.length} characters (UTF-16 units)</p>
+            <p role="status">{stale ? 'Updating preview...' : result.error ? 'Fix the operation to continue.' : 'Preview is current.'}</p>
+          </div>
+          <pre role="textbox" aria-readonly="true" aria-labelledby="text-preview-label" aria-busy={stale} tabIndex={0} className={`${control} workbench-text-editor w-full overflow-auto whitespace-pre-wrap break-words font-mono`}>{result.text}</pre>
           <div className="flex flex-wrap items-center gap-2">
             <CopyButton text={unavailable ? '' : result.text} />
             <button className={button} disabled={unavailable} onClick={download}>Download .txt</button>
           </div>
-        </div>
+        </ToolPanel>
       </div>
-    </div>
+    </ToolWorkbench>
   );
 }

@@ -40,7 +40,7 @@ tags:
     <a href="https://github.com/radioastronomyio/ops-toolbox">GitHub</a>
   </p>
 
-  <img src="assets/directory-hero.png" alt="Ops Toolbox Sea workspace with persistent navigation, search and a grouped tool index" width="840" />
+  <img src="assets/directory-hero.png" alt="Ops Toolbox in Sea with a toolbox illustration, searchable sidebar and tool library" width="840" />
 </div>
 
 ---
@@ -84,11 +84,15 @@ future connected tools can be identified without changing existing tool URLs.
 
 ## Workspace controls
 
-Use `/` outside an editable field to focus search; from a tool it opens the home
-index. Enter opens the first result, and Escape clears the search without moving
-focus. Search, category and local-only filters combine. Category-page reset keeps
-that category selected. On mobile, Browse tools opens navigation; Escape returns
-focus to its toggle.
+Use `/` outside an editable field to focus search. On a tool page it focuses the
+sidebar without navigating away. Enter opens the first match, and Escape clears
+the search. Categories in the sidebar expand as needed. The library combines
+search, category and local-only filters. Category-page reset keeps that category
+selected. On mobile, Choose a tool opens the sidebar, and Escape returns focus
+to the toggle.
+
+Tool pages separate their inputs and results into labelled panels. Editors sit
+side by side on wider screens. Tables that need more width use the full work area.
 
 Display settings offer Light, Ember, Sea and System plus density and font choices.
 System follows the OS (Ember for dark, Light for light). Stored Dark/Slate choices

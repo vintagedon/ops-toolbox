@@ -6,8 +6,9 @@
  * @see https://github.com/radioastronomyio/ops-toolbox
  */
 
+import { ToolWorkbench, ToolPanel } from '../components/ToolWorkbench';
 import { useState, useEffect, useRef } from 'react';
-import { ShieldCheck, SlidersHorizontal, KeyRound, RefreshCw } from 'lucide-react';
+import { ShieldCheck, RefreshCw } from 'lucide-react';
 import { generatePassword, calculateEntropy, buildCharset, generatePassphrase, calculatePassphraseEntropy, generateBatch, MAX_PADDING_DIGITS } from '../lib/password.js';
 import { serializeSecretBatchCsv } from '../lib/secretBatch.js';
 import { DEFAULT_WORDLIST_ID, WORDLIST_OPTIONS, SEPARATOR_OPTIONS, evaluateSeparatorPolicy, loadWordlist } from '../lib/wordlists.js';
@@ -159,20 +160,10 @@ export default function PasswordGenerator() {
   };
 
   return (
-    <div className="workbench-tool">
-      <header className="workbench-header">
-        <div>
-          <p className="workspace-kicker">SECURITY</p>
-          <h1>Password Generator</h1>
-          <p>Generate passwords, passphrases, or a batch of unique values.</p>
-        </div>
-        <span className="workbench-metadata"><ShieldCheck size={16} aria-hidden="true"/> Runs locally</span>
-      </header>
-
+    <ToolWorkbench toolId="password-generator" title="Password Generator"
+      description="Generate passwords, passphrases, or a batch of unique values.">
       <div className="workbench-grid">
-        <section className="workbench-panel" aria-labelledby="password-configure">
-          <header><h2 id="password-configure">Configure</h2><SlidersHorizontal size={17} aria-hidden="true"/></header>
-          <div className="workbench-panel-body">
+        <ToolPanel title="Configure">
             <div className="workbench-mode" role="group" aria-label="Generation mode">
               <button onClick={() => setMode('password')} aria-pressed={mode === 'password'}>Password</button>
               <button onClick={() => setMode('passphrase')} aria-pressed={mode === 'passphrase'}>Passphrase</button>
@@ -329,12 +320,9 @@ export default function PasswordGenerator() {
                 <RefreshCw size={16} aria-hidden="true"/> {isLoadingWordlist ? 'Loading wordlist…' : 'Regenerate'}
               </button>
             </div>
-          </div>
-        </section>
+        </ToolPanel>
 
-        <section className="workbench-panel" aria-labelledby="password-result">
-          <header><h2 id="password-result">Result</h2><KeyRound size={17} aria-hidden="true"/></header>
-          <div className="workbench-panel-body space-y-4">
+        <ToolPanel title="Result" kind="result">
             <ErrorBanner message={error} />
 
             {isLoadingWordlist && (
@@ -436,12 +424,11 @@ export default function PasswordGenerator() {
             {count > 1 && <p role="note" className="text-sm text-status-warning">
               Caution: a downloaded CSV contains unencrypted secrets on disk. Store or delete it carefully.
             </p>}
-          </div>
-        </section>
+        </ToolPanel>
       </div>
       <div className="workbench-support"><ShieldCheck size={16} aria-hidden="true"/>
         Generated on this device. Copy or save only the values you need.
       </div>
-    </div>
+    </ToolWorkbench>
   );
 }

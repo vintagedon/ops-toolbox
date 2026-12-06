@@ -157,3 +157,13 @@ button.rail-category:hover, .rail-tools a:hover { background: var(--workspace-pa
   .library-filter-count { margin-left: 0; }
   .rail-search input, .library-search input { font-size: 16px; }
 }
+
+.workbench-content, .workbench-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+.workbench-content > *, .workbench-grid > * { min-width: 0; }
+.workbench-placeholder { padding-block: .5rem; }
+.workbench-panel-flush { min-width: 0; }
+.workbench-diagram-editor { height: clamp(22rem, 54vh, 38rem); }
+.workbench-diagram-output { min-height: 21rem; overflow: auto; }
+
+.workbench-editor-meta { min-height: 1rem; }
+.workbench-text-editor { height: clamp(14rem, 32vh, 26rem); }

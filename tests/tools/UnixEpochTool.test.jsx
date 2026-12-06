@@ -10,7 +10,7 @@ describe('UnixEpochTool', () => {
 
   it('live epoch counter is displayed', () => {
     render(<UnixEpochTool />);
-    expect(screen.getByText(/Current Epoch|Live/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Current Epoch (Live)', exact: true })).toBeInTheDocument();
   });
 
   it('epoch input field is present', () => {

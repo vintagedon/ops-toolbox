@@ -6,6 +6,7 @@
  * @see https://github.com/radioastronomyio/ops-toolbox
  */
 
+import { ToolWorkbench, ToolPanel } from '../components/ToolWorkbench';
 import { useState, useEffect } from 'react';
 import { fromEpoch, toEpoch, formatInTimezone, parseHumanDate } from '../lib/epochUtils.js';
 import CopyButton from '../components/CopyButton';
@@ -54,11 +55,8 @@ export default function UnixEpochTool() {
   const handlePreset = (value) => setEpochInput(String(value));
 
   return (
-    <div className="max-w-3xl mx-auto p-6 space-y-6">
-      <h1 className="text-2xl font-bold text-text-primary">Unix Epoch Tool</h1>
-
-      {/* Live Counter */}
-      <div className="bg-surface-1 rounded-md p-4 space-y-3">
+    <ToolWorkbench toolId="epoch-time" title="Unix Epoch Tool">
+      <ToolPanel title="Current time" kind="result">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-medium text-text-secondary">Current Epoch (Live)</h2>
           <CopyButton text={String(now)} />
@@ -84,92 +82,88 @@ export default function UnixEpochTool() {
             Epoch origin (0)
           </button>
         </div>
-      </div>
-
-      {/* Epoch → Human */}
-      <div className="bg-surface-1 rounded-md p-4 space-y-4">
-        <h2 className="text-sm font-medium text-text-secondary">Epoch → Human</h2>
-        <input
-          type="text"
-          value={epochInput}
-          onChange={e => setEpochInput(e.target.value)}
-          placeholder="epoch timestamp"
-          className="w-full bg-bg border border-border rounded px-3 py-2 text-text-primary font-mono focus:outline-none focus:border-accent"
-        />
-        {epochResult && epochResult.error && (
-          <p className="text-status-error text-sm">{epochResult.error}</p>
-        )}
-        <div className="space-y-2">
-          {epochResult && !epochResult.error && (
-            <p className="text-xs text-text-muted">
-              Detected unit: <span className="text-text-secondary">{epochResult.unit}</span>
-            </p>
+      </ToolPanel>
+      <div className="workbench-grid">
+        <ToolPanel title="Epoch → Human">
+          <input
+            type="text"
+            value={epochInput}
+            onChange={e => setEpochInput(e.target.value)}
+            placeholder="epoch timestamp"
+            className="w-full bg-bg border border-border rounded px-3 py-2 text-text-primary font-mono focus:outline-none focus:border-accent"
+          />
+          {epochResult && epochResult.error && (
+            <p className="text-status-error text-sm">{epochResult.error}</p>
           )}
-          {TIMEZONES.map(tz => (
-            <div key={tz} className="flex items-center justify-between bg-bg rounded px-3 py-2">
-              <span className="text-xs text-text-muted w-32 shrink-0">{tz}</span>
-              <span className="text-text-secondary text-sm font-mono flex-1">
-                {epochResult && !epochResult.error ? formatInTimezone(epochResult.date, tz) : '—'}
-              </span>
-            </div>
-          ))}
-          {epochResult && !epochResult.error && (
-            <>
-              <div className="flex items-center justify-between bg-bg rounded px-3 py-2">
-                <span className="text-xs text-text-muted w-32 shrink-0">ISO 8601</span>
-                <span className="text-text-secondary text-sm font-mono flex-1">{epochResult.date.toISOString()}</span>
-              </div>
-              <div className="flex items-center justify-between bg-bg rounded px-3 py-2">
-                <span className="text-xs text-text-muted w-32 shrink-0">Relative</span>
-                <span className="text-text-secondary text-sm flex-1">{getRelativeTime(epochResult.date)}</span>
-              </div>
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* Human → Epoch */}
-      <div className="bg-surface-1 rounded-md p-4 space-y-4">
-        <h2 className="text-sm font-medium text-text-secondary">Human → Epoch</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="space-y-1">
-            <label className="text-xs text-text-muted">Date & Time</label>
-            <input
-              type="datetime-local"
-              value={humanInput}
-              onChange={e => { setHumanInput(e.target.value); setIsoInput(''); }}
-              className="w-full bg-bg border border-border rounded px-2 py-1.5 text-text-primary focus:outline-none focus:border-accent"
-            />
-          </div>
-          <div className="space-y-1">
-            <label className="text-xs text-text-muted">ISO 8601 / Natural</label>
-            <input
-              type="text"
-              value={isoInput}
-              onChange={e => { setIsoInput(e.target.value); setHumanInput(''); }}
-              placeholder="2026-01-01T00:00:00Z"
-              className="w-full bg-bg border border-border rounded px-2 py-1.5 text-text-primary font-mono focus:outline-none focus:border-accent"
-            />
-          </div>
-        </div>
-        {humanDateResult && humanDateResult.error && (
-          <p className="text-status-error text-sm">{humanDateResult.error}</p>
-        )}
-        {humanEpoch && (
           <div className="space-y-2">
-            <div className="flex items-center gap-3 bg-bg rounded px-3 py-2">
-              <span className="text-xs text-text-muted w-24">Seconds</span>
-              <span className="text-text-primary font-mono text-sm flex-1">{humanEpoch.seconds}</span>
-              <CopyButton text={String(humanEpoch.seconds)} />
+            {epochResult && !epochResult.error && (
+              <p className="text-xs text-text-muted">
+                Detected unit: <span className="text-text-secondary">{epochResult.unit}</span>
+              </p>
+            )}
+            {TIMEZONES.map(tz => (
+              <div key={tz} className="flex items-center justify-between bg-bg rounded px-3 py-2">
+                <span className="text-xs text-text-muted w-32 shrink-0">{tz}</span>
+                <span className="text-text-secondary text-sm font-mono flex-1">
+                  {epochResult && !epochResult.error ? formatInTimezone(epochResult.date, tz) : '—'}
+                </span>
+              </div>
+            ))}
+            {epochResult && !epochResult.error && (
+              <>
+                <div className="flex items-center justify-between bg-bg rounded px-3 py-2">
+                  <span className="text-xs text-text-muted w-32 shrink-0">ISO 8601</span>
+                  <span className="text-text-secondary text-sm font-mono flex-1">{epochResult.date.toISOString()}</span>
+                </div>
+                <div className="flex items-center justify-between bg-bg rounded px-3 py-2">
+                  <span className="text-xs text-text-muted w-32 shrink-0">Relative</span>
+                  <span className="text-text-secondary text-sm flex-1">{getRelativeTime(epochResult.date)}</span>
+                </div>
+              </>
+            )}
+          </div>
+        </ToolPanel>
+        <ToolPanel title="Human → Epoch" kind="result">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <label className="text-xs text-text-muted">Date & Time</label>
+              <input
+                type="datetime-local"
+                value={humanInput}
+                onChange={e => { setHumanInput(e.target.value); setIsoInput(''); }}
+                className="w-full bg-bg border border-border rounded px-2 py-1.5 text-text-primary focus:outline-none focus:border-accent"
+              />
             </div>
-            <div className="flex items-center gap-3 bg-bg rounded px-3 py-2">
-              <span className="text-xs text-text-muted w-24">Milliseconds</span>
-              <span className="text-text-primary font-mono text-sm flex-1">{humanEpoch.milliseconds}</span>
-              <CopyButton text={String(humanEpoch.milliseconds)} />
+            <div className="space-y-1">
+              <label className="text-xs text-text-muted">ISO 8601 / Natural</label>
+              <input
+                type="text"
+                value={isoInput}
+                onChange={e => { setIsoInput(e.target.value); setHumanInput(''); }}
+                placeholder="2026-01-01T00:00:00Z"
+                className="w-full bg-bg border border-border rounded px-2 py-1.5 text-text-primary font-mono focus:outline-none focus:border-accent"
+              />
             </div>
           </div>
-        )}
+          {humanDateResult && humanDateResult.error && (
+            <p className="text-status-error text-sm">{humanDateResult.error}</p>
+          )}
+          {humanEpoch && (
+            <div className="space-y-2">
+              <div className="flex items-center gap-3 bg-bg rounded px-3 py-2">
+                <span className="text-xs text-text-muted w-24">Seconds</span>
+                <span className="text-text-primary font-mono text-sm flex-1">{humanEpoch.seconds}</span>
+                <CopyButton text={String(humanEpoch.seconds)} />
+              </div>
+              <div className="flex items-center gap-3 bg-bg rounded px-3 py-2">
+                <span className="text-xs text-text-muted w-24">Milliseconds</span>
+                <span className="text-text-primary font-mono text-sm flex-1">{humanEpoch.milliseconds}</span>
+                <CopyButton text={String(humanEpoch.milliseconds)} />
+              </div>
+            </div>
+          )}
+        </ToolPanel>
       </div>
-    </div>
+    </ToolWorkbench>
   );
 }
