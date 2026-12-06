@@ -32,7 +32,7 @@ export default function About() {
         <p>
           It is built as a single-page React application — React 18 and Vite, Tailwind CSS, and
           Vitest. Each tool is lazy-loaded, theming is driven by a <code className="text-accent">data-theme</code> attribute
-          with a high-contrast accessibility theme, and all computation lives in plain, testable
+          with Light, Ember and Sea palettes plus a System preference. All computation lives in plain, testable
           functions separate from the UI.
         </p>
         <p>
@@ -45,7 +45,7 @@ export default function About() {
           href={GITHUB}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center px-4 py-2 bg-accent hover:bg-accent-hover text-black text-sm font-medium rounded-md transition-micro"
+          className="inline-flex items-center px-4 py-2 bg-accent hover:bg-accent-hover text-on-fill text-sm font-medium rounded-md transition-micro"
         >
           View on GitHub
         </a>

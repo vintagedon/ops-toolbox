@@ -181,3 +181,22 @@ closeout. These commits remain local. **Neither gate 1.4.1 nor gate 1.4.2 nor
 spec 1.4 is complete.** The pending 1.1 integration SHA, Sentinel pin, UI,
 edition admission/builds, packaging and runtime qualification listed above remain
 mandatory. The integration owner retains the central evidence and queue records.
+
+## Integration dispatch — December 5, 2026
+
+Don approved publishing/merging1.1 when clean, production verification, then1.4.
+PR30 merged as `d55d422dddaac108e0b599097c9b03f6ba9c63bb` after722tests/build,
+Docker and clean Codex/Kilo reviews. Production run47608962718 verified189files
+onbothhosts; live31pages and25toolactions pass. Existing public analytics injection
+and Mermaid race issue31 are retained exceptions, not new edition capabilities.
+
+Integrated1.1SHA: `d55d422dddaac108e0b599097c9b03f6ba9c63bb`.
+Accepted Sentinel pin: `f6fb656ca8cffb398063f757b658712763b9aa08`.
+Resume from reviewed prep9cf915e on the existing task/1-4-release-editions branch.
+The README auto-merge preserves toolFilters and both DNS module rows. Specv0.5,
+contractv0.2 and lockfile hashes remain those recorded at initial dispatch.
+Node22.23.5/npm12.0.2 remain the toolchain. Fresh integrated baseline checks follow.
+Native Codex executes; no additional GLM implementation instances. Local gate
+commits/artifacts only: no1.4push, PRreadiness, merge, artifactpublication or new
+workflow authority is inferred. The in-repo gate worklog remains the execution
+ledger, preserving repository conventions rather than a second competing queue.

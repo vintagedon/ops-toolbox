@@ -95,7 +95,7 @@ export default function CsvToJson() {
             onClick={() => setActiveTab(tab)}
             className={`px-4 py-1.5 rounded text-sm font-medium transition-micro ${
               activeTab === tab
-                ? 'bg-accent text-black'
+                ? 'bg-accent text-on-fill'
                 : 'text-text-secondary hover:text-text-primary'
             }`}
           >
@@ -119,7 +119,7 @@ export default function CsvToJson() {
             type="file"
             accept=".csv,.tsv,.txt"
             onChange={handleFileChange}
-            className="block text-sm text-text-secondary file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:bg-accent file:text-black hover:file:bg-accent-hover"
+            className="block text-sm text-text-secondary file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:bg-accent file:text-on-fill hover:file:bg-accent-hover"
           />
           {fileName && <p className="text-sm text-text-secondary">Loaded: {fileName}</p>}
           {fileWarning && <p className="text-sm text-status-warning">{fileWarning}</p>}
@@ -183,7 +183,7 @@ export default function CsvToJson() {
 
       <button
         onClick={handleConvert}
-        className="px-5 py-2 bg-accent hover:bg-accent-hover text-black rounded font-medium"
+        className="px-5 py-2 bg-accent hover:bg-accent-hover text-on-fill rounded font-medium"
       >
         Convert
       </button>

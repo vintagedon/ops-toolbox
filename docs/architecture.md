@@ -54,9 +54,9 @@ Contributors, maintainers, and AI coding assistants working on this repository. 
 index.html → src/main.jsx → src/App.jsx → React Router v7
 ```
 
-- **`main.jsx`** — Mounts `<App />` into the DOM with `StrictMode` and `BrowserRouter`
+- **`main.jsx`** — Mounts `<App />` into the DOM with `StrictMode`; `App` owns `BrowserRouter`
 - **`App.jsx`** — Defines all routes using the tool registry. Each tool is `React.lazy()` loaded via a component map keyed by registry `id`
-- **`ToolLayout.jsx`** — Shared layout wrapper with sticky header, "All Tools" nav link, and footer. Renders child routes via `<Outlet />`
+- **`ToolLayout.jsx`** — Shared workspace with sticky header, persistent `WorkspaceNav`, settings, skip link and footer. Renders child routes via `<Outlet />`
 
 ### Routing
 
@@ -64,6 +64,8 @@ Routes are generated from `toolRegistry` entries:
 
 ```
 /                     → DirectoryGrid (home page)
+/category/:slug       → Category (registry-scoped index)
+/about                → About
 /<tool.path>          → React.lazy(() => import(tool component))
 *                     → NotFound (404)
 ```
@@ -74,7 +76,7 @@ The catch-all `*` route renders inside `ToolLayout`, preserving the header/foote
 
 ## 5. Tool Registry
 
-`src/lib/toolRegistry.js` is the **single source of truth** for all tool metadata. It's a data-only module (no React imports) so it can be consumed from anywhere: routing, directory grid, badges, tests, documentation.
+`src/lib/toolRegistry.js` is the **single source of truth** for all tool metadata. It's a data-only module (no React imports) so it can be consumed from anywhere: routing, navigation, grouped index, category pages, badges, tests and documentation. All discovery imports this build-selectable registry seam; future edition aliasing must not be bypassed.
 
 ### Schema
 
@@ -89,6 +91,24 @@ The catch-all `*` route renders inside `ToolLayout`, preserving the header/foote
 | `processingMode` | string | `local`, `remote`, or `hybrid` |
 | `offlineCapable` | boolean | Whether the tool works without network |
 | `status` | string | `stable`, `beta`, or `experimental` |
+
+### Discovery contract
+
+`toolFilters.js` accepts selected entries explicitly. `filterTools` AND-composes
+query/category/local-only while preserving registry order. `isLocalOnly` requires
+local processing AND offline capability. `validateToolEntries` rejects malformed
+capabilities and reserved/colliding category routes. `getCategoryRoutes` returns
+ordered `{category, slug, path}` objects. `prerender` and `generateMeta` accept
+fixture entries/output directories, so unit tests need no prior build.
+
+### Theme adapter
+
+`sentinel-tokens.css` is copied unchanged from accepted Sentinel merge
+`f6fb656ca8cffb398063f757b658712763b9aa08`; attribution/license sits beside it.
+`design-tokens.css` maps Ops roles to those tokens. Both pre-paint bootstrap and
+`useTheme` migrate legacy preferences, default to Sea, and mirror the resolved
+palette to `data-theme` and `data-sentinel-theme`. System is persisted literally.
+See the contrast standard for surface selection and status foreground aliases.
 
 ### Query Helpers
 
@@ -132,7 +152,10 @@ Reusable components used across multiple tools:
 | `ErrorBanner` | Inline error display with optional dismiss |
 | `ResultPanel` | Read-only output panel with optional copy |
 | `ToolLayout` | App shell with header, nav, footer |
-| `DirectoryGrid` | Home page with category-grouped tool cards |
+| `DirectoryGrid` | Grouped index with task search, category and local-only filters |
+| `WorkspaceNav` | Persistent categories/tools; mobile dismissal and focus return |
+| `ToolSearch` | Slash, Enter and Escape discovery shortcuts |
+| `Category` | Validates a registry category slug and scopes the index |
 | `NotFound` | 404 page with random tool suggestions |
 
 ### `src/hooks/` — Custom Hooks
@@ -202,12 +225,12 @@ vite build  →  scripts/prerender.mjs  →  scripts/generate-meta.mjs
 ```
 
 1. **`vite build`** — React plugin with automatic JSX runtime; bundles the SPA and the variable UI fonts (Inter + JetBrains Mono via `@fontsource-variable`) into hashed assets under `dist/assets/`. Emits the SPA shell `dist/index.html` and copies `public/` (logo, favicon, `og.png`, `robots.txt`) to the dist root.
-2. **`scripts/prerender.mjs`** — walks `toolRegistry` and writes one prerendered `index.html` per route (home, every tool, `/about`) with route-specific `<title>`, Open Graph, Twitter, and canonical meta canonical to `opstoolbox.dev`. No server, no runtime network call.
+2. **`scripts/prerender.mjs`** — walks `toolRegistry` and writes one prerendered `index.html` per route (home, every tool, every category, `/about`) with route-specific `<title>`, Open Graph, Twitter, and canonical meta canonical to `opstoolbox.dev`. No server, no runtime network call.
 3. **`scripts/generate-meta.mjs`** — walks the same registry and writes `dist/sitemap.xml` (one `<url>` per route, no `lastmod`/`changefreq`/`priority`) and `dist/llms.txt` (llmstxt.org format: registry-derived per-tool bullets + an About link + a GitHub repo link).
 
 ### Fonts
 
-Inter and JetBrains Mono are bundled, not fetched. They are imported in `src/main.jsx` and register as `'Inter Variable'` / `'JetBrains Mono Variable'`, which lead the `--font-family-sans` / `--font-family-mono` token stack. The build emits the woff2 files directly, so the unconditional client-side / air-gap claim survives a DevTools Network-tab check.
+Inter and JetBrains Mono are bundled, not fetched. They are imported in `src/main.jsx` and register as `'Inter Variable'` / `'JetBrains Mono Variable'`, which lead the `--font-family-sans` / `--font-family-mono` token stack. The build emits the woff2 files directly, so typography needs no external font service. Hosting-layer injections are separate from the application bundle.
 
 ### Deployment
 

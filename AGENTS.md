@@ -9,7 +9,7 @@ Entry point for AI coding agents working on this repository.
 **Live:** https://opstoolbox.dev/
 **Purpose:** A collection of 25 client-side utility web tools for IT operations and platform engineering. All processing happens in the browser; no backends, no data transmission. Hosted on Azure Static Web Apps.
 
-**Stack:** React 18, Vite 8, React Router v7, Tailwind CSS v3, Vitest, theming via `data-theme` (Light, Dark, High-Contrast Slate, System)
+**Stack:** React 18, Vite 8, React Router v7, Tailwind CSS v3, Vitest, theming via `data-theme` (Light, Ember, Sea, System)
 
 ## Architecture
 
@@ -53,7 +53,7 @@ Single-page application with React Router v7. Tools are lazy-loaded via `React.l
 - **100% client-side.** No API calls. No backends; no data transmission.
 - **Privacy-first.** Data never leaves the browser.
 - **Lazy loading.** Each tool route uses `React.lazy()` + `Suspense`.
-- **Theme via `data-theme`.** Themes are driven by a `data-theme` attribute on `<html>` (not the `.dark` class), supporting the declared list: Light, Dark, and High-Contrast Slate (the accessibility guarantee), plus System. Selectable via the `useTheme` hook; the SettingsFlyout theme control is a menu driven by that declared list. Preference persists to `localStorage` key `ops-theme-preference`. Every palette must satisfy `docs/design/contrast-standard.md` (WCAG AA by construction).
+- **Theme via `data-theme`.** Themes are driven by a `data-theme` attribute on `<html>` (not the `.dark` class), mirrored to `data-sentinel-theme`. The declared menu is Light, Ember, Sea (default), and System; System resolves to Ember for a dark OS and Light otherwise. Selectable via the `useTheme` hook and SettingsFlyout; preference persists to `localStorage` key `ops-theme-preference`. Legacy Dark and Slate migrate to Ember. Every shipped palette must meet WCAG 2.2 AA on its rendered pairs and remain operable in forced-colors mode, as specified in `docs/design/contrast-standard.md`.
 - **Accessibility floor.** `src/styles/accessibility.css` is the named global baseline: visible `:focus-visible` rings, `prefers-reduced-motion` suppression routed through the motion tokens, `overflow-wrap` for long tokens, and `safe-area-inset` padding.
 - **Testable architecture:** Extract computation into `src/lib/` pure functions.
 - **Shared primitives:** Use `useClipboard`/`useDebouncedValue`/`CopyButton`/`ErrorBanner`; never hand-roll clipboard or debounce.
