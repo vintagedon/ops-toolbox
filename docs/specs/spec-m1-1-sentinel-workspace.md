@@ -29,7 +29,7 @@ v0.6 (2026-12-05, cross-model clarification): makes the shared registry selectio
 self-contained test fixtures and legacy System migration explicit; scope and the
 Sentinel prerequisite remain unchanged.
 
-**Task 1.1 (#N, recorded at dispatch).** Gates 1.1.1–1.1.4; one local commit and
+**Task 1.1 (#29, dispatched 2026-12-05).** Gates 1.1.1–1.1.4; one local commit and
 worklog checkpoint per gate. Read the [release package contract](release-package-contract.md)
 before dispatch. Final feature integration order is **1.1 → 1.4 → 1.3**. Independent
 pure-module preparation in the later lanes may proceed; integration of their
