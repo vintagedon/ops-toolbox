@@ -230,8 +230,8 @@ refusing the 1,025th. Invalid-profile output controls were disabled.
 ## Gate 1.3.3 — Plan portability verified
 
 Both built editions round-tripped JSON bytes and preserved state on malformed,
-unknown, out-of-scope, oversized or invalid UTF-8 input as applicable. Invalid
-but structurally sound plans remain savable as JSON and cannot be presented as
+unknown, oversized or invalid UTF-8 input. Structurally sound but profile-invalid
+plans load marked invalid, remain savable as JSON, and cannot be presented as
 valid CSV/SVG/print. Both standalone SVG files opened directly in Chromium
 with escaped notes, no external requests and wide-glyph bounds of x=959
 inside the 1,000-unit viewBox. Native print preview was inspected. Each large
@@ -262,3 +262,11 @@ planner cases. Planner interactions made no off-origin requests. Full retains
 - Airgap archive SHA-256 `0a6ba10c2e423bd399fe9b669e216ee04536bb6e3731b2b41017636e9628c9f3`.
 - Exact receipts, browser logs, archives and print proof:
   `/opt/agents/repos/work-logs/evidence/2026-12-06-opstoolbox-publication/planner-1-3-qualified/`.
+
+## Gate 1.3.6 — Local closeout
+
+Qualification is sealed. Only allowed planner and bounded test-harness files
+changed relative to the edition baseline. This closeout changes docs only.
+See the [review and proposed PR body](../docs/specs/reviews/review-m1-3-cloud-subnet-planner.md).
+The finished planner is awaiting Don's visual and publication review. No
+push, PR, external upload or deployment has been performed.
