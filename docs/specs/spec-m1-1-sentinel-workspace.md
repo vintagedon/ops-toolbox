@@ -2,7 +2,7 @@
 title: "1.1 Sentinel workspace"
 description: "A scalable workspace shell, useful home page, and coherent accessible themes"
 date: "2026-11-14"
-version: "0.5"
+version: "0.6"
 status: "reviewed"
 tags:
   - type: specification
@@ -25,6 +25,9 @@ amendment 09a; the dispatch-ready sections come with hardening at dispatch.
 v0.5 (2026-12-05, approved release-package hardening): fixes execution boundaries,
 shared interfaces, bounded qualification and closeout. Accepted design is unchanged;
 implementation still waits for the merged Sentinel prerequisite below.
+v0.6 (2026-12-05, cross-model clarification): makes the shared registry selection,
+self-contained test fixtures and legacy System migration explicit; scope and the
+Sentinel prerequisite remain unchanged.
 
 **Task 1.1 (#N, recorded at dispatch).** Gates 1.1.1–1.1.4; one local commit and
 worklog checkpoint per gate. Read the [release package contract](release-package-contract.md)
@@ -64,7 +67,11 @@ Separate processing location from the ability to operate disconnected. Put compo
 filters and category route derivation in pure `src/lib/toolFilters.js`, accepting
 registry entries as input so 1.4 can pass its admitted entries. Retain existing
 registry helper exports for compatibility. This unit owns semantics; 1.4 owns
-edition-specific entry selection, builds, exports and DNS integration.
+edition-specific entry selection, builds, exports and DNS integration. All discovery
+surfaces, including navigation, search, home, category pages and NotFound
+suggestions, consume one build-selectable registry seam. 1.4 selects it through
+registry-module replacement/aliasing in its allowed Vite/App paths; do not add
+full-list imports that bypass that selection.
 
 Desktop: left navigator plus main content, together spanning about 90% of the
 viewport width on large screens, with the index filling the main area beside the
@@ -84,7 +91,10 @@ values explicitly, without a flash: `dark` and `slate` become `ember`; `light` a
 `system` stay; valid `ember` and `sea` preferences also survive reload; anything
 else, including missing or unreadable storage, falls back to Sea. Persist the
 literal `system` preference so it remains distinguishable from the missing-value
-Sea default. The pre-paint bootstrap and hook must agree, including storage failure.
+Sea default. Legacy System selections removed the key and cannot be distinguished
+from a fresh visit; those absent values therefore become Sea. Only a stored literal
+`system` is preserved as System. The pre-paint bootstrap and hook must agree,
+including storage failure.
 `data-theme` keeps driving Ops styles with the values `light`, `ember` and `sea`; mirror the resolved palette
 to `data-sentinel-theme`. Never add `.dark`.
 
@@ -204,6 +214,12 @@ that gate's scope, run the stated checks, append evidence, then commit locally.
 Mutation checks run in a disposable copy, must fail for the named reason, and must
 be restored before qualification. A failed check is a stop, not an invitation to
 retry until green or weaken the assertion.
+
+Default unit tests use self-contained fixtures and require neither a prior `dist/`
+build nor installed browsers. `tests/build/categoryRoutes.test.js` generates its
+own temporary fixture output through the allowed build scripts. The separately
+recorded production build and browser checks below qualify actual artifacts; do
+not silently skip checks when their required output or browser is unavailable.
 
 ### Gate 1.1.1 — Data and route contract
 

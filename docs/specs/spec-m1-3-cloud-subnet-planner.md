@@ -2,7 +2,7 @@
 title: "1.3 Cloud subnet planner"
 description: "Local IPv4 planning with provider rules, a visual address map and exports"
 date: "2026-12-05"
-version: "0.3"
+version: "0.4"
 status: "reviewed"
 tags:
   - type: specification
@@ -15,6 +15,8 @@ v0.2 (Claude, 2026-11-22, batch approval `recqF2TzzUDjAc4su`) placed final
 qualification after 1.4. v0.3 (2026-12-05) hardens that accepted scope for the
 December package with bounded ownership, gates and release evidence. This is
 specification preparation; it does not itself authorize feature dispatch.
+v0.4 (2026-12-05) clarifies partial pure-preparation checkpoints without changing
+UI prerequisites, final integration order or product scope.
 
 ## Outcome and boundary
 
@@ -72,14 +74,20 @@ gate 1.3.2 UI integration, and the qualified 1.4 SHA before gates 1.3.4–1.3.5;
 pending entries do not block pure preparation or count as satisfied prerequisites. Default execution branch is
 `task/1-3-cloud-subnet-planner`; an operator-designated package branch supersedes
 that default. Keep gate commits local, each referencing `1.3.N`, with an appended
-worklog checkpoint. The package integrator adjudicates shared-file changes before
+worklog checkpoint. Authorized pure import/export logic may be prepared before
+gate 1.3.2 UI integration. Record partial preparation with gate-labelled `-prep`
+commits/checkpoints, without marking the whole gate complete; retain one completion
+commit per gate. The package integrator adjudicates shared-file changes before
 they are applied; do not overwrite another task's edits.
 
 Use Node 22 (at least 22.12.0), npm 12.0.2 and the committed lockfile; run `npm ci`,
 `npm run test` and edition builds in a clean checkout at qualification. Record
 actual versions and commands, not assumed machine defaults. Reuse the available
 browser/test infrastructure. A missing browser or runtime is an evidence gap,
-not a passed gate. No dependencies are expected for IPv4 math, SVG or downloads.
+not a passed gate. Default unit tests use self-contained fixtures without prior
+`dist/` output or installed browsers; actual built-artifact/browser qualification
+uses separate explicit commands, with unavailable checks open rather than silently
+skipped. No dependencies are expected for IPv4 math, SVG or downloads.
 
 ## Scope
 

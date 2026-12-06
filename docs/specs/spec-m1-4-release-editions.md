@@ -2,7 +2,7 @@
 title: "1.4 Full and air-gapped releases"
 description: "One source tree with explicit connected capabilities and offline distributions"
 date: "2026-12-05"
-version: "0.4"
+version: "0.5"
 status: "reviewed"
 tags:
   - type: specification
@@ -15,6 +15,8 @@ v0.3 (Claude, 2026-11-22, batch approval `recqF2TzzUDjAc4su`) placed editions be
 cloud planning. v0.4 (2026-12-05) hardens that scope for the December package with
 explicit artifact boundaries, test evidence, ownership and publication limits.
 Specification preparation does not itself authorize feature dispatch.
+v0.5 (2026-12-05) clarifies partial preparation, the shared registry selection seam
+and self-contained unit tests; scope and dependent integration gates are unchanged.
 
 ## Outcome
 
@@ -46,9 +48,14 @@ integration SHA, Sentinel pin and toolchain in
 preparation, the 1.1 integration SHA and merged Sentinel pin may be explicitly
 **pending**. They are mandatory before gate 1.4.2 UI integration and final build/
 qualification gates; pending entries do not prevent pure parsing/adapter tests or
-isolated build preparation. Default branch is
+isolated build preparation. DNS preparation need not complete edition admission or
+shared-helper integration; those wait for 1.1. Pure parsing/adapter work and isolated
+build fixtures/scripts may use gate-labelled `-prep` commits and worklog checkpoints
+without claiming gate completion. Production registry/shell wiring remains deferred
+to its integration gate. Default branch is
 `task/1-4-release-editions`; an operator-designated package branch supersedes it.
-Each gate ends with one local commit referencing `1.4.N` and a worklog checkpoint.
+Each completed gate ends with one local commit referencing `1.4.N` and a worklog
+checkpoint, distinct from any explicitly labelled partial preparation.
 The package integrator serializes registry, App, build metadata and package/lock
 edits; overlapping work does not authorize independent contract changes.
 
@@ -60,6 +67,12 @@ container runtime; if unavailable, preserve static-artifact progress and report
 container evidence as unavailable. It is not a passed release gate. Prefer native
 fetch, AbortController and existing dependencies; adding a package requires a
 bounded scope amendment, not a general dependency refresh.
+
+Default unit tests use self-contained fixtures and require neither pre-existing
+`dist/` output nor installed browsers. Build-script unit tests generate temporary
+fixtures. Actual built-artifact/browser qualification runs via separately recorded
+explicit commands; missing output/browser prerequisites remain open evidence, not
+silently skipped passing tests.
 
 ## Scope
 
@@ -162,8 +175,11 @@ in a separate clean checkout/output workspace; reject invocation over `dist/`
 containing edition subdirectories rather than erasing or deploying them. Isolated
 edition builds may proceed independently. Test both explicit edition build orders
 and ensure manifests/checksums contain only the selected artifact payload.
-At the integrated source SHA derive each edition registry, component import map,
-categories, counts and discovery inputs from the canonical registry. A build-time
+At integration, select the single registry seam used by all discovery surfaces
+through registry-module replacement/aliasing in the allowed Vite/App paths. Home,
+navigation, search, categories and NotFound suggestions must not bypass it by
+importing a separate full list. At the integrated source SHA derive each edition
+registry, component import map, categories, counts and discovery inputs from the canonical registry. A build-time
 selected import graph must prevent connected code from entering airgap. A runtime
 filter over App's full lazy-import map is insufficient. Validate before bundling
 and inspect all emitted files after bundling, including maps, assets and archives.

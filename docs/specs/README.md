@@ -23,17 +23,18 @@ are proposed defaults for review. Spec numbers identify work, not a product vers
 | 2 | [1.2 Text Transformer](spec-m1-2-text-transformer.md) | Ordered text operations with original/input/preview and safe file handling | Merged ([#16](https://github.com/vintagedon/ops-toolbox/pull/16), `6262e00`) at spec v0.6 |
 | 3 | [1.5 Paste BOM fidelity and test reliability](spec-m1-5-bom-paste-and-test-reliability.md) | Imported BOM survives a paste; passphrase and ASCII Banner tests stop flaking (#14, #15) | Merged ([#21](https://github.com/vintagedon/ops-toolbox/pull/21), `a034c82`), spec v0.3; #14, #15 and #19 closed |
 | 4 | [1.6 CI workflow](spec-m1-6-ci-workflow.md) | Pinned actions and runner, plus a Docker image that is built, run and smoke-tested in CI (closes D1) | v0.1 reviewed; execution authorized December 5 ([#22](https://github.com/vintagedon/ops-toolbox/issues/22)); workflow approval retained |
-| 5 | [1.1 Sentinel workspace](spec-m1-1-sentinel-workspace.md) | Persistent navigation, useful front page, coherent themes and capability filters | v0.5 hardened package: console layout/search/categories; waits on Sentinel PR #9 repair, acceptance and merge |
-| 6 | [1.4 Release editions](spec-m1-4-release-editions.md) | One codebase, full and air-gapped artifacts, first connected DNS tool | v0.4 hardened package: full/airgap artifacts and DNS; final integration follows 1.1 |
-| 7 | [1.3 Cloud subnet planner](spec-m1-3-cloud-subnet-planner.md) | Local provider-aware IPv4 planning, visual map and reusable exports | v0.3 hardened package: extends the existing subnet route in both editions; final integration follows 1.4 |
+| 5 | [1.1 Sentinel workspace](spec-m1-1-sentinel-workspace.md) | Persistent navigation, useful front page, coherent themes and capability filters | v0.6 hardened package: console layout/search/categories; waits on Sentinel PR #9 repair, acceptance and merge |
+| 6 | [1.4 Release editions](spec-m1-4-release-editions.md) | One codebase, full and air-gapped artifacts, first connected DNS tool | v0.5 hardened package: full/airgap artifacts and DNS; final integration follows 1.1 |
+| 7 | [1.3 Cloud subnet planner](spec-m1-3-cloud-subnet-planner.md) | Local provider-aware IPv4 planning, visual map and reusable exports | v0.4 hardened package: extends the existing subnet route in both editions; final integration follows 1.4 |
 | Parallel repair | [1.7 ASCII Banner fonts](spec-m1-7-ascii-banner-fonts.md) | Six bundled fonts with real browser rendering proof | v0.1 reviewed; execution authorized December 5; tracks existing [#20](https://github.com/vintagedon/ops-toolbox/issues/20) |
 
 December 5 package order supersedes the November 22 and November 15 execution
 sequencing below. 1.0, 1.2 and 1.5 have shipped. CI 1.6 and font repair 1.7 run
 independently; Sentinel 09b repairs its existing PR #9 in the other repository.
 The feature package is hardened together. After contract review, independent DNS/
-edition preparation and pure subnet modules may overlap. Final feature integration
-remains **1.1 workspace → 1.4 editions → 1.3 planner**. 1.1 implementation still
+edition preparation and pure subnet modules may overlap through explicitly labelled
+partial `-prep` checkpoints, without completing dependent integration gates. Final
+feature integration remains **1.1 workspace → 1.4 editions → 1.3 planner**. 1.1 implementation still
 requires the accepted Sentinel PR #9 merge SHA; font repair must land before its
 final all-tools action check. No new tool is counted for the upgraded subnet route.
 

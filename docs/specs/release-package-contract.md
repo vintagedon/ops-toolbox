@@ -2,7 +2,7 @@
 title: "Release package integration contract"
 description: "Shared ownership, parallel development boundaries and qualification for specs 1.1, 1.3 and 1.4"
 date: "2026-12-05"
-version: "0.1"
+version: "0.2"
 status: "reviewed"
 tags:
   - type: specification
@@ -31,8 +31,11 @@ the explicit Sentinel prerequisite and final integration gates below remain.
   1.1 supplies pure filtering/category helpers in `src/lib/toolFilters.js`;
   1.4 consumes the same metadata semantics for edition selection.
 - Tool routes, category pages, counts, prerendered pages, sitemap and llms metadata
-  all derive from the selected edition registry. No manual counts or independent
-  list of connected tools. A generated neutral list of excluded paths may support
+  all derive from the selected edition registry. Home, navigation, search, category
+  pages and NotFound suggestions consume one build-selectable registry seam,
+  implemented through registry-module replacement/aliasing in the allowed Vite/App
+  integration paths. No discovery import may bypass that selection with a full list.
+  No manual counts or independent list of connected tools. A generated neutral list of excluded paths may support
   an airgap edition explanation, but is not a searchable tool listing or sitemap.
 - Airgap output must omit connected implementations, provider endpoints and their
   imports/chunks. A known connected path can display a local edition explanation.
@@ -59,6 +62,15 @@ integration owner applies them to the destination's current version. Do not
 copy an older whole file over another lane's changes. Claiming a module is
 independent does not permit bypassing its spec's Modify list or execution gates.
 
+Authorized pure preparation may use partial local commits and worklog checkpoints
+labelled with the relevant gate plus a `-prep` suffix (for example `1.4.2-prep`).
+These are not completed gates; retain the one completion commit per gate. Pure
+planner import/export logic may be prepared before its UI gate. DNS preparation
+may proceed without completing edition admission or shared-helper integration,
+which wait for 1.1. Isolated build preparation uses fixtures and owned scripts;
+production registry/shell wiring remains with the integration owner. None of these
+allowances dispatches any part of 1.1 before its Sentinel prerequisite.
+
 ## Integration and qualification
 
 1. **Repairs:** CI 1.6 and font repair 1.7 can be reviewed and integrated separately
@@ -78,8 +90,11 @@ independent does not permit bypassing its spec's Modify list or execution gates.
 After an upstream merge, record the new base and reconcile the downstream diff.
 Run the full existing unit suite and builds plus affected browser, route,
 accessibility and edition checks. CI green on an older base is not integration
-proof. Freeze the qualified commit in each review record; further changes require
-the checks they affect. Release readiness requires all three feature results
+proof. Default unit tests use self-contained fixtures and must pass without prior
+`dist/` output or installed browsers. Actual built-artifact/browser qualification
+runs through separately recorded explicit commands; missing prerequisites remain
+open evidence, never silently skipped passing tests. Freeze the qualified commit
+in each review record; further changes require the checks they affect. Release readiness requires all three feature results
 together and both distributions qualified from the same final commit.
 
 ## Review, publication and stop conditions

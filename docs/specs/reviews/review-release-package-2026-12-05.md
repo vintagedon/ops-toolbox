@@ -12,7 +12,7 @@ tags:
 
 Don authorized hardening these three specifications as one package, with repairs
 and CI executing alongside it and parallel work where useful. This review covers
-1.1 v0.5, 1.3 v0.3, 1.4 v0.4 and the
+1.1 v0.6, 1.3 v0.4, 1.4 v0.5 and the
 [integration contract](../release-package-contract.md). It does not claim their
 features are implemented or waive the retained Sentinel/palette prerequisite.
 
@@ -23,6 +23,21 @@ and the corrections below. Existing product choices are preserved. Feature
 implementation dispatch remains separate from this authoring result; independent
 preparatory stages and final integration gates are now explicitly distinguished.
 No additional workflow or standing merge authority is created.
+
+A subsequent independent Claude Code review of package commit `72f112d` raised
+five preparation/interface concerns. The integration review distinguished
+implementation choices from retained prerequisites and added bounded wording:
+partial `-prep` checkpoints do not complete gates; DNS preparation may continue
+while admission/helper integration waits for 1.1; every discovery surface shares
+one build-selectable registry seam; unit fixtures require no prior build/browser;
+and legacy absent System preferences follow the Sea default. No 1.1 gate is
+dispatched before Sentinel acceptance. The original review and disposition are
+retained in the operator's evidence record. The same Claude Code session reviewed
+these clarifications and returned clear: no substantive implementation blockers
+or contradictions remain. Its two optional wording suggestions repeat the existing
+admission prerequisite and self-contained unit-test requirements; neither changes
+scope or prevents preparation. This was a read-only specification review, not
+feature build/runtime or Sentinel acceptance evidence.
 
 | Review item | Resolution |
 |---|---|
