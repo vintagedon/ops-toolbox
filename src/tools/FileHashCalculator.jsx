@@ -211,7 +211,9 @@ export default function FileHashCalculator() {
               </table>
             </div>
           )}
-          {!file && <ToolResultPlaceholder>Choose a file to calculate its digests.</ToolResultPlaceholder>}
+          {!hashing && !hasResults && <ToolResultPlaceholder>
+            {file ? 'Select at least one algorithm to calculate a digest.' : 'Choose a file to calculate its digests.'}
+          </ToolResultPlaceholder>}
         </ToolPanel>
       </div>
     </ToolWorkbench>

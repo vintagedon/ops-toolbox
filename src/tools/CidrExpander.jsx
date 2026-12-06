@@ -100,7 +100,7 @@ export default function CidrExpander() {
               )}
             </>
           )}
-          {!result && !error && <ToolResultPlaceholder>Enter a CIDR block to see its range.</ToolResultPlaceholder>}
+          {!result && <ToolResultPlaceholder>{error ? 'Enter a valid CIDR block to see its range.' : 'Enter a CIDR block to see its range.'}</ToolResultPlaceholder>}
         </ToolPanel>
       </div>
     </ToolWorkbench>
