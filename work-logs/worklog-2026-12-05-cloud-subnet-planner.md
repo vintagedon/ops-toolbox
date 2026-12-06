@@ -226,3 +226,15 @@ Ember and Sea at 320, 768 and 1440 CSS pixels. The narrow table scrolls by
 keyboard and can select the /32 in a /0 plan without exaggerating its area on
 the map. Both loaded and edited the last leaf of a 1,024-leaf plan while
 refusing the 1,025th. Invalid-profile output controls were disabled.
+
+## Gate 1.3.3 — Plan portability verified
+
+Both built editions round-tripped JSON bytes and preserved state on malformed,
+unknown, out-of-scope, oversized or invalid UTF-8 input as applicable. Invalid
+but structurally sound plans remain savable as JSON and cannot be presented as
+valid CSV/SVG/print. Both standalone SVG files opened directly in Chromium
+with escaped notes, no external requests and wide-glyph bounds of x=959
+inside the 1,000-unit viewBox. Native print preview was inspected. Each large
+print ledger contained all 1,024 leaves across 31 pages, repeated headings and
+the last leaf's note. The sample print includes rule metadata and the map
+without workspace chrome.
