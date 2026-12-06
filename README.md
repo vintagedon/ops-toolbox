@@ -64,9 +64,9 @@ Cloudflare; opening the page or editing the form does not send a query.
 The airgap build admits only tools declaring both local processing and offline
 capability. The **local-only** filter is a discovery control, not a firewall.
 
-**Release status:** edition packaging is implemented, but offline qualification
-is blocked by remote-image request attempts in Markdown Previewer and Mermaid image shapes. Neither edition
-is a qualified 1.4 release yet. See [release status and instructions](docs/releases/editions.md).
+**Release status:** full and airgap candidates from `fc110ff9ce42908c6a59ff1c83b79e05e2298b1c`
+passed local archive and Docker qualification, including the repaired renderers.
+They are not published releases. See [release evidence and instructions](docs/releases/editions.md).
 
 - **A workspace that grows** — persistent navigation, task search and category pages.
 - **Explicit capabilities** — local processing and offline support are separate declarations.
@@ -189,8 +189,8 @@ npm run package:edition -- dist/full artifacts
 npm run package:edition -- dist/airgap artifacts
 ```
 
-Packaging requires a clean source revision by default; use these instructions only
-for candidate preparation until runtime qualification passes. Each output includes
+Packaging requires a clean source revision by default. Qualify each candidate
+before publication; the recorded evidence applies only to its exact source and bytes. Each output includes
 route HTML, bundled assets, discovery files, social card, provenance manifest,
 checksums, license notices and serving instructions. Rebuilding one edition
 preserves the other.
@@ -236,8 +236,8 @@ network access for dependencies and base images; running a transferred image doe
 not download application dependencies. The nginx server does not initiate external
 requests, but the **browser** runs tools and can make requests. Container no-egress
 is not proof of browser privacy or offline qualification. Full DNS requires access
-to Cloudflare when requested; the current Markdown and Mermaid image blockers still prevent
-an airgap release claim. See [Docker instructions](docker/README.md).
+to Cloudflare when requested. Qualified airgap candidates exclude DNS and pass
+browser resource checks for the repaired Markdown and Mermaid renderers. See [Docker instructions](docker/README.md).
 
 ---
 
@@ -299,8 +299,10 @@ Full-only DNS Lookup sends a domain and record type to Cloudflare only after
 submission, omits credentials/referrers, and keeps no application query history.
 The local-only filter selects `processingMode: local` plus `offlineCapable: true`;
 it does not enforce a network boundary. The workspace does not persist tool inputs.
-Fonts are bundled. Markdown and Mermaid remote-image requests remain an open qualification
-blocker; do not treat a local badge or a successful static build as privacy proof.
+Fonts are bundled. Markdown strips automatic resource loads; Mermaid checks parsed
+diagram resources before rendering. Embedded raster images and ordinary styling
+remain supported. A local badge or successful build alone is not privacy proof;
+qualify the actual served artifacts and preserve explicit navigation links.
 
 **Trust model:** The application bundle adds no analytics or third-party runtime
 scripts. Hosting layers can inject scripts independently; check the actual

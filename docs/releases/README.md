@@ -20,7 +20,8 @@ tags:
 | [Editions](editions.md) | Full/airgap selection, provenance, static archives, Docker transfer and rollback |
 
 These instructions describe candidate preparation, not a published release.
-Gate 1.4.4 remains blocked by remote-image request attempts in Markdown Previewer and Mermaid image shapes.
+Both editions at `fc110ff9ce42908c6a59ff1c83b79e05e2298b1c` passed local archive
+and Docker qualification, including renderer resource checks.
 The [1.4 specification](../specs/spec-m1-4-release-editions.md) defines required
 qualification evidence and operator decisions. Publication requires separate approval of the
 reviewed artifacts and destination.

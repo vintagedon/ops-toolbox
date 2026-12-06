@@ -84,7 +84,7 @@ The integrating UI must disclose the provider before lookup and keep the selecte
 completed response separate from pending input. Copy/export must use that
 selected response, and never invoke lookup or export a stale/null result. The
 adapter adds no app URL state, storage or logs; Cloudflare has its own documented
-retention policy. See the [provider receipt and partial-gate worklog](../../work-logs/worklog-2026-12-05-release-editions.md).
+retention policy. See the [provider receipt and execution worklog](../../work-logs/worklog-2026-12-05-release-editions.md).
 UI actions, rendering, exports and airgap exclusion are covered by component tests
 and explicit built-artifact qualification; see tests/editions/README.md.
 

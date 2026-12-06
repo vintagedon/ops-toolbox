@@ -375,3 +375,47 @@ The approved workflow prerequisite is implemented and locally tested; hosted CI
 and public release remain pending authorization. Gate4 will freeze this source
 commit and qualify its archives and saved/restored images independently of the
 pre-repair 9bbac6b evidence. No1.4 push or publication has occurred.
+
+## Gate 1.4.4 — Clean runtime and installation qualification
+
+Qualified source: fc110ff9ce42908c6a59ff1c83b79e05e2298b1c. Independent clean
+clones pass npm ci, all 1,020 tests /80 files, full→airgap and airgap→full builds,
+selected stale-file cleanup, other-edition preservation and nested-output refusal.
+The separate compatibility clone builds root dist and passes deployment-manifest
+creation with explicit GITHUB_SHA/DEPLOYMENT_RUN_ID. Both social cards were visually
+inspected against manifests: full26/local25/categories4; airgap25/local25/categories4.
+
+Clean archives were checksummed, extracted and served using their SPA nginx config.
+Clean full/airgap images were built with the actual SHA/false assertion, saved,
+checksummed, removed by task-owned tag, restored with identical image IDs, and run
+healthy with --pull=never. Each passes the unchanged five-check 1.6 smoke suite.
+The newly built default/no-argument image also passes all five checks and explicitly
+records unknown/dirty/unverified source. It is not a distributable candidate.
+
+The built-artifact browser runner passes113 checks on the archive pair and113 on
+the restored-image pair, checking served/file byte identity before routes/actions
+and resource probes. There are zero unexpected external attempts or browser errors.
+All25 local tools additionally pass meaningful actions on the airgap archive.
+Three wordlists are generated/checked against their source vocabulary; bundled UI
+fonts load; BOM/CRLF import/download is byte exact; all six ASCII fonts pass the
+19-check smoke. Mermaid's36-case corpus and four layout/theme SVG/PNG export cases
+pass, including ordinary flow/sequence/state/class/ER/pie diagrams and styling.
+One scratch corpus assertion initially counted the app's initial local logo as a
+diagram image; the harness now records initial app assets separately and asserts
+zero image attempts during each diagram corpus. No application change was needed.
+
+Full's explicit real Cloudflare example.com/A query succeeds; a blocked query fails
+clearly and local subnet/text/banner actions still work. Six light/ember/sea cases
+at320/1440 verify focus, keyboard, overflow, cancel/error and copy/download of the
+completed query after the form changes. All requested qualifications are available.
+The final receipt explicitly checks shared clean source and lockfile across all
+four artifacts; the browser runner itself does not impose cross-artifact identity.
+
+Evidence: /opt/agents/scratch/tmp/ops14-final/receipt.json and its named receipts,
+logs, manifests, checksums, screenshots and commands. Durable copy follows at
+/opt/agents/repos/work-logs/evidence/2026-12-05-opstoolbox-release-editions/final-fc110ff/.
+The independent closeout review found no implementation/scope blocker at fc110ff;
+54 focused build/edition/provenance tests pass. Current documentation now reflects
+qualification, while historical failed/pre-repair checkpoints remain intact.
+Hosted CI, public deployment and publication are not claimed. These docs-only
+closeout commits do not change the qualified artifact source SHA.

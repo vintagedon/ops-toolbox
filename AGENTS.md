@@ -7,7 +7,7 @@ Entry point for AI coding agents working on this repository.
 **Domain:** IT Operations / Web Utilities
 **Repository:** https://github.com/vintagedon/ops-toolbox
 **Live:** https://opstoolbox.dev/
-**Purpose:** Browser utilities for IT operations and platform engineering: full selects 26 tools (25 local/offline tools plus explicitly requested Cloudflare DNS Lookup); airgap selects the 25 local/offline tools. No application backend. Hosted on Azure Static Web Apps. Edition admission alone is not runtime qualification; see docs/releases/editions.md for the open Markdown and Mermaid remote-image blockers.
+**Purpose:** Browser utilities for IT operations and platform engineering: full selects 26 tools (25 local/offline tools plus explicitly requested Cloudflare DNS Lookup); airgap selects the 25 local/offline tools. No application backend. Hosted on Azure Static Web Apps. Edition admission alone is not runtime qualification; see docs/releases/editions.md for the qualified source and artifact evidence.
 
 **Stack:** React 18, Vite 8, React Router v7, Tailwind CSS v3, Vitest, theming via `data-theme` (Light, Ember, Sea, System)
 
@@ -51,7 +51,7 @@ Single-page application with React Router v7. Tools are lazy-loaded via `React.l
 ## Key Constraints
 
 - **100% client-side.** No application backend. The only accepted connected operation is full-edition DNS Lookup: the browser sends the domain and record type to Cloudflare only on explicit submission. Airgap excludes that implementation.
-- **Privacy-first.** Local tools process input in the browser; the DNS form discloses its provider and transmitted fields before submission and stores no query history. Do not generalize this bounded DNS exception to other requests. Browser request verification is required; current Markdown and Mermaid remote-image attempts block release qualification.
+- **Privacy-first.** Local tools process input in the browser; the DNS form discloses its provider and transmitted fields before submission and stores no query history. Do not generalize this bounded DNS exception to other requests. Browser request verification is required. Markdown removes automatic resource loads; Mermaid checks parsed diagram resources before rendering, preserving embedded raster images and ordinary styling.
 - **Lazy loading.** Each tool route uses `React.lazy()` + `Suspense`.
 - **Theme via `data-theme`.** Themes are driven by a `data-theme` attribute on `<html>` (not the `.dark` class), mirrored to `data-sentinel-theme`. The declared menu is Light, Ember, Sea (default), and System; System resolves to Ember for a dark OS and Light otherwise. Selectable via the `useTheme` hook and SettingsFlyout; preference persists to `localStorage` key `ops-theme-preference`. Legacy Dark and Slate migrate to Ember. Every shipped palette must meet WCAG 2.2 AA on its rendered pairs and remain operable in forced-colors mode, as specified in `docs/design/contrast-standard.md`.
 - **Accessibility floor.** `src/styles/accessibility.css` is the named global baseline: visible `:focus-visible` rings, `prefers-reduced-motion` suppression routed through the motion tokens, `overflow-wrap` for long tokens, and `safe-area-inset` padding.

@@ -250,8 +250,9 @@ See [Release editions](releases/editions.md) for exact commands and limitations.
 
 Static checks validate inventory, discovery, files and known request mechanisms.
 They do not replace browser qualification with denied/logged external requests.
-Markdown and Mermaid remote-image attempts currently block gate 1.4.4; these candidates are not
-qualified releases.
+The repaired Markdown/Mermaid renderers passed those checks in the clean archive
+and image candidates identified in the release documentation. That qualification
+is local and does not imply a published or deployed release.
 
 ### Renderer resource admission
 

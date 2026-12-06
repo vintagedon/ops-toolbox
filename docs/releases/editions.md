@@ -5,7 +5,7 @@ description: "Prepare, verify and transfer full and airgap static artifacts and 
 author: "vintagedon"
 date: "2026-12-06"
 version: "1.0"
-status: "Candidate preparation; runtime qualification blocked"
+status: "Locally qualified candidates; publication pending"
 tags:
   - type: reference
   - domain: infrastructure
@@ -15,11 +15,22 @@ tags:
 
 # Release editions
 
-**Current status:** build and packaging support is implemented. Gate 1.4.4 is
-blocked because Markdown Previewer and Mermaid image shapes attempt to fetch
-remote images supplied in input.
-These are not qualified or published 1.4 releases. The commands below prepare and
-inspect candidates; successful packaging alone does not qualify an offline release.
+**Current status:** both full and airgap candidates at source
+`fc110ff9ce42908c6a59ff1c83b79e05e2298b1c` are locally qualified, including the
+approved Markdown/Mermaid repairs. They are not published releases. Later commits
+that only close out documentation are not the source identity embedded in these
+artifacts; any code change requires new builds and qualification. The commands below
+prepare and inspect candidates; successful packaging alone does not qualify them.
+
+The clean run passed 1,020 tests, both build orders, root-dist deployment
+compatibility, and 113 browser checks on each archive/image pair. Both images were
+saved, checksummed, restored with identical IDs, and started with `--pull=never`.
+All 25 local tool actions, three wordlists, six banner fonts, file byte fidelity,
+Mermaid styling/exports, and DNS online/offline/theme checks pass. Artifact manifests
+record the same clean source and lockfile hash. The local evidence receipt is
+`/opt/agents/repos/work-logs/evidence/2026-12-05-opstoolbox-release-editions/final-fc110ff/receipt.json`;
+[publication review](../specs/reviews/review-m1-4-release-editions.md) records the
+artifact hashes, limitations, and proposed next action.
 The [1.4 specification](../specs/spec-m1-4-release-editions.md) defines the evidence
 and operator review required before a proposed publication action.
 
@@ -46,8 +57,9 @@ An nginx container serving files without outbound requests proves only server
 behavior. A browser loading that site runs separately and may initiate requests.
 Offline qualification requires zero external **attempts**, successful local tool
 results, and complete lazy assets in a fresh browser; blocking a request after it
-is attempted does not satisfy that requirement. The current Markdown and Mermaid blockers are
-why admission metadata and static checks are not a release guarantee.
+is attempted does not satisfy that requirement. The repaired renderers passed
+resource-attempt checks against the recorded candidate bytes; admission metadata
+and static checks alone are not a release guarantee.
 
 ## Build prerequisites and source identity
 
@@ -188,7 +200,7 @@ only the explicit `unknown/true` pair enables this mode.
 ## Offline image save/load
 
 On the build host, after candidate verification, export the selected image and
-record its checksum. These are preparation instructions while qualification is blocked.
+record its checksum. Qualification is bound to the exact source and exported bytes.
 
 ```bash
 OPS_IMAGE="ops-toolbox:airgap-$OPS_RELEASE_SHA"
@@ -239,7 +251,8 @@ image if needed, and rerun its exact tag with `--pull=never` and the same servin
 configuration. Confirm the retained image ID and repeat health/deep-link checks.
 No release rollback should depend on pulling a mutable remote tag.
 
-Building, packaging and these instructions do not authorize publication. Gate 1.4.4
-must first resolve the Markdown and Mermaid request blockers; publication then needs approval
-for the reviewed artifacts and destination. CI workflow changes require their own
-bounded approval.
+Building, packaging and local qualification do not authorize publication. The
+recorded gate 1.4.4 candidate passed; publication still needs approval for the
+reviewed artifacts and destination. The isolated Pillow 13.0.0 CI prerequisite
+was separately approved and tested locally; hosted CI awaits publication. Any
+additional workflow change requires its own bounded approval.

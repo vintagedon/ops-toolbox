@@ -53,9 +53,10 @@ combines with category/search and does not itself prevent requests.
 Light, Ember, Sea and System share the same tool behavior. Sea is the default;
 font and density settings remain available. Existing local tool URLs are unchanged. Airgap excludes DNS from navigation, search, categories and discovery metadata; a direct `/dns-lookup` visit shows Edition Unavailable without loading DNS code.
 
-The 25 local/offline declarations are admission metadata, not a completed release
-qualification. Markdown and Mermaid remote-image attempts currently block that qualification;
-see [Release editions](../releases/editions.md).
+The 25 local/offline declarations are admission metadata. The recorded release
+candidate additionally passed archive/image runtime checks and Markdown/Mermaid
+resource checks; see [Release editions](../releases/editions.md) for the exact source
+and evidence. Later builds require their own qualification.
 
 ## 4. Networking Tools
 

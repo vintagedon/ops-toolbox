@@ -78,8 +78,8 @@ images, not release images. Never substitute an invented revision or clean state
 
 The nginx process serves static files without external requests. Browser network
 behavior is separate: container no-egress does not prove that tools make no external
-requests. Gate 1.4.4 is currently blocked by Markdown and Mermaid remote-image request attempts,
-so neither edition is a qualified release. Follow the full [edition procedure](../docs/releases/editions.md)
+requests. Both candidate images at `fc110ff9ce42908c6a59ff1c83b79e05e2298b1c`
+passed save/load, health, route, asset and browser qualification. Publication remains separate. Follow the full [edition procedure](../docs/releases/editions.md)
 for archive checksums, recorded image IDs, save/load, `--pull=never`, browser
 qualification and rollback. A healthy nginx container alone is not offline proof.
 
