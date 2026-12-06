@@ -91,9 +91,48 @@ normalization cases with the missing implementation, then passed 41 tests after
 implementation. No edition admission/helper fixtures are claimed. **Gate 1.4.1
 is not complete.** Edition data and shared-helper integration await 1.1.
 
+## 1.4.2-prep — Pure parser, adapter and request lifecycle (partial)
+
+Provider/domain checkpoint commit: `e20cba3` (`1.4.1-prep`). This second local
+checkpoint adds response normalization, a fixed-endpoint native fetch adapter,
+a framework-independent request controller and pure CSV serialization. The
+controller returns `null` for superseded/disposed calls; the future UI must ignore
+those values and dispose its controller at unmount. Only explicit `lookup` calls
+perform network requests. Cancellation and the ten-second timer settle promptly
+even with a stalled transport/body reader. No automatic retries are introduced.
+
+The parser checks DNS response codes, echoed query, answer shape/type/TTL and
+optional boolean flags. It distinguishes NXDOMAIN, resolver errors and successful
+empty answers. Answer data remains text, including hostile TXT strings; the CSV
+serializer quotes cells and neutralizes formula/control prefixes. The README
+states the pending UI responsibilities for inert rendering and selected-result
+copy/export. These pure checks do not prove the future DOM or download wiring.
+
+Validation using the recorded Node/npm PATH:
+
+- `npm test -- tests/lib/dnsLookup.test.js tests/lib/dnsClient.test.js`: initial
+  parser/adapter run failed 61 cases for the missing implementation; final run
+  passed **106 tests in 2 files**. External fetch is mocked; no browser or `dist/`
+  prerequisite. Includes all types and exact outgoing parameters, local rejection,
+  HTTP/network/invalid JSON/malformed packet, fetch/body timeout, cancellation,
+  disposal, old success/failure after new success, and CSV hostile text.
+- `npm test`: **764 tests in 69 files passed**, exit 0.
+- `npm run build`: exit 0; existing production build wrote 27 route HTML files,
+  sitemap and llms metadata. Existing large-chunk warning remains. This checks
+  baseline compatibility only: DNS is deliberately not in the application import
+  graph, and no edition build or exclusion claim follows from this build.
+- `git diff --check`: passed. Lockfile SHA-256 unchanged from dispatch.
+- Actual browser CORS/provider request: separate receipt above; not part of tests.
+
+Changed scope across both checkpoints: `src/lib/dnsLookup.js`,
+`src/lib/dnsClient.js`, their two `tests/lib/` files, `src/lib/README.md`, and this
+worklog only. Dependencies, workflows, App, registry, shell, themes, edition helpers
+and build scripts are unchanged. Code is frozen for integration-owner independent
+review; no push, PR or merge is performed. **Gate 1.4.2 is not complete.**
+
 ## Remaining gates
 
-1.4.2-prep parser/adapter work is next. UI, registry, edition admission, packaging,
+Both checkpoints are partial preparation, not completed gates. UI, registry, edition admission, packaging,
 actual full/airgap artifacts, browser UI behavior, CSV/download interaction,
 accessibility and offline qualification all remain pending. No release is prepared
 or published by these pure-module checkpoints.

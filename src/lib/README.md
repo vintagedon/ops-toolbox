@@ -14,7 +14,7 @@ tags:
 
 # Library
 
-Pure utility functions with zero React dependencies. Each module exports functions that transform inputs to outputs — no state, no DOM, no side effects. This separation enables fast unit tests and clean reuse across tool components.
+Utility modules with zero React dependencies. Computation modules transform inputs to outputs without DOM access. `dnsClient.js` is the explicitly approved connected exception: it requests Cloudflare only when called and owns cancellation for the DNS workspace. This separation keeps parsing tests independent of the network.
 
 ---
 
@@ -23,6 +23,8 @@ Pure utility functions with zero React dependencies. Each module exports functio
 | Module | Purpose |
 |--------|---------|
 | `toolRegistry.js` | Canonical tool metadata and query helpers |
+| `dnsLookup.js` | ASCII hostname validation, six DNS record types, text-only response normalization and CSV escaping |
+| `dnsClient.js` | Explicit Cloudflare lookup with a ten-second timeout, cancellation and stale-result suppression; not yet wired into a route |
 | `password.js` | Cryptographic password/passphrase generation (rejection sampling) with numeric padding bounded to 0–12 digits |
 | `secretBatch.js` | CSV serialization for generated secret batches |
 | `subnet.js` | IPv4 CIDR math, subnet info, and interactive tree model |
@@ -51,7 +53,38 @@ Pure utility functions with zero React dependencies. Each module exports functio
 
 ---
 
-## 2. Related
+## 2. DNS integration contract
+
+This is independent preparation for spec 1.4; no DNS route or edition admission is
+implemented here. `normalizeDnsQuery(domain, type)` accepts ASCII hostname labels
+(including already encoded punycode), trims surrounding whitespace, lowercases,
+and removes one optional trailing root dot. Labels are at most 63 characters;
+normalized names are at most 253. URLs, IP literals, numeric-only names, wildcard
+and underscore labels are rejected. Unicode conversion is not provided. Types
+are A, AAAA, CNAME, MX, NS and TXT.
+
+`lookupDns(domain, type, {signal})` performs one request to the fixed Cloudflare
+endpoint. `createDnsLookupController()` adds ownership for a mounted workspace:
+call `lookup` only on the explicit Look up action, `cancel` on user cancellation,
+and `dispose` on unmount. Ignore a `null` result, which means that the request was
+superseded or its owner was disposed. Creation itself never sends a request.
+
+Outcomes distinguish `invalid-input`, `http-error`, `network-error`, `timeout`,
+`cancelled`, `malformed-response`, `nxdomain`, `dns-error`, `empty` and `success`.
+Completed DNS responses include the normalized query, provider, DNS response code,
+text answer rows, truncation and DNSSEC flags. A DNS answer is not proof of
+reachability or security. Render every answer field as text; never feed records
+into HTML, Markdown or automatic links. `serializeDnsCsv` escapes CSV fields and
+neutralizes spreadsheet formula prefixes; it performs no network operation.
+
+The integrating UI must disclose the provider before lookup and keep the selected
+completed response separate from pending input. Copy/export must use that
+selected response, and never invoke lookup or export a stale/null result. The
+adapter adds no app URL state, storage or logs; Cloudflare has its own documented
+retention policy. See the [provider receipt and partial-gate worklog](../../work-logs/worklog-2026-12-05-release-editions.md).
+UI actions, rendering, exports and airgap exclusion still require integration tests.
+
+## 3. Related
 
 | Document | Relationship |
 |----------|--------------|
