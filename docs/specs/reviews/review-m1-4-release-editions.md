@@ -201,3 +201,17 @@ modes pass. Normal Vite dev already refreshed; Vitest watch did not. A bounded
 HMR-disabled registry restart hook fixes that actual gap. Fresh built-artifact
 qualification and hosted re-review are still required before merge; earlier
 receipts do not certify this follow-up source.
+
+## Workspace integration and publication candidate
+
+This candidate carries the approved workspace from PR #33 into both editions,
+including the shared panels for full-edition DNS Lookup. The request disclosure
+and explicit lookup action remain together. Airgap still omits DNS implementation.
+Mermaid chart appearance was explicitly deferred to the roadmap and is separate
+from the existing resource admission and render scheduling repairs.
+
+The second review follow-up resolves the documented archive path/diagnostic,
+Vitest watch and quick edit/undo defects. Browser and installed-dependency checks
+disprove the reported Iconify network loader and ELK export claims. Earlier
+receipts describe their own source revisions. This final head requires its own
+clean qualification, CI and exact-head Codex/Kilo reviews before merge.
