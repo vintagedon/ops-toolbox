@@ -3,7 +3,7 @@ title: "Release editions: independent DNS preparation"
 description: "Partial provider and pure DNS preparation; integration gates remain open"
 date: "2026-12-05"
 version: "1.0"
-status: "In Progress"
+status: "Partial local preparation complete"
 tags:
   - type: worklog
   - domain: networking
@@ -162,3 +162,22 @@ Regression evidence (same recorded Node/npm toolchain):
   changes; code is frozen again for exact-head re-review.
 
 The integration owner will retain the scratch receipts with central evidence.
+
+
+## Local preparation review closeout — 1.4.2-prep
+
+Reviewed implementation SHA: `469167e5d1628245d3831f5d27bb05063ac50cf7`.
+The independent reviewer approved the bounded DNS preparation with **no remaining
+findings**, reproduced the Unicode-domain and record-type rejection cases with
+zero fetch calls, and independently passed **111 targeted tests**. The integration
+owner relayed this exact-head verdict and authorized this documentation-only
+closeout. No source or tests changed after that review; the previous full-suite
+and production-build receipts remain applicable.
+
+Local partial preparation is complete and reviewed. Preparation checkpoints are
+`e20cba3` (provider/domain rules, 1.4.1-prep), `de52d35` (parser/adapter,
+1.4.2-prep), and `469167e` (review fix, 1.4.2-prep), followed by this worklog-only
+closeout. These commits remain local. **Neither gate 1.4.1 nor gate 1.4.2 nor
+spec 1.4 is complete.** The pending 1.1 integration SHA, Sentinel pin, UI,
+edition admission/builds, packaging and runtime qualification listed above remain
+mandatory. The integration owner retains the central evidence and queue records.
