@@ -94,3 +94,12 @@ The previously observed public-host Cloudflare injection is unchanged; the teste
 application artifact makes no external request. Sentinel acceptance is recorded
 on its merged PR and in portable receipts; Airtable synchronization remains
 pending connector availability, without revoking the direct approval.
+
+## Publication authorization and compatibility addendum
+
+Don explicitly approved publication and merge after clean CI/reviews, followed by
+production verification and1.4 execution. The local-only hold above is historical
+for1.1. Pre-publication review reproduced the Docker smoke's stale home-title
+expectation; its literal expected title and source HTML social titles now match
+the approved prerendered title. All five smoke assertions remain intact and pass
+against real static route output. No workflow or dependency changes were made.

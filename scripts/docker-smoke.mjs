@@ -6,7 +6,7 @@
  */
 import assert from 'node:assert/strict';
 
-const HOME_TITLE = 'Ops Toolbox — Client-Side Developer Utilities';
+const HOME_TITLE = 'Ops Toolbox — Tools for IT operations';
 const TOOL_PATH = 'text-transformer';
 const TOOL_TITLE = 'Text Transformer — Ops Toolbox';
 const MERMAID_HEADING = 'Mermaid Renderer';

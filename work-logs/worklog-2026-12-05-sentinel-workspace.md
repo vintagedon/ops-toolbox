@@ -205,3 +205,27 @@ mobile toggle Escape. See the 1.1 review/worklog for pinned source, mutations,
 contrast, screenshots and the unchanged public-host analytics exception.
 
 Closes #29
+
+## Publication addendum — explicit operator approval
+
+Don approved publishing 1.1 and merging when CI/reviews are clean, verifying
+production, then moving on to 1.4. This supersedes the local-only publication
+hold above for 1.1. It does not authorize publishing/merging 1.4 or new workflows.
+
+Pre-publication inspection reproduced a real CI contract failure: the unchanged
+Docker smoke script expects the old home title, while approved prerender output
+uses “Ops Toolbox — Tools for IT operations”. Root, as integration owner, records
+a bounded publication amendment before editing: update only the smoke script's
+HOME_TITLE expectation and align the source HTML title/social titles with the
+already approved production title. No workflow, dependency or smoke coverage
+change. The live HTTP/browser smoke itself is the failing-before/passing-after
+regression proof. Evidence: `ops-1-1-publication/` beside prior durable evidence.
+
+Publication repair proof: all five HTTP/browser smoke checks pass against a
+loopback server that serves the prerendered route files and SPA fallback like
+nginx. Vite preview was unsuitable for this specific check because its extensionless
+route fallback serves the home shell; that serving-mode mismatch was not treated
+as an application defect or used to weaken the direct-route assertion. Fresh
+704-test suite and production build pass. Hosted Docker remains a required CI
+check before merge. Existing local Docker29.10.1 is available through bounded
+noninteractive sudo commands for later1.4 qualification; no daemon/settings change.
