@@ -24,7 +24,7 @@ Tools use `React.lazy()` through the edition-selected component map consumed by 
 
 | Component | Tool | Category |
 |-----------|------|----------|
-| `SubnetCalculator.jsx` | Subnet Calculator | Networking |
+| `SubnetCalculator.jsx`, `subnet-planner/` | Subnet Calculator | Networking |
 | `CidrExpander.jsx` | CIDR Expander | Networking |
 | `DnsLookup.jsx` | DNS Lookup (full edition; explicit Cloudflare request) | Networking |
 | `JwtDecoder.jsx` | JWT Decoder | Security |

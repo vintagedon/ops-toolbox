@@ -161,3 +161,29 @@ workspace invalid-input test and the planner's strict parsing/canonicalization
 regressions in CIDR Expander. Node v22.23.5 and npm 12.0.2, fresh `npm ci`,
 and 120 passing focused tests establish the integrated baseline. No 1.3 push
 or release. Gate 1.3.2 is next.
+
+## Gate 1.3.2-prep — Local workspace checkpoint
+
+The existing route now uses the accepted workspace panels for network input,
+capacity, a proportional SVG map and the leaf table. Generic and three cloud
+profiles show distinct assignable and reserved capacity without any provider
+request. Table and keyboard map selection are synchronized. Subnet notes
+survive profile switches and are restored by undo after an annotated join.
+A canceled join has no effect. Invalid leaves show the reason in text.
+
+- Initial workspace suite: 10 failed on the pre-implementation component.
+- Workspace and CIDR Expander after implementation: 16 passed.
+- Full integrated suite: 1,151 passed across 84 files. Local full-edition
+  build passed and the planner route was available for browser checks.
+- Chromium passed Light, Ember and Sea at 320, 768 and 1440 CSS pixels
+  (nine combinations). Verified visible keyboard focus, scrollable table,
+  synchronized selection, proportional splits, AWS capacity, no page errors
+  and no out-of-origin requests. Visual checks included Sea at 320 and
+  1440. The browser plugin is unavailable, so this used local Playwright.
+
+This is a local checkpoint, not 1.3.2 acceptance or edition qualification.
+The user has not authorized 1.3 publication. The integrated 1,024-leaf UI
+fixture, export gating for invalid plans, JSON/CSV/SVG/print controls,
+200% zoom, and the final fresh edition runs remain open. The reviewed pure
+JSON and export paths stay available for 1.3.3, with no persistence or new
+dependencies.
