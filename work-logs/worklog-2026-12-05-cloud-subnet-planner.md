@@ -124,3 +124,25 @@ Validation after repair (same Node v22.23.5 / npm 12.0.2):
 Frozen again for independent re-review. This local corrective checkpoint remains
 1.3.3-prep; all UI/browser/print/upstream/edition prerequisites listed above remain
 pending and no publication is authorized or performed.
+
+## Review closeout — partial local preparation complete
+
+Final independent review **APPROVED** implementation commit
+`3f1073148da2674dc19e77fa76b0bf7ef9ebad68`. The original P2 JSON round-trip finding
+is resolved; the reviewer reported no remaining actionable findings. Independent
+verification covered exact-2-MiB ASCII/multibyte round trips, over-limit rejection,
+atomic rejection of canonical metadata/numeric spelling growth, preservation of
+notes and undo after failed Save, and all **113 focused tests passing**.
+
+Status: **Partial local preparation complete and independently reviewed**. Local
+checkpoints are `f73a323` (1.3.1), `e2ebc47` (1.3.3-prep), and `3f10731`
+(1.3.3-prep reviewed size-bound repair). This final closeout changes documentation
+only; the exact reviewed implementation remains `3f1073148da2674dc19e77fa76b0bf7ef9ebad68`.
+The recorded 741-test full suite and successful build remain the implementation's
+validation evidence; documentation-only closeout does not require repeating them.
+
+This is not full feature completion or release acceptance. Qualified 1.1/1.4
+integration SHAs and merged Sentinel pin remain pending. UI, accessible map,
+Save/Load/download controls, print and standalone SVG visual inspection, integrated
+browser/edition qualification, and final spec closeout remain open. All work is
+local; no push, PR, merge or artifact publication was performed in this lane.
