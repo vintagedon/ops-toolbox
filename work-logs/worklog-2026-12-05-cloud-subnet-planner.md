@@ -238,3 +238,14 @@ inside the 1,000-unit viewBox. Native print preview was inspected. Each large
 print ledger contained all 1,024 leaves across 31 pages, repeated headings and
 the last leaf's note. The sample print includes rule metadata and the map
 without workspace chrome.
+
+## Gate 1.3.4 — Integrated qualification
+
+Frozen application source: `0502577969a5271486e9f79235c2ac377dcf94e3`.
+From a clean checkout and the committed lockfile, Node 22.23.5 and npm 12.0.2
+ran `npm ci`, `npm test` (1,165 tests in 84 files), `npm run build:full`,
+and `npm run build:airgap`. Chromium passed native 200% zoom and keyboard
+map selection in both editions, and the viewport/theme matrix showed no
+page errors or unexpected requests. Both the planner and CIDR Expander
+regressions are in the default suite. The independent reviewer confirmed
+all findings fixed and cleared the exact candidate.
