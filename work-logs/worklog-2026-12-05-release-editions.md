@@ -596,3 +596,13 @@ home page. The original workspace study used compact searchable/collapsible
 navigation and tool panels; the November 22 spec added the console reference's
 grouped home table. Current visual acceptance is under discussion. That concern
 is separate from these bounded repairs; no speculative redesign was applied.
+
+### Gate 1.4.6 — Clipboard and publication review follow-up
+
+Kilo's review of `d83fb51` confirmed a clipboard error could disable valid
+Mermaid downloads and identified two archive publication/cleanup edge cases.
+Regression run before fixes: 4 failed, 73 passed. Focused after fixes: 82 passed
+across renderer, packaging and shared clipboard suites. Tests cover first and
+repeat publication when the checksum is blocked, restoration when the archive
+rename fails, and the completed-publication diagnostic on cleanup failure.
+Mermaid's chart styling remains in the roadmap and is unchanged here.

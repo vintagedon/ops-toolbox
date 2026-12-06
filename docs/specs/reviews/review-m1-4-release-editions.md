@@ -215,3 +215,18 @@ Vitest watch and quick edit/undo defects. Browser and installed-dependency check
 disprove the reported Iconify network loader and ELK export claims. Earlier
 receipts describe their own source revisions. This final head requires its own
 clean qualification, CI and exact-head Codex/Kilo reviews before merge.
+
+### Final publication follow-up
+
+The review of `d83fb51` reported one Mermaid export warning and two
+packaging suggestions. Four regression cases failed before the repairs.
+Clipboard denial now reports a separate notice and uses the shared clipboard
+hook. An unchanged, valid preview stays exportable and users can retry without
+redrawing. No chart styling or resource-admission behavior changed.
+
+The release-named archive is now published after its checksum. A blocked
+sidecar does not replace or expose the archive. If the final archive rename
+fails, the previous sidecar is restored or the new one removed. A failed
+rollback preserves staging for recovery. Cleanup retries transient failures
+and distinguishes an already-published pair from a failed publication.
+Fresh hosted and built-artifact checks apply to this follow-up.

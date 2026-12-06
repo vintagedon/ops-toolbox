@@ -160,3 +160,45 @@ describe('physical archive boundaries and cleanup failures',()=>{
   } finally {if(staging)chmodSync(staging,0o700);}
  });
 });
+
+describe('publication rename and cleanup outcomes',()=>{
+ const archiveName=`ops-toolbox-airgap-${source.sha}.tar.gz`;
+
+ it.each([false,true])('does not publish or replace the archive if its sidecar cannot be written (existing: %s)',existing=>{
+  const root=fixture();const {directory}=build(root);const outputDirectory=join(root,'artifacts');
+  mkdirSync(outputDirectory);
+  const archive=join(outputDirectory,archiveName),checksum=archive+'.sha256';
+  mkdirSync(checksum);
+  if(existing)writeFileSync(archive,'prior archive');
+  expect(()=>packageEdition({directory,outputDirectory,entries})).toThrow();
+  if(existing)expect(readFileSync(archive).equals(Buffer.from('prior archive'))).toBe(true);
+  else expect(existsSync(archive)).toBe(false);
+  expect(readdirSync(outputDirectory).sort()).toEqual(existing?[archiveName,archiveName+'.sha256']:[archiveName+'.sha256']);
+ });
+
+ it.each([false,true])('restores sidecar state if the final archive rename fails (existing: %s)',existing=>{
+  const root=fixture();const {directory}=build(root);const outputDirectory=join(root,'artifacts');
+  const archive=join(outputDirectory,archiveName),checksum=archive+'.sha256';
+  mkdirSync(archive,{recursive:true}); // A directory cannot be replaced by the staged file.
+  if(existing)writeFileSync(checksum,'prior checksum');
+  expect(()=>packageEdition({directory,outputDirectory,entries})).toThrow();
+  if(existing)expect(readFileSync(checksum,'utf8')).toBe('prior checksum');
+  else expect(existsSync(checksum)).toBe(false);
+  expect(readdirSync(outputDirectory).sort()).toEqual(existing?[archiveName,archiveName+'.sha256']:[archiveName]);
+ });
+
+ it.skipIf(process.platform==='win32'||process.getuid?.()===0)('reports that publication completed if only staging cleanup fails',()=>{
+  const root=fixture();const {directory}=build(root);const outputDirectory=join(root,'artifacts');
+  let nested;
+  const run=(command,args,options)=>{
+   execFileSync(command,args,options);
+   nested=join(dirname(args[args.indexOf('-czf')+1]),'permission-fixture');
+   mkdirSync(nested);writeFileSync(join(nested,'locked'),'staging test');chmodSync(nested,0o500);
+  };
+  try {
+   expect(()=>packageEdition({directory,outputDirectory,entries,run})).toThrow(/archive and checksum published.*staging cleanup failed/i);
+   const result=execFileSync('sha256sum',['--check',archiveName+'.sha256'],{cwd:outputDirectory,encoding:'utf8'});
+   expect(result).toContain(archiveName+': OK');
+  } finally {if(nested)chmodSync(nested,0o700);}
+ });
+});

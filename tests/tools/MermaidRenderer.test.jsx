@@ -104,6 +104,31 @@ describe('MermaidRenderer component', () => {
     expect(screen.getByTitle('Download PNG')).toBeInTheDocument();
   });
 
+  it('keeps the preview and downloads available when clipboard access fails', async () => {
+    const writeText = vi.fn().mockRejectedValueOnce(new Error('Permission denied')).mockResolvedValueOnce(undefined);
+    vi.stubGlobal('navigator', Object.create(navigator, { clipboard: { value: { writeText } } }));
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      render(<MermaidRenderer />);
+      const diagram = await screen.findByTestId('diagram-output');
+      const copy = screen.getByTitle('Copy SVG');
+      fireEvent.click(copy);
+      const notice = await screen.findByRole('alert');
+      expect(screen.getByTestId('diagram-output')).toBe(diagram);
+      expect(copy).toBeEnabled();
+      expect(screen.getByTitle('Download SVG')).toBeEnabled();
+      expect(screen.getByTitle('Download PNG')).toBeEnabled();
+      expect(notice).toHaveTextContent(/could not copy svg/i);
+      fireEvent.click(copy);
+      await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+      expect(writeText).toHaveBeenCalledTimes(2);
+      expect(mermaid.render).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllGlobals();
+      errors.mockRestore();
+    }
+  });
+
   it('rejects resources before render and clears a previously exportable diagram',async()=>{
     const errors=vi.spyOn(console,'error').mockImplementation(()=>{});
     render(<MermaidRenderer/>);

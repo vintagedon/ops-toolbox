@@ -26,7 +26,7 @@ Async clipboard write with auto-reset feedback.
 
 ```javascript
 const { copy, copied } = useClipboard();
-// copy(text) — writes to clipboard, sets copied = true
+// await copy(text) — returns true on success and false on write failure
 // copied — auto-resets to false after resetMs
 ```
 

@@ -24,6 +24,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { getMermaidConfig } from './config';
 import { renderMermaidLocally } from '../../lib/mermaidSourcePolicy';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
+import { useClipboard } from '../../hooks/useClipboard';
 import Editor from './Editor';
 
 const DEFAULT_DIAGRAM = `flowchart TB
@@ -100,7 +101,8 @@ function MermaidRenderer() {
       return 'elk';
     }
   });
-  const [isCopied, setIsCopied] = useState(false);
+  const { copy, copied } = useClipboard();
+  const [copyError, setCopyError] = useState(false);
   const [error, setError] = useState(null);
   const [errorLine, setErrorLine] = useState(null);
   const [autoUpdate, setAutoUpdate] = useState(() => {
@@ -161,6 +163,7 @@ function MermaidRenderer() {
     try {
       setError(null);
       setErrorLine(null);
+      setCopyError(false);
       setRenderedSource(null);
       containerRef.current.innerHTML = '';
       const id = 'mermaid-svg-' + Math.random().toString(36).slice(2, 11);
@@ -209,18 +212,11 @@ function MermaidRenderer() {
     setLayout(prev => prev === 'elk' ? 'dagre' : 'elk');
   };
 
-  const copySVG = () => {
+  const copySVG = async () => {
     if (!containerRef.current || !canExport) return;
-    const svg = containerRef.current.innerHTML;
-    navigator.clipboard.writeText(svg)
-      .then(() => {
-        setIsCopied(true);
-        setTimeout(() => setIsCopied(false), 2000);
-      })
-      .catch((err) => {
-        console.error('Clipboard copy error:', err);
-        setError(err?.message || 'Failed to copy to clipboard');
-      });
+    const generation = renderGeneration.current;
+    const succeeded = await copy(containerRef.current.innerHTML);
+    if (renderGeneration.current === generation) setCopyError(!succeeded);
   };
 
   const downloadSVG = () => {
@@ -299,7 +295,7 @@ function MermaidRenderer() {
           className="flex items-center gap-2 px-3 py-1.5 bg-surface-1 hover:bg-surface-2 text-text-secondary text-sm font-medium rounded-md border border-border transition-micro"
           title="Copy SVG"
         >
-          {isCopied ? <Check size={16} className="text-status-success" /> : <Copy size={16} />}
+          {copied ? <Check size={16} className="text-status-success" /> : <Copy size={16} />}
           Copy SVG
         </button>
         <button
@@ -320,6 +316,9 @@ function MermaidRenderer() {
           <ImageIcon size={16} />
           PNG
         </button>
+        {copyError && <span role="alert" className="text-sm text-status-error">
+          Could not copy SVG. You can still download it.
+        </span>}
       </div>
 
       {/* Editor + Preview */}

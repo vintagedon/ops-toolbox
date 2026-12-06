@@ -4,7 +4,7 @@
  * @license MIT
  */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync, realpathSync, lstatSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync, realpathSync, lstatSync, copyFileSync } from 'node:fs';
 import path, { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { toolRegistry } from '../src/lib/toolRegistry.js';
@@ -49,21 +49,41 @@ export function packageEdition({directory,outputDirectory='artifacts',entries=to
   const staging=mkdtempSync(join(outputDirectory,'.ops-package-'));
   const stagedArchive=join(staging,name);
   const checksum=archive+'.sha256';
-  let operationError;
+  let operationError, recoveryNeeded = false;
   try {
     run('tar',['--sort=name','--mtime=@0','--owner=0','--group=0','--numeric-owner','-czf',stagedArchive,'-C',directory,'.'],{stdio:'inherit',env:{...process.env,LC_ALL:'C'}});
     const stagedChecksum=stagedArchive+'.sha256';
     writeFileSync(stagedChecksum,`${digest(readFileSync(stagedArchive))}  ${basename(archive)}\n`);
-    // Do not expose a release-named archive or replace a prior one until tar succeeds.
-    renameSync(stagedArchive,archive);
-    renameSync(stagedChecksum,checksum);
+    const priorChecksum = join(staging, 'previous.sha256');
+    const prior = lstatSync(checksum, { throwIfNoEntry: false });
+    if (prior && !prior.isFile()) throw new Error(`Archive checksum is not a regular file: ${checksum}`);
+    if (prior) copyFileSync(checksum, priorChecksum);
+    // Publish the archive last. If only its rename fails, restore the sidecar
+    // that belonged to the untouched previous archive (or remove the new one).
+    renameSync(stagedChecksum, checksum);
+    try {
+      renameSync(stagedArchive, archive);
+    } catch (publishError) {
+      try {
+        if (prior) renameSync(priorChecksum, checksum);
+        else rmSync(checksum, { force: true });
+      } catch (restoreError) {
+        recoveryNeeded = true;
+        throw new AggregateError([publishError, restoreError],
+          `Archive publication failed: ${publishError.message}; checksum rollback failed: ${restoreError.message}. Staging retained at ${staging}`,
+          { cause: publishError });
+      }
+      throw publishError;
+    }
   } catch(error) {operationError=error;throw error;}
   finally {
-    try {rmSync(staging,{recursive:true,force:true});}
-    catch(cleanupError) {
-      const detail=`Archive staging cleanup failed for ${staging}: ${cleanupError.message}`;
-      if(operationError)throw new AggregateError([operationError,cleanupError],`${operationError.message}; ${detail}`,{cause:operationError});
-      throw new Error(detail,{cause:cleanupError});
+    if (!recoveryNeeded) {
+      try {rmSync(staging,{recursive:true,force:true,maxRetries:3,retryDelay:50});}
+      catch(cleanupError) {
+        const detail=`Archive staging cleanup failed for ${staging}: ${cleanupError.message}`;
+        if(operationError)throw new AggregateError([operationError,cleanupError],`${operationError.message}; ${detail}`,{cause:operationError});
+        throw new Error(`Archive and checksum published at ${archive} and ${checksum}. ${detail}`,{cause:cleanupError});
+      }
     }
   }
   return {archive,checksum,edition:report.edition,source:report.source};
