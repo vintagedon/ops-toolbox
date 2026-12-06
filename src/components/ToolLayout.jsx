@@ -4,6 +4,7 @@ import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from '../hooks/useTheme';
 import { useDensity } from '../hooks/useDensity';
 import { useFontFamily } from '../hooks/useFontFamily';
+import {edition} from 'virtual:edition';
 import SettingsFlyout from './SettingsFlyout';
 import WorkspaceNav from './WorkspaceNav';
 import { shouldIgnoreSearchShortcut } from './ToolSearch';
@@ -39,7 +40,7 @@ export default function ToolLayout(){
       <main data-route={location.pathname} id="workspace-main" tabIndex={-1} className="min-w-0 flex-1 bg-bg border border-border rounded p-3 sm:p-6 focus:outline-none [&>div]:max-w-none"><Outlet/></main>
     </div>
     <footer className="w-[94%] md:w-[90%] mx-auto border-t border-border py-4 text-xs flex flex-wrap gap-x-4 gap-y-2 text-text-primary">
-      <span>Purpose-built utilities for IT operations.</span><Link to="/about" className="underline underline-offset-2">Privacy &amp; about</Link><a href="https://github.com/vintagedon/ops-toolbox" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Source on GitHub</a>
+      <span>{edition === 'airgap' ? 'Airgap edition · Local, disconnected tools.' : 'Full edition · Local tools and explicitly requested connected lookups.'}</span><Link to="/about" className="underline underline-offset-2">Privacy &amp; about</Link><a href="https://github.com/vintagedon/ops-toolbox" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Source on GitHub</a>
     </footer>
   </div>;
 }

@@ -246,3 +246,57 @@ Production build passes with 32 routes. No dependency/workflow changes.
 
 Edition entry-point generation, packaging and final clean-artifact/runtime checks
 remain open. The parallel script lane's files are not part of this gate commit.
+
+
+## Gate 1.4.3-prep — Build and packaging checkpoint; qualification remains open
+
+Implemented build-selected registry/lazy imports, neutral excluded routes, isolated
+full/airgap outputs, selected metadata/social cards, module inventory, notices,
+source/lock/toolchain manifests, non-circular checksums and verified archives.
+The compatibility build preserves root dist and refuses nested edition outputs.
+Docker explicitly selects its copied payload. Existing default smoke builds record
+unknown/dirty source honestly; they cannot be packaged as qualified archives.
+Clean distributable images require the actual source SHA and false dirty assertion.
+
+Independent review found and repaired a provenance race: Git builds recheck SHA,
+dirty state and lock hash after verification and before output replacement. The
+37 build-fixture cases include injected mid-build changes and preservation of prior
+outputs. All 918 tests in 79 files pass. No npm dependency or workflow changes.
+The lockfile remains acf3b68010c5c8d51811e2bb15c033e035d59c8c496d8e70f6d4689266719fc4.
+
+Preliminary full and airgap builds pass with 26/25 tools and 32/31 total routes.
+Both social cards were visually inspected. Development archives were extracted,
+checksummed and independently verified; planting the DNS endpoint and recomputing
+valid checksums still fails exclusion verification. These archives explicitly carry
+dirty=true and are not release artifacts. The default full Docker image built,
+became healthy and passed the unchanged five-check 1.6 smoke harness.
+
+A real browser lookup returned example.com A records with exactly one request after
+submission and none on load/typing. With external requests blocked, DNS reports
+failure while Subnet Calculator, Text Transformer and ASCII Banner still work.
+DNS keyboard focus, loading/cancel/error states and completed-query copy/download
+pass in Light/Ember/Sea at 320 and 1440 pixels, with no page overflow/errors.
+A minimum table width keeps long answers readable within its horizontal region.
+These checks used preliminary built artifacts, not final clean-source qualification.
+
+Gate 1.4.4 is blocked by confirmed pre-existing automatic remote image requests in
+Markdown Previewer and Mermaid image nodes. Both probes were intercepted/aborted.
+A scratch-only CSP experiment blocks transport but still emits request-attempt
+events and does not meet the literal zero-attempt gate. No policy or existing-tool
+repair has been applied to this branch. Separate scratch repair proposals are being
+prepared because this spec excludes other tools' business logic. All other 25 normal
+tool actions pass in the scratch CSP probe; this does not waive the adversarial gaps.
+
+Build prerequisite review also found that the existing hosted workflow does not
+explicitly provision Pillow. A bounded isolated-venv/Pillow13.0.0 proposal is tested
+locally but remains unapplied pending workflow approval. The existing compose header
+still calls its default image air-gapped; compose is outside this spec's file list,
+so its comment correction accompanies that review rather than being applied silently.
+
+Evidence: ops14-integration/{all-tests.log,full-build-first.log,
+full-build-second.log,airgap-build-first.log,docker-default-build.log,
+docker-default-smoke.log,dns-browser/results.json,packages/results.json,
+airgap-resource-probe.json,mermaid-resource-probe.json,airgap-csp-probe.json}.
+Scratch probes and archives are review evidence only. Final clean-checkout builds,
+both build orders, archive/image runtime and offline save/load remain open.
+No 1.4 push, PR, workflow edit, deployment or publication has occurred.

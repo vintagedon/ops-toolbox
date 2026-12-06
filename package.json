@@ -8,10 +8,13 @@
     },
     "scripts": {
         "dev": "vite",
-        "build": "vite build && node scripts/prerender.mjs && node scripts/generate-meta.mjs",
+        "build": "node scripts/build-editions.mjs compat",
         "preview": "vite preview",
         "test": "vitest run",
-        "test:watch": "vitest"
+        "test:watch": "vitest",
+        "build:full": "node scripts/build-editions.mjs full",
+        "build:airgap": "node scripts/build-editions.mjs airgap",
+        "package:edition": "node scripts/package-editions.mjs"
     },
     "dependencies": {
         "@codemirror/commands": "^6.10.3",

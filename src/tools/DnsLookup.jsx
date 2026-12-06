@@ -117,7 +117,7 @@ export default function DnsLookup() {
         <ResultPanel label="Completed query" copyable={false} value={`Domain: ${completed.query.name}\nRecord type: ${completed.query.type}\nProvider: ${completed.provider}\nStatus: ${completed.status}`} />
         {completed.truncated && <p className="text-sm text-text-primary">The provider marked this response as truncated; some answers may be missing.</p>}
         {completed.answers.length > 0 && <div className="overflow-x-auto rounded border border-border" tabIndex={0} role="region" aria-label="DNS answer table, scroll horizontally if needed">
-          <table className="w-full text-left text-sm">
+          <table className="w-full min-w-[40rem] text-left text-sm">
             <caption className="sr-only">DNS answers</caption>
             <thead className="bg-surface-2 text-text-primary"><tr>
               <th scope="col" className="p-3">Name</th><th scope="col" className="p-3">Type</th><th scope="col" className="p-3">TTL (seconds)</th><th scope="col" className="p-3">Data</th>

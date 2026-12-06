@@ -40,3 +40,10 @@ describe('About', () => {
     expect(back).toHaveAttribute('href', '/');
   });
 });
+
+it('counts the selected full registry and discloses explicit connected requests',()=>{
+ renderAbout();
+ expect(screen.getByText(/collection of 26 small utilities/)).toBeInTheDocument();
+ expect(screen.getByText(/DNS Lookup sends/)).toBeInTheDocument();
+ expect(screen.queryByText(/nothing leaves your device|privacy claim is unconditional/i)).not.toBeInTheDocument();
+});
