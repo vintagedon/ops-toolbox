@@ -103,3 +103,25 @@ for1.1. Pre-publication review reproduced the Docker smoke's stale home-title
 expectation; its literal expected title and source HTML social titles now match
 the approved prerendered title. All five smoke assertions remain intact and pass
 against real static route output. No workflow or dependency changes were made.
+
+## PR #30 review disposition
+
+Kilo's first review reported three warnings and five suggestions. All eight are
+addressed: discovery text and route paths validate before use; both search handlers
+respect open settings; group rows no longer force a fourth medium-width column;
+home/llms singular grammar is correct; CodeMirror retains token classifications
+through semantic colors; error lines have a distinct danger tint and marker.
+
+Regression evidence: 19 new failures before repairs, 50 focused passes afterward;
+full suite 722 tests. Real-browser settings checks pass on home/category/tool.
+Table right-edge gaps at 640/800/1000 px changed from 174/140/203 px to zero;
+1024/1440 px also retain zero gap. All five mapped editor colors across normal,
+active and error fills pass 4.5:1 in all three themes (minimum 4.758:1). Syntax
+weight/style/underline survive. Production build passes; dependencies/workflows
+unchanged. Hosted CI and both reviewers must recheck the repair commit before merge.
+
+The hosted interaction run also exposed a Mermaid render-completion-after-unmount
+race. It reproduces on unchanged production main and is tracked separately in
+[issue #31](https://github.com/vintagedon/ops-toolbox/issues/31). All 25 meaningful
+tool actions passed; the rapid-navigation console exception is retained in the
+publication evidence rather than described as an error-free interaction run.

@@ -72,7 +72,6 @@ input::placeholder, textarea::placeholder { color: var(--color-text-muted); opac
    and readable input adopt the app's qualified surface/text roles. */
 .cm-editor { height: 100%; background: var(--color-bg-elevated) !important; color: var(--color-text-primary) !important; }
 .cm-editor.cm-focused { outline: 2px solid var(--color-accent-brand); outline-offset: 2px; }
-.cm-editor .cm-line span { color: inherit !important; }
 .cm-editor .cm-content, .cm-editor .cm-line { color: var(--color-text-primary); caret-color: var(--color-text-primary); }
 .cm-editor .cm-scroller { font-family: var(--font-family-mono); }
 .cm-editor .cm-gutters {
@@ -84,7 +83,7 @@ input::placeholder, textarea::placeholder { color: var(--color-text-muted); opac
 .cm-editor .cm-activeLine, .cm-editor .cm-activeLineGutter { background: var(--color-accent-subtle) !important; }
 .cm-editor .cm-cursor { border-left-color: var(--color-text-primary) !important; }
 .cm-editor .cm-selectionBackground { background: var(--color-accent-subtle) !important; }
-.cm-error-line { background: var(--color-accent-subtle) !important; position: relative; }
+.cm-editor .cm-error-line { background: color-mix(in srgb, var(--color-status-danger) 12%, var(--color-bg-elevated)) !important; position: relative; }
 .cm-error-line::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--color-status-danger); }
 
 /* Workspace reflow: preserve tool internals while fitting controls to the work area. */

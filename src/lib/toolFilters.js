@@ -35,9 +35,17 @@ export function validateToolEntries(entries) {
     if (typeof tool.id !== 'string' || !tool.id || typeof tool.path !== 'string' || !tool.path) {
       throw new TypeError('Tool ID and path must be nonempty strings');
     }
+    for (const field of ['name', 'description']) {
+      if (typeof tool[field] !== 'string' || !tool[field].trim()) {
+        throw new TypeError(`Tool ${field} must be a nonempty string`);
+      }
+    }
     const path = tool.path.replace(/^\/+/, '');
     if (path === 'category' || path.startsWith('category/')) {
       throw new TypeError(`Reserved category route: ${tool.path}`);
+    }
+    if (tool.path.startsWith('.') || ['/', '\\', '?', '#', '%'].some(character => tool.path.includes(character)) || tool.path === 'about') {
+      throw new TypeError(`Invalid or reserved tool path: ${tool.path}`);
     }
     if (ids.has(tool.id) || paths.has(path)) throw new TypeError(`Duplicate tool ID or path: ${tool.id}`);
     ids.add(tool.id);

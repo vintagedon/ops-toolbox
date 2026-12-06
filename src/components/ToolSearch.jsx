@@ -6,13 +6,17 @@ import { useNavigate } from 'react-router-dom';
 export function isEditableTarget(target) {
   return target instanceof Element && Boolean(target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])'));
 }
+/** Keep global search out of editable controls and the open settings interaction. */
+export function shouldIgnoreSearchShortcut(event) {
+  return event.key !== '/' || event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || isEditableTarget(event.target) || Boolean(document.getElementById('display-settings-panel'));
+}
 export default function ToolSearch({ query, onQueryChange, firstPath, autoFocus = false }) {
   const input = useRef(null);
   const navigate = useNavigate();
   useEffect(() => {
     if (autoFocus) input.current?.focus();
     const shortcut = event => {
-      if (event.key !== '/' || event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || isEditableTarget(event.target)) return;
+      if (shouldIgnoreSearchShortcut(event)) return;
       event.preventDefault(); input.current?.focus();
     };
     document.addEventListener('keydown', shortcut);

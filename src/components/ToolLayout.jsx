@@ -6,7 +6,7 @@ import { useDensity } from '../hooks/useDensity';
 import { useFontFamily } from '../hooks/useFontFamily';
 import SettingsFlyout from './SettingsFlyout';
 import WorkspaceNav from './WorkspaceNav';
-import { isEditableTarget } from './ToolSearch';
+import { shouldIgnoreSearchShortcut } from './ToolSearch';
 export default function ToolLayout(){
   const theme=useTheme(), density=useDensity(), fontFamily=useFontFamily();
   const location=useLocation(), navigate=useNavigate();
@@ -19,7 +19,7 @@ export default function ToolLayout(){
   },[location.pathname,location.state]);
   useEffect(()=>{
     const search=event=>{
-      if(event.key!=='/'||event.defaultPrevented||event.isComposing||event.ctrlKey||event.metaKey||event.altKey||isEditableTarget(event.target))return;
+      if(shouldIgnoreSearchShortcut(event))return;
       if(document.querySelector('[data-tool-search]'))return;
       event.preventDefault();navigate('/',{state:{focusSearch:true}});
     };

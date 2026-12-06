@@ -60,3 +60,7 @@ describe('category routes', () => {
     expect(()=>validateToolEntries([tool(),tool({id:'other'})])).toThrow(/duplicate/i);
   });
 });
+
+// Publication review: reject malformed discovery fields before search and unsafe output paths.
+it.each([{name:undefined},{name:42},{name:'  '},{description:undefined},{description:42},{description:''}])('rejects invalid discovery text %j', overrides=>{expect(()=>validateToolEntries([tool(overrides)])).toThrow(/name|description/i);});
+it.each(['../escape','a/../../escape','a/b','/absolute','a\\b','.hidden','about','a?b','a#b'])('rejects unsafe or reserved tool path %s',path=>{expect(()=>validateToolEntries([tool({path})])).toThrow(/path|route/i);});

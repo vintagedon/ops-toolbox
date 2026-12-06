@@ -229,3 +229,28 @@ as an application defect or used to weaken the direct-route assertion. Fresh
 704-test suite and production build pass. Hosted Docker remains a required CI
 check before merge. Existing local Docker29.10.1 is available through bounded
 noninteractive sudo commands for later1.4 qualification; no daemon/settings change.
+
+## Hosted review repairs — PR #30
+
+Published head0fdb186 passed704tests,build,189preview-file verification and actual
+Docker smoke; Codex review clean. Kilo's check reported success but its review
+body requested changes (three warnings,five suggestions), so the merge was held.
+Verified and repairing discovery name/description validation, filesystem-safe tool
+paths, open-settings shortcut guard, medium-width table spans, singular metadata
+copy, and CodeMirror highlighting/error distinction. The editor change is a bounded
+semantic style correction using existing dependencies, preserving diagram behavior
+and the approved contrast requirement. No dependency/workflow changes.
+
+Text/keyboard regression proof:19new failures before fixes, then50focused passes;
+fullsuite722/73passes. Realbrowser home/category/tool settings retain focus androute
+on slash whileopen; Escape restores trigger andclosed-dialog shortcut works.
+CSS/visual qualification follows before commit. Existing Mermaid async completion
+race also reproduced on unchanged production6edf973; tracked separately as issue31,
+not hidden by claiming the hosted interaction run was console-error-free. All25
+preview toolactions themselves passed withzero externalrequests/errors.
+
+CSS repairs verified: medium table gaps174/140/203px at640/800/1000px become0;
+1024/1440remain0. CodeMirror reuses public oneDark token/style exports, replacing
+only colors with semantic roles and preserving emphasis, with no new dependency.
+All5 roles ×3 backgrounds ×3themes pass4.5:1 (minimum4.758); error/active fills
+are distinct. Browser evidence: ops11-review-css. Productionbuild passes31routes.

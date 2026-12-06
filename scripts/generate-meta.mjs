@@ -18,9 +18,10 @@ export function generateMeta({dist=DIST, entries=toolRegistry}={}){
   const paths=['/',...entries.map(t=>`/${t.path}`),...categories.map(t=>t.path),'/about'];
   const urls=paths.map(path=>`  <url>\n    <loc>${xmlEscape(ORIGIN+path)}</loc>\n  </url>`).join('\n');
   writeFileSync(join(dist,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
+  const localCount=entries.filter(isLocalOnly).length;
   const text=`# Ops Toolbox
 
-> ${entries.length} tools for IT operations and development. ${entries.filter(isLocalOnly).length} support local, disconnected processing. Check each tool's capabilities before use.
+> ${entries.length} tool${entries.length===1?'':'s'} for IT operations and development. ${localCount} support${localCount===1?'s':''} local, disconnected processing. Check each tool's capabilities before use.
 
 ## Tools
 

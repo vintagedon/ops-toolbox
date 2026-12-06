@@ -33,7 +33,7 @@ export function prerender({dist = DIST, entries = toolRegistry} = {}) {
   const shell = readFileSync(join(dist,'index.html'),'utf8');
   const localCount = entries.filter(isLocalOnly).length;
   const routes = [
-    {path:'/',title:'Ops Toolbox — Tools for IT operations',description:`${entries.length} tools for IT operations and development. ${localCount} support local, disconnected processing. Search by task or category.`},
+    {path:'/',title:'Ops Toolbox — Tools for IT operations',description:`${entries.length} tool${entries.length===1?'':'s'} for IT operations and development. ${localCount} support${localCount===1?'s':''} local, disconnected processing. Search by task or category.`},
     ...entries.map(t=>({path:`/${t.path}`,title:`${t.name} — Ops Toolbox`,description:t.description})),
     ...categories.map(({category,path})=>{
       const count=entries.filter(t=>t.category===category).length;

@@ -29,9 +29,9 @@ describe('category output parity',()=>{
   prerender({dist,entries:[entries[0]]});generateMeta({dist,entries:[entries[0]]});
   expect(readdirSync(join(dist,'category'))).toEqual(['data']);
   const llms=readFileSync(join(dist,'llms.txt'),'utf8');
-  expect(llms).toContain('1 tool');expect(llms).toContain('/category/data');
+  expect(llms).toContain('1 tool for IT operations and development. 1 supports local, disconnected processing.');expect(llms).toContain('/category/data');
   expect(llms).not.toContain('/two');expect(llms).not.toContain('/category/networking');
-  expect(readFileSync(join(dist,'index.html'),'utf8')).toContain('1 tool');
+  expect(readFileSync(join(dist,'index.html'),'utf8')).toContain('1 tool for IT operations and development. 1 supports local, disconnected processing.');
  }));
  it('escapes registry text in generated HTML',()=>withOutput(dist=>{
   prerender({dist,entries:[{...entries[0],name:'A & B < C',description:'Use "quotes" & text'}]});
