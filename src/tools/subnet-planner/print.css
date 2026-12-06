@@ -22,6 +22,8 @@
   .subnet-print-results > section:first-child { break-inside: avoid; }
   .subnet-print-results .workbench-panel-body { padding: .5rem; }
   .subnet-print-results figure svg { print-color-adjust: exact; }
+  .subnet-print-results figure [data-leaf-index] { fill: var(--color-accent-subtle); }
+  .subnet-print-results figure [data-alternate="true"] { fill: var(--color-bg-surface); }
   .subnet-print-ledger { overflow: visible; border: 0; }
   .subnet-print-ledger table { width: 100%; min-width: 0; table-layout: fixed; }
   .subnet-print-ledger thead { display: table-header-group; }

@@ -44,7 +44,7 @@ export default function SubnetMap({ leaves, total, selected, onSelect }) {
             <g key={leaf.id}>
               <rect role="button" aria-label={'Select '+leaf.id} aria-pressed={pressed}
                 aria-description={leaf.valid ? undefined : 'Needs validation'}
-                data-leaf-index={index} tabIndex={index === activeIndex ? 0 : -1}
+                data-leaf-index={index} data-alternate={index % 2 !== 0} tabIndex={index === activeIndex ? 0 : -1}
                 x={x} y="0" width={width} height="48"
                 className={`cursor-pointer ${pressed ? 'fill-accent' : index % 2 ? 'fill-surface-3' : 'fill-accent-muted'}`}
                 onClick={() => onSelect(leaf.id)} onKeyDown={event => onKeyDown(event, index)}>
@@ -53,7 +53,7 @@ export default function SubnetMap({ leaves, total, selected, onSelect }) {
               {(index % 2 !== 0 || !leaf.valid) && <rect aria-hidden="true" pointerEvents="none"
                 x={x} y="0" width={width} height="48" fill={`url(#${id}-stripe)`} />}
               {pressed && <path aria-hidden="true" pointerEvents="none"
-                d={`M${x} 43h${width}`} className="stroke-text-primary" strokeWidth="3" vectorEffect="non-scaling-stroke" />}
+                d={`M${x} 43h${width}`} className="subnet-screen-only stroke-text-primary" strokeWidth="3" vectorEffect="non-scaling-stroke" />}
             </g>
           );
         })}

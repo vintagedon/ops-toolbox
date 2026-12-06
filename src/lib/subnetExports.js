@@ -81,14 +81,37 @@ function xml(text) {
   return String(text).replace(/[^\u0009\u000A\u000D\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, '\uFFFD')
     .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&apos;');
 }
+// Reserve more room for fallback/CJK/emoji glyphs than for Latin monospace.
+const lineBudget = 920;
+const graphemes = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
+const glyphWidth = char => /^[ -~]$/.test(char) ? 9 : 20;
+
 function wrapNote(note) {
-  return note.split(/\r\n|\r|\n/).flatMap(line => {
-    const chars = Array.from(line);
-    if (!chars.length) return [''];
-    const lines = [];
-    for (let i = 0; i < chars.length; i += 110) lines.push(chars.slice(i, i + 110).join(''));
-    return lines;
-  });
+  const lines = [];
+  for (const original of note.split(/\r\n|\r|\n/)) {
+    const text = original.replaceAll('\t', '    ');
+    let line = '', width = 0;
+    function append(segment, cost) {
+      if (width + cost > lineBudget) {
+        lines.push(line);
+        line = '';
+        width = 0;
+      }
+      line += segment;
+      width += cost;
+    }
+    if (!graphemes || /^[ -~]*$/.test(text)) {
+      for (const char of text) append(char, glyphWidth(char));
+    } else {
+      for (const { segment } of graphemes.segment(text)) {
+        const cost = [...segment].reduce((total, char) => total + glyphWidth(char), 0);
+        if (cost <= lineBudget) append(segment, cost);
+        else for (const char of segment) append(char, glyphWidth(char));
+      }
+    }
+    lines.push(line);
+  }
+  return lines;
 }
 
 /**

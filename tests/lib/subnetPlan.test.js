@@ -48,6 +48,16 @@ describe('immutable bounded planner', () => {
     const state = act(createPlan('8.8.8.0/24'), { type: 'profile', profile: 'azure' });
     expect(inspectPlan(state).leaves[0].errors).toContain('private-scope');
   });
+  it.each(['profile switch', 'imported tree'])('refuses locally private children in an out-of-scope root after %s', origin => {
+    const generic = split(createPlan('10.0.0.0/7'));
+    const state = origin === 'profile switch'
+      ? act(generic, { type: 'profile', profile: 'azure' })
+      : planFromTree(generic.root, 'azure');
+    expect(inspectPlan(state).leaves[0].errors).toContain('private-scope');
+    const result = applyPlanAction(state, { type: 'split', id: '10.0.0.0/8' });
+    expect(result.error).toMatch(/private IPv4/i);
+    expect(result.state).toBe(state);
+  });
   it('requires confirmation before descendant note loss, cancellation is exact, undo restores notes', () => {
     let state = split(createPlan('10.0.0.0/24'));
     state = act(state, { type: 'note', id: '10.0.0.0/25', note: 'child' });

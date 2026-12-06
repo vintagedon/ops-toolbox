@@ -35,6 +35,13 @@ function downloadPlan(plan, extension) {
 
 function formatCount(value) { return value === null ? 'Not available' : count.format(value); }
 
+function assignableRange(leaf, rule) {
+  if (!leaf.valid) return 'Not available';
+  const first = leaf.network + (leaf.reserved ? rule.firstReserved : 0);
+  const last = leaf.network + leaf.total - 1 - (leaf.reserved ? rule.lastReserved : 0);
+  return first === last ? uint32ToIp(first) : `${uint32ToIp(first)} – ${uint32ToIp(last)}`;
+}
+
 function ancestors(root, leaf) {
   const result = [];
   let node = root;
@@ -87,8 +94,12 @@ export default function SubnetCalculator() {
     setFileStatus({ text: `Reading ${file.name}…` });
     try {
       assertImportSize(file.size);
-      const text = await file.text();
+      const bytes = await file.arrayBuffer();
       if (activeLoad.current !== operation) return;
+      assertImportSize(bytes.byteLength);
+      let text;
+      try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+      catch { throw new Error('The plan file must contain valid UTF-8.'); }
       const result = importPlanJSON(text, plan);
       if (result.error) throw new Error(result.error);
       setPlan(result.state);
@@ -232,6 +243,7 @@ export default function SubnetCalculator() {
           <div className="subnet-screen-only flex flex-wrap items-end gap-2">
             <div className="min-w-[min(100%,12rem)] flex-1">
               <p className="mb-1 text-sm font-medium text-text-primary break-words">Selected <span className="font-mono">{selected.id}</span></p>
+              <p className="mb-2 text-xs text-text-secondary">Assignable IPs <span className="font-mono">{assignableRange(selected, rule)}</span></p>
               <label htmlFor={id+'-note'} className="text-sm text-text-secondary">
                 Subnet note
                 <textarea id={id+'-note'} rows="2" className={fieldClass+' mt-1'} value={selected.note}

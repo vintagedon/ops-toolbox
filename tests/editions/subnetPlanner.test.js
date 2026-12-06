@@ -11,6 +11,7 @@ const profilePicker = page => page.getByLabel('Planning profile');
 const note = page => page.getByLabel('Subnet note');
 const revision = '2026-12-05.1';
 const sizeLimit = 2 * 1024 * 1024;
+const wideNote = '😀'.repeat(110)+'👨‍👩‍👧‍👦'+'中'.repeat(110)+'\t'+'final';
 const testNote = ' \t=1+2, "quoted"\n<script>not markup</script> & data';
 
 function fixture(root, profile = 'generic') {
@@ -73,10 +74,14 @@ export async function qualifySubnetPlanner({ surface, run, visit }) {
     await profilePicker(page).selectOption('aws');
     await btn(page,'Split').click();
     await note(page).fill(testNote);
+    await btn(table(page),'10.42.7.128/25').click();
+    await note(page).fill(wideNote);
+    await btn(table(page),'10.42.7.0/25').click();
     const json = await download(page,'Save JSON',root+'json');
     const parsed = JSON.parse(json);
     assert.equal(parsed.profile,'aws');
     assert.equal(parsed.root.children[0].note,testNote);
+    assert.equal(parsed.root.children[1].note,wideNote);
     const csv = await download(page,'Export CSV',root+'csv');
     assert(csv.includes('"\' \t=1+2, ""quoted""\n<script>not markup</script> & data"'));
     assert(csv.includes('"10.42.7.128/25","AWS","128","5","123"'));
@@ -101,10 +106,13 @@ export async function qualifySubnetPlanner({ surface, run, visit }) {
     await note(page).fill('Keep after failed import');
     const badChildren = structuredClone(parsed);
     badChildren.root.children[1].network = badChildren.root.children[0].network;
+    const invalidUtf8 = Buffer.from(json);
+    invalidUtf8[invalidUtf8.indexOf('not markup')] = 0xff;
     for (const [name, bad] of [
       ['malformed.json','{'],
       ['duplicate.json',badChildren],
       ['future.json',{...parsed,schemaVersion:999}],
+      ['invalid-utf8.json',invalidUtf8],
       ['oversized.json',Buffer.alloc(sizeLimit+1,32)],
     ]) {
       await load(page,name,bad);
@@ -134,6 +142,10 @@ export async function qualifySubnetPlanner({ surface, run, visit }) {
       await writeFile(join(evidence,edition+'-transport.csv'),csv);
       await writeFile(join(evidence,edition+'-transport.json'),json);
     }
+    await loadOkay(page,'cross-scope.json',fixture(tree(167772160,7,1),'azure'));
+    await btn(page,'Split').click();
+    await page.getByRole('alert').filter({hasText:'standard private IPv4'}).waitFor();
+    assert.equal(await table(page).locator('tbody tr').count(),2);
     Object.assign(result,{profiles:4,invalidPlanPreserved:true,malformedAndOversizeAtomic:true,transportVerified:true});
   });
 

@@ -92,6 +92,17 @@ describe('SubnetCalculator', () => {
     expect(totals.getByText(assignable, { exact: true })).toBeVisible();
   });
 
+  it('shows the exact assignable range under the selected profile', () => {
+    render(<SubnetCalculator />);
+    edit('/ Prefix', '24');
+    press('Go');
+    expect(screen.getByText('10.0.0.1 – 10.0.0.254',{exact:true})).toBeVisible();
+    edit('Planning profile','aws');
+    expect(screen.getByText('10.0.0.4 – 10.0.0.254',{exact:true})).toBeVisible();
+    edit('Planning profile','gcp');
+    expect(screen.getByText('10.0.0.2 – 10.0.0.253',{exact:true})).toBeVisible();
+  });
+
   it('keeps a smaller leaf proportional and reachable through a labeled scrollable table', () => {
     render(<SubnetCalculator />);
     press('Split');
@@ -108,8 +119,9 @@ describe('SubnetCalculator', () => {
 
 describe('planner portability controls', () => {
   const fileInput = () => screen.getByLabelText('Plan JSON file');
-  const file = (text, size = text.length, name = 'office.json') =>
-    ({ name, size, text: vi.fn(async () => text) });
+  const bytes = text => new TextEncoder().encode(text);
+  const file = (text, size = bytes(text).length, name = 'office.json') =>
+    ({ name, size, arrayBuffer: vi.fn(async () => bytes(text).buffer) });
   const load = value => fireEvent.change(fileInput(), {target:{files:[value]}});
   const action = name => screen.getByRole('button', {name, exact:true});
   const json = (overrides = {}) => JSON.stringify({
@@ -154,22 +166,35 @@ describe('planner portability controls', () => {
     const oversized = file('{}', 2 * 1024 * 1024 + 1);
     load(oversized);
     expect(await screen.findByRole('alert')).toHaveTextContent(/2 MiB/);
-    expect(oversized.text).not.toHaveBeenCalled();
+    expect(oversized.arrayBuffer).not.toHaveBeenCalled();
     expect(rowPicker('10.0.0.0/16')).toBeVisible();
+  });
+
+  it('rejects invalid UTF-8 without replacing the current plan or notes', async () => {
+    render(<SubnetCalculator />);
+    press('Split');
+    edit('Subnet note','Keep the local note');
+    const invalid = bytes(json());
+    invalid[json().indexOf('Imported office')] = 0xff;
+    const invalidFile = {...file(json()),arrayBuffer:vi.fn(async()=>invalid.buffer)};
+    load(invalidFile);
+    expect(await screen.findByText(/plan file must contain valid UTF-8/i)).toBeVisible();
+    expect(screen.getByLabelText('Subnet note')).toHaveValue('Keep the local note');
+    expect(action('Undo')).toBeEnabled();
   });
 
   it('ignores stale loads after choosing a newer file or editing the current plan', async () => {
     render(<SubnetCalculator />);
     let resolveFirst;
     let resolveLast;
-    load({name:'slow.json',size:100,text:()=>new Promise(resolve=>{resolveFirst=resolve;})});
+    load({name:'slow.json',size:100,arrayBuffer:()=>new Promise(resolve=>{resolveFirst=resolve;})});
     load(file(json(),100,'newer.json'));
     expect(await screen.findByText('Loaded newer.json.')).toBeVisible();
-    await act(async ()=>resolveFirst(json({profile:'aws'})));
+    await act(async ()=>resolveFirst(bytes(json({profile:'aws'})).buffer));
     expect(screen.getByLabelText('Planning profile')).toHaveValue('azure');
-    load({name:'last.json',size:100,text:()=>new Promise(resolve=>{resolveLast=resolve;})});
+    load({name:'last.json',size:100,arrayBuffer:()=>new Promise(resolve=>{resolveLast=resolve;})});
     edit('Subnet note', 'Edited while reading');
-    await act(async ()=>resolveLast(json({profile:'gcp'})));
+    await act(async ()=>resolveLast(bytes(json({profile:'gcp'})).buffer));
     expect(screen.getByLabelText('Subnet note')).toHaveValue('Edited while reading');
   });
 

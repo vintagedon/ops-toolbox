@@ -59,13 +59,17 @@ export function createPlan(cidr, profile = 'generic') {
   return planFromTree({ ...parsed, note: '', children: null }, profile, { input: cidr, normalized: cidr.trim() !== nodeId(parsed) });
 }
 
+function inProfileScope(root, profile) {
+  return profile === 'generic' || isPrivateSubnet(root);
+}
+
 /** Recompute leaf validity and totals; parent containers never reserve addresses. */
 export function inspectPlan(state) {
   getProfile(state.profile);
   const root = validateTree(state.root);
   const leaves = [];
   let nodeCount = 0;
-  const privateScope = state.profile === 'generic' || isPrivateSubnet(root);
+  const privateScope = inProfileScope(root, state.profile);
   function visit(node) {
     nodeCount++;
     if (node.children) return node.children.forEach(visit);
@@ -102,7 +106,7 @@ function checkpoint(state, patch) {
 export function applyPlanAction(state, action) {
   const ok = next => ({ state: next, error: null, requiresConfirmation: false });
   try {
-    inspectPlan(state);
+    const summary = inspectPlan(state);
     if (action.type === 'reset') return ok(createPlan(action.cidr, action.profile ?? state.profile));
     if (action.type === 'undo') return ok(state.undo ? { ...state.undo, undo: null } : state);
     if (action.type === 'profile') {
@@ -118,7 +122,8 @@ export function applyPlanAction(state, action) {
     }
     if (action.type === 'split') {
       if (node.children || node.prefix === 32) throw new Error('Only leaves smaller than /32 can split');
-      if (inspectPlan(state).leafCount >= PLAN_LIMITS.leaves) throw new Error('Plan exceeds 1,024 leaf limit');
+      if (summary.leafCount >= PLAN_LIMITS.leaves) throw new Error('Plan exceeds 1,024 leaf limit');
+      if (!inProfileScope(state.root, state.profile)) throw new Error(PRIVATE_SCOPE_MESSAGE);
       const prefix = node.prefix + 1;
       const children = [node.network, node.network + 2 ** (32 - prefix)].map(network => ({ network, prefix, note: '', children: null }));
       if (children.some(child => !evaluateSubnet(child, state.profile).valid)) throw new Error('Split would produce profile-invalid children');

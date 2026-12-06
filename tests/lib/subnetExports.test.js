@@ -146,6 +146,16 @@ describe('portable safe leaf exports', () => {
     expect([...doc.querySelectorAll('[data-subnet]')].map(rect => Number(rect.getAttribute('width')))).toEqual([480, 240, 240]);
     expect(svg).not.toMatch(/(?:href|src)=|@import|https?:\/\/(?!www\.w3\.org\/2000\/svg)/);
   });
+  it('wraps long wide-glyph notes without losing graphemes or letting tabs take over a line', () => {
+    const note = '😀'.repeat(110) + '👨‍👩‍👧‍👦' + '中'.repeat(110) + '\t' + 'final';
+    const state = act(createPlan('10.0.0.0/24'), { type:'note', id:'10.0.0.0/24', note });
+    const doc = new DOMParser().parseFromString(exportPlanSVG(state), 'image/svg+xml');
+    const lines = [...doc.querySelectorAll('text.note')].map(line=>line.textContent);
+    const estimatedWidth = text => [...text].reduce((width, char)=>width + (/^[ -~]$/.test(char)?9:20),0);
+    expect(lines.every(line=>estimatedWidth(line)<=920)).toBe(true);
+    expect(lines.some(line=>line.includes('👨‍👩‍👧‍👦'))).toBe(true);
+    expect(lines.join('')).toBe(note.replaceAll('\t','    '));
+  });
   it('keeps tiny map areas proportional instead of inventing a minimum width', () => {
     const root = node(0, 0, [node(0, 1), node(2147483648, 1)]);
     let current = root.children[0];

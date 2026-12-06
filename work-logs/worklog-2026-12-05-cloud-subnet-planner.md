@@ -205,3 +205,9 @@ dependencies, deployment, or unrelated tool changed.
 Focus suites: 8 UI tests red before wiring, then 53 portability and pure
 serialization tests pass. Gates remain open pending clean built-artifact,
 actual print preview, and standalone SVG qualification.
+
+Independent review of `2e4bf1e` found three issues. Reproduced and fixed:
+split must respect root-wide private scope, malformed UTF-8 must not silently
+replace the current plan, and wide characters must wrap in standalone SVG.
+Also preserved the original usable-IP detail for the selected leaf as its
+profile-specific assignable range. Focused regressions were added before fixes.
