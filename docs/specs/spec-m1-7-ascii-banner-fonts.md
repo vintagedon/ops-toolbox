@@ -3,7 +3,7 @@ title: "1.7 ASCII Banner bundled fonts"
 description: "Repair browser banner generation with six lazy bundled figlet fonts and browser proof"
 date: "2026-12-05"
 version: "0.1"
-status: "reviewed"
+status: "completed-locally"
 tags:
   - type: specification
   - domain: [developer, testing]
@@ -111,3 +111,13 @@ After separately authorized push/deployment, the operator verifies the deployed 
 ## Executor choices
 
 The private cache/helper structure, concise test fixtures, smoke output formatting and worklog wording are implementation choices. The six-font set, lazy loading, no-upgrade constraint, real-browser proof, error/race behavior, scope boundaries and local-only closeout are frozen.
+
+
+## Local execution outcome (2026-12-05)
+
+Gates 1.7.1–1.7.3 completed locally under direct Codex execution. Clean install,
+658 tests, build and 19 Chromium checks passed; missing-font and request lifetime
+mutations failed as required. See the [review record](reviews/review-m1-7-ascii-banner-fonts.md)
+and [sealed worklog](../../work-logs/worklog-2026-12-05-ascii-banner-fonts.md).
+Commits remain local for operator review; issue #20 and deployment/live privacy
+acceptance remain pending separately authorized integration.
