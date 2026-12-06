@@ -55,7 +55,7 @@ index.html → src/main.jsx → src/App.jsx → React Router v7
 ```
 
 - **`main.jsx`** — Mounts `<App />` into the DOM with `StrictMode`; `App` owns `BrowserRouter`
-- **`App.jsx`** — Defines all routes using the tool registry. Each tool is `React.lazy()` loaded via a component map keyed by registry `id`
+- **`App.jsx`** — Defines all routes using the tool registry. Each tool is `React.lazy()` loaded via `virtual:tool-components`, generated only for selected registry entries
 - **`ToolLayout.jsx`** — Shared workspace with sticky header, persistent `WorkspaceNav`, settings, skip link and footer. Renders child routes via `<Outlet />`
 
 ### Routing
@@ -70,13 +70,13 @@ Routes are generated from `toolRegistry` entries:
 *                     → NotFound (404)
 ```
 
-The catch-all `*` route renders inside `ToolLayout`, preserving the header/footer chrome on 404 pages.
+The catch-all `*` route renders inside `ToolLayout`, preserving the header/footer chrome on 404 pages. Excluded tool paths use `EditionUnavailable`; they carry neutral path metadata but never import the excluded component.
 
 ---
 
 ## 5. Tool Registry
 
-`src/lib/toolRegistry.js` is the **single source of truth** for all tool metadata. It's a data-only module (no React imports) so it can be consumed from anywhere: routing, navigation, grouped index, category pages, badges, tests and documentation. All discovery imports this build-selectable registry seam; future edition aliasing must not be bypassed.
+`src/lib/toolRegistry.js` is the **single source of truth** for all tool metadata. It's a data-only module (no React imports) so it can be consumed from anywhere: routing, navigation, grouped index, category pages, badges, tests and documentation. All discovery imports this build-selectable registry seam; edition selection must not be bypassed.
 
 ### Schema
 
@@ -125,7 +125,7 @@ See the contrast standard for surface selection and status foreground aliases.
 
 ### `src/lib/` — Pure Functions
 
-Business logic with zero React dependencies. Each module exports functions that transform inputs to outputs — no state, no DOM, no side effects. This enables:
+Most business logic has zero React dependencies and exports pure transformations. `dnsLookup.js` validates and normalizes DNS data; `dnsClient.js` is the explicit side-effect boundary for the fixed Cloudflare provider and request lifecycle. Keep that adapter separate from pure logic. This separation enables:
 
 - Fast unit tests (no DOM rendering)
 - Reuse across components
@@ -220,15 +220,60 @@ npm run test:watch    # Watch mode
 
 ### Build Pipeline
 
-The `npm run build` script is a three-stage chain:
+`scripts/build-editions.mjs` orchestrates each artifact:
 
 ```
-vite build  →  scripts/prerender.mjs  →  scripts/generate-meta.mjs
+selectEdition → Vite registry/lazy graph → prerender + discovery → social card
+             → notices + serving files → manifest/checksums → verify → replace output
 ```
 
-1. **`vite build`** — React plugin with automatic JSX runtime; bundles the SPA and the variable UI fonts (Inter + JetBrains Mono via `@fontsource-variable`) into hashed assets under `dist/assets/`. Emits the SPA shell `dist/index.html` and copies `public/` (logo, favicon, `og.png`, `robots.txt`) to the dist root.
-2. **`scripts/prerender.mjs`** — walks `toolRegistry` and writes one prerendered `index.html` per route (home, every tool, every category, `/about`) with route-specific `<title>`, Open Graph, Twitter, and canonical meta canonical to `opstoolbox.dev`. No server, no runtime network call.
-3. **`scripts/generate-meta.mjs`** — walks the same registry and writes `dist/sitemap.xml` (one `<url>` per route, no `lastmod`/`changefreq`/`priority`) and `dist/llms.txt` (llmstxt.org format: registry-derived per-tool bullets + an About link + a GitHub repo link).
+- `npm run build:full` selects all 26 entries into `dist/full`.
+- `npm run build:airgap` admits `processingMode === 'local' && offlineCapable === true`, currently 25 entries, into `dist/airgap`.
+- `npm run build` retains the full compatibility layout at root `dist/` for existing deployment jobs. Run it in a separate clean checkout; it refuses existing edition subdirectories.
+
+`vite.config.js` substitutes the canonical registry data, retains its query helpers,
+and generates `virtual:tool-components` and `virtual:edition`. DNS component and
+adapter code are absent from the airgap compilation graph, rather than hidden by a
+runtime flag. `module-inventory.json` records emitted chunks plus compilation inputs
+(including extracted CSS/fonts), using repository-relative identifiers.
+
+The selected entries drive routes, category pages, sitemap, llms index, counts and
+social-card inputs. Python 3 and Pillow generate the card; Node/npm and GNU tar are
+build/package prerequisites, not runtime requirements. Every artifact carries
+license notices, local serving instructions, source/lockfile/toolchain provenance
+and checksums. The manifest excludes itself and `SHA256SUMS` from its payload list;
+`SHA256SUMS` includes the manifest but not itself. Archive hashes are separate.
+
+Builds stage independently and replace only the selected output after verification.
+Git revision, dirty state and lockfile hash are rechecked before replacement;
+a changed source state aborts. Docker has no `.git` and uses explicit source
+assertions. Default `unknown/true` is visibly unverified and cannot be packaged.
+See [Release editions](releases/editions.md) for exact commands and limitations.
+
+Static checks validate inventory, discovery, files and known request mechanisms.
+They do not replace browser qualification with denied/logged external requests.
+The repaired Markdown/Mermaid renderers passed those checks in the clean archive
+and image candidates identified in the release documentation. That qualification
+is local and does not imply a published or deployed release.
+
+### Renderer resource admission
+
+Markdown uses a private DOMPurify instance and an inert template so resource
+attributes are removed before anything enters the preview. It does not alter
+Mermaid's sanitizer or global browser APIs.
+
+Mermaid's resource policy is pinned to the installed 12.3.0 parser. It reads the
+actual parsed graph, labels, styles and configuration before rendering; it does
+not reconstruct metadata syntax with a second lexer. The internal parsed-database
+adapter validates required shapes and fails closed if the dependency version or
+API changes. Dependency upgrades must review this adapter and rerun the built
+browser suite, not simply update the version constant. Configuration, admission
+and rendering are serialized for the Mermaid singleton to protect its mutable
+parser state. Source generations guard stale results and exports.
+
+`npm run test:editions` is opt-in; [its prerequisites and commands](../tests/editions/README.md)
+are separate from the default self-contained unit suite. It verifies actual served
+artifact bytes, routes, representative actions and renderer resource probes.
 
 ### Fonts
 
@@ -237,8 +282,13 @@ Inter and JetBrains Mono are bundled, not fetched. They are imported in `src/mai
 ### Deployment
 
 - **Primary:** Azure Static Web Apps via GitHub Actions (push to `main`)
-- **Self-host:** Multi-stage Docker image that builds the SPA and serves the prerendered site from nginx (`docker compose up --build`)
-- **Manual:** Upload `dist/` to any static host, or serve it from a local HTTP server for air-gapped use
+- **Self-host:** Edition-selected multi-stage Docker image; default Compose is a full development smoke image with unknown/dirty source provenance.
+- **Manual:** Serve the selected `dist/full` or `dist/airgap` payload from a local HTTP server, retaining SPA deep-link handling. Direct `file://` use is unsupported. Qualification is required before claiming offline support.
+
+The nginx runtime serves files without external requests. Browsers execute the
+application independently: full DNS contacts Cloudflare only on submission, and
+container no-egress does not establish browser no-egress. The local-only filter
+is a capability filter, not network enforcement.
 
 ### SPA Routing and Static-Asset Serving
 
@@ -267,5 +317,5 @@ Both serving tiers are configured so discoverability files and the social card a
 |---|---|
 | Author | vintagedon |
 | Created | 2026-03-16 |
-| Updated | 2026-06-25 |
+| Updated | 2026-12-06 |
 | Version | 1.1 |

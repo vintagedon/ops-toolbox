@@ -57,6 +57,19 @@ Anyone who creates network documentation using mermaid syntax. No technical back
 
 ## 4. Features
 
+### Local resources and exports
+
+Diagrams are checked before rendering for automatic resource loads. External and
+relative image URLs, CSS imports and embedded SVG documents are rejected. Use
+embedded raster image data when an image is needed. Ordinary shapes, colors,
+gradients, line breaks and frontmatter remain supported; local SVG paint/filter
+references are allowed where they do not load an image document. Plain URL text
+remains text. This policy applies in both release editions.
+
+A rejected or edited source cannot export a previous diagram. Copy SVG, SVG and
+PNG become available again after the current source renders successfully. The
+existing 50,000-character source limit is checked before parsing.
+
 ### Live Preview
 
 The editor provides real-time rendering as you type. Changes are debounced (300ms delay) to prevent layout thrashing during active editing.

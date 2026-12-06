@@ -7,6 +7,8 @@
  */
 
 import { Link } from 'react-router-dom';
+import {toolRegistry} from '../lib/toolRegistry';
+import {edition} from 'virtual:edition';
 
 const GITHUB = 'https://github.com/radioastronomyio/ops-toolbox';
 const CONSULTING = 'https://donaldfountain.ai';
@@ -18,17 +20,20 @@ export default function About() {
 
       <div className="space-y-4 text-sm text-text-secondary leading-relaxed">
         <p>
-          Ops Toolbox is a collection of {25} small utilities for IT operations and platform
+          Ops Toolbox is a collection of {toolRegistry.length} small utilities for IT operations and platform
           engineering — network math, security parsing, data conversion, and developer helpers.
-          Every tool runs entirely in the browser. There is no server, no API, and nothing leaves
-          your device.
+          Every tool runs entirely in the browser; no application backend is required.
         </p>
-        <p>
-          That posture is deliberate. The toolkit is air-gap-friendly: it runs on a machine with no
-          network connection, in a restricted enclave, or on a desktop you do not own, and it behaves
-          identically. The privacy claim is unconditional because there is no code path that transmits
-          input or output anywhere.
-        </p>
+        {edition === 'full' ? <p>
+          This is the full edition. Local tools process inputs on your device. DNS Lookup sends
+          the entered domain and record type to Cloudflare only when you choose Look up.
+          It needs a network connection and discloses the provider before sending. The app adds
+          no query history or analytics. Local-only filters discovery; it does not isolate the network.
+        </p> : <p>
+          This is the airgap edition. It contains only tools that process locally and work
+          without external connections. Serve the complete static package with an already
+          available local HTTP server; its assets, fonts and wordlists are included.
+        </p>}
         <p>
           It is built as a single-page React application — React 18 and Vite, Tailwind CSS, and
           Vitest. Each tool is lazy-loaded, theming is driven by a <code className="text-accent">data-theme</code> attribute

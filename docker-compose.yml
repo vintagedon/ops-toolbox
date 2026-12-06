@@ -1,7 +1,8 @@
 # Ops Toolbox — self-host.
 #
-# `docker compose up` builds the multi-stage image and serves the air-gapped SPA
-# on http://localhost:8080. The runtime container makes no external network calls.
+# `docker compose up` builds the full-edition development image on localhost:8080.
+# DNS Lookup contacts its disclosed provider only on explicit browser submission.
+# See docs/releases/editions.md for verified-source images and the airgap edition.
 #
 #   docker compose up --build      # build + run
 #   docker compose up -d           # detached

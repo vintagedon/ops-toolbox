@@ -29,3 +29,8 @@ spec
 .env.*
 *.pem
 *.key
+
+# Local edition staging and export artifacts
+.generated
+artifacts
+.superpowers

@@ -1,7 +1,7 @@
 <!--
 ---
 title: "Tool Reference"
-description: "Complete reference for all 25 Ops Toolbox utilities"
+description: "Complete reference for all 26 full-edition Ops Toolbox utilities"
 author: "vintagedon"
 date: "2026-03-16"
 version: "1.0"
@@ -32,7 +32,7 @@ Quick lookup for what each tool does, how it works, and what libraries power it.
 
 ## 2. Scope
 
-Covers all 25 tools across 4 categories: Networking, Security, Data, and Developer. For each tool: what it does, processing mode, key library dependencies, and notable implementation details.
+Covers 26 full-edition tools (25 in airgap) across 4 categories: Networking, Security, Data, and Developer. For each tool: what it does, processing mode, key library dependencies, and notable implementation details.
 
 ---
 
@@ -44,14 +44,19 @@ Users, contributors, and AI coding assistants working in this repository.
 
 ## Workspace discovery
 
-The left navigator keeps every tool reachable. Home groups tools by category;
+The left navigator lists tools selected for the current edition. Home groups tools by category;
 `/category/networking`, `/category/security`, `/category/data` and
 `/category/developer` provide scoped indexes. Search matches name, purpose and
 category. Local-only means local processing plus offline capability; the filter
 combines with category/search and does not itself prevent requests.
 
 Light, Ember, Sea and System share the same tool behavior. Sea is the default;
-font and density settings remain available. No tool URLs changed.
+font and density settings remain available. Existing local tool URLs are unchanged. Airgap excludes DNS from navigation, search, categories and discovery metadata; a direct `/dns-lookup` visit shows Edition Unavailable without loading DNS code.
+
+The 25 local/offline declarations are admission metadata. The recorded release
+candidate additionally passed archive/image runtime checks and Markdown/Mermaid
+resource checks; see [Release editions](../releases/editions.md) for the exact source
+and evidence. Later builds require their own qualification.
 
 ## 4. Networking Tools
 
@@ -72,6 +77,19 @@ font and density settings remain available. No tool URLs changed.
 | **Source** | `src/tools/CidrExpander.jsx` + `src/lib/subnet.js` |
 | **Mode** | Local |
 | **Description** | Expand a CIDR block into its full IP range. Shows summary (network, broadcast, first/last host, total IPs) and enumerates individual addresses for blocks up to /22 (1024 IPs). Larger blocks show summary only. |
+
+### DNS Lookup
+
+| | |
+|---|---|
+| **Route** | `/dns-lookup` |
+| **Source** | `src/tools/DnsLookup.jsx`, `src/lib/dnsClient.js`, `src/lib/dnsLookup.js` |
+| **Mode / edition** | Remote; full only, not offline capable |
+| **Provider** | Cloudflare DNS-over-HTTPS at `https://cloudflare-dns.com/dns-query` |
+| **Description** | Look up A, AAAA, CNAME, MX, NS or TXT records for an ASCII hostname. Results show name, type, TTL and data, with copy/CSV export of the completed query, provider and status. |
+| **Request boundary** | No request on opening or typing. Look up sends only the normalized name and record type as query fields; browser requests omit credentials and referrers, reject redirects and use no-store caching. The provider necessarily receives the network request and client address. The app stores no query history. |
+| **Lifecycle** | Ten-second deadline, cancel control, latest-request ownership and unmount cancellation. Editing the form does not change a completed result or its export. Network errors leave local tools available. |
+| **Limits** | Rejects URLs, IP addresses and Unicode input; already encoded `xn--` hostnames are accepted. Public DNS answers do not establish reachability or domain security. |
 
 ---
 
@@ -310,15 +328,15 @@ font and density settings remain available. No tool URLs changed.
 | **Source** | `src/tools/MarkdownPreviewer.jsx` + `src/lib/markdownUtils.js` |
 | **Library** | `marked`, `dompurify` |
 | **Mode** | Local |
-| **Description** | Live Markdown editor with GFM support. Rendered HTML is sanitized through DOMPurify to prevent XSS. Toggle GFM and line breaks. Copy source markdown or rendered HTML. |
+| **Description** | Live Markdown editor with GFM support. Rendered HTML is sanitized through DOMPurify to prevent XSS. Toggle GFM and line breaks. Copy source markdown or rendered HTML. Automatic resource loads are removed before insertion: remote/relative images, responsive sources, raw CSS and media references do not load. Ordinary Markdown, explicit navigation links and embedded raster data remain supported. |
 
 ---
 
 ## 8. Adding a New Tool
 
-1. Add an entry to `src/lib/toolRegistry.js` with all required fields
+1. Add an entry to `src/lib/toolRegistry.js` with all required fields, including explicit processing/offline capabilities
 2. Create the component in `src/tools/YourTool.jsx`
-3. Add a lazy import mapping in `src/App.jsx` keyed to the registry `id`
+3. Set `componentPath`; Vite generates `virtual:tool-components` for the selected edition, consumed by `src/App.jsx`
 4. Extract pure logic to `src/lib/yourLogic.js` where applicable
 5. Write tests in `tests/lib/` and/or `tests/tools/`
 6. Run `npm run test` to verify
@@ -333,5 +351,5 @@ See `toolRegistry.js` for the full schema: `id`, `name`, `description`, `path`, 
 |---|---|
 | Author | vintagedon |
 | Created | 2026-03-16 |
-| Updated | 2026-09-26 |
+| Updated | 2026-12-06 |
 | Version | 1.0 |

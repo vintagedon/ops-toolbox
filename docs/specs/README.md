@@ -86,3 +86,10 @@ Later candidates: JSON/JSONL validation and conversion, CSV/TSV transformations,
 token estimates with an explicitly named tokenizer, context-budget calculations,
 and prompt/message inspection. Do not promise exact model billing from a generic
 character estimate. These candidates are not acceptance requirements for 1.0–1.4.
+
+**Mermaid chart presentation (roadmap, 2026-12-06).** Revisit the rendered
+diagram inside the approved workspace. Review node and group styling, connector
+and label readability, and preview fit using the default network sample across
+themes. Check the same diagram in SVG and PNG exports. The existing editor and
+preview layout stays in place. This is a separate visual follow-up after the
+edition release, not a blocker for 1.4 or 1.3.

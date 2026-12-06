@@ -1,6 +1,7 @@
 /** @file ToolLayout.jsx — Responsive workspace shell, skip link and persistent discovery. @license MIT */
 import { useEffect, useRef } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
+import { edition } from 'virtual:edition';
 import { useTheme } from '../hooks/useTheme';
 import { useDensity } from '../hooks/useDensity';
 import { useFontFamily } from '../hooks/useFontFamily';
@@ -41,7 +42,7 @@ export default function ToolLayout(){
       </main>
     </div>
     <footer className="workspace-footer">
-      <span>Purpose-built utilities for IT operations.</span><Link to="/about" className="underline underline-offset-2">Privacy &amp; about</Link><a href="https://github.com/vintagedon/ops-toolbox" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Source on GitHub</a>
+      <span>{edition === 'airgap' ? 'Airgap edition · Local, disconnected tools.' : 'Full edition · Local tools and explicitly requested connected lookups.'}</span><Link to="/about" className="underline underline-offset-2">Privacy &amp; about</Link><a href="https://github.com/vintagedon/ops-toolbox" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Source on GitHub</a>
     </footer>
   </div>;
 }
