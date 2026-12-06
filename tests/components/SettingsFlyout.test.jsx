@@ -44,8 +44,8 @@ describe('SettingsFlyout', () => {
   });
 
   it('marks the current preference as checked', () => {
-    openFlyout(makeProps({ theme: { preference: 'dark' } }));
-    const dark = screen.getByRole('radio', { name: 'Dark' });
+    openFlyout(makeProps({ theme: { preference: 'ember' } }));
+    const dark = screen.getByRole('radio', { name: 'Ember' });
     expect(dark).toHaveAttribute('aria-checked', 'true');
     const light = screen.getByRole('radio', { name: 'Light' });
     expect(light).toHaveAttribute('aria-checked', 'false');
@@ -67,18 +67,33 @@ describe('SettingsFlyout', () => {
     expect(props.fontFamily.setFontFamily).toHaveBeenCalledWith('inter');
   });
 
-  it('closes on Escape', () => {
+  it('closes on Escape and returns keyboard focus to its toggle', () => {
     openFlyout(makeProps());
+    screen.getByRole('radio', { name: 'Light' }).focus();
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Display settings' })).toHaveFocus();
   });
 
-  it('renders every declared theme from the real list, including High-Contrast Slate', () => {
-    openFlyout(makeProps({ theme: { preference: 'slate', themes: THEMES } }));
+  it('renders every declared theme from the real list, including Sea', () => {
+    openFlyout(makeProps({ theme: { preference: 'sea', themes: THEMES } }));
     const group = screen.getByRole('radiogroup', { name: 'Theme selection' });
     THEMES.forEach((t) => {
       expect(group).toHaveTextContent(t.label);
     });
-    expect(screen.getByRole('radio', { name: 'High-Contrast Slate' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('radio', { name: 'Sea' })).toHaveAttribute('aria-checked', 'true');
   });
+});
+
+// The group must be usable as one keyboard stop, not four unrelated buttons.
+it('moves theme selection and focus with arrow keys', () => {
+  const props = makeProps({ theme: { preference: 'sea' } });
+  openFlyout(props);
+  const sea = screen.getByRole('radio', { name: 'Sea' });
+  expect(sea).toHaveFocus();
+  expect(sea).toHaveAttribute('tabindex', '0');
+  expect(screen.getByRole('radio', { name: 'Light' })).toHaveAttribute('tabindex', '-1');
+  fireEvent.keyDown(sea, { key: 'ArrowDown' });
+  expect(props.theme.setTheme).toHaveBeenCalledWith('system');
+  expect(screen.getByRole('radio', { name: 'System' })).toHaveFocus();
 });

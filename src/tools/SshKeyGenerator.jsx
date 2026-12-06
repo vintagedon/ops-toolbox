@@ -88,7 +88,7 @@ export default function SshKeyGenerator() {
         <button
           onClick={generate}
           disabled={generating}
-          className="px-6 py-2 bg-accent hover:bg-accent-hover disabled:bg-surface-3 disabled:cursor-not-allowed text-black text-sm rounded-md transition-micro"
+          className="px-6 py-2 bg-accent hover:bg-accent-hover disabled:bg-surface-3 disabled:cursor-not-allowed text-on-fill text-sm rounded-md transition-micro"
         >
           {generating ? 'Generating... (this may take a few seconds)' : 'Generate'}
         </button>

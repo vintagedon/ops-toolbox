@@ -94,7 +94,7 @@ export default function JsonDiff() {
       <div className="flex gap-3">
         <button
           onClick={handleCompare}
-          className="px-4 py-2 bg-accent hover:bg-accent-hover text-black rounded font-medium"
+          className="px-4 py-2 bg-accent hover:bg-accent-hover text-on-fill rounded font-medium"
         >
           Compare
         </button>

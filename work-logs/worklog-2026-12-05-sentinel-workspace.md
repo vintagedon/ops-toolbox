@@ -56,3 +56,45 @@ Commands (parity PATH above):
 Changed: filter module/tests, registry metadata docs/baseline tests, library README,
 spec dispatch issue pointer and this worklog. Gate locally verified; theme and
 workspace qualification remain open.
+
+## Gate 1.1.2 — theme adapter and semantic colors
+
+Base: `3025580`. Exact Sentinel merge parents verified as baseline `a5e64fd` plus
+reviewed `a209fae`; merge tree equals the reviewed tree. Pinned token SHA256:
+`b33d3c58c3a1c25c1be737df421abef2e4f0f03ab75788a5e72ef04451c92896`.
+The copied file is byte-identical; adjacent attribution includes upstream MIT
+license. No later upstream source adopted.
+
+Light/Ember/Sea/System implemented, Sea default, Dark/Slate migrate to Ember,
+System persists literally and tracks OS changes. Pre-paint/bootstrap and hook
+agree even with blocked storage. Both theme attributes are mirrored.
+Settings supports arrow-key theme selection and Escape focus return.
+
+Native Codex worker implemented the bounded theme files while root prepared
+independent build/category tests and browser qualification. Completion commits
+remain gate-ordered. The isolated gate2 snapshot contains only base3025580 plus
+the37-file theme manifest, excluding all parallel workspace files.
+
+Validation (parity toolchain):
+
+- Focused theme/settings/semantic-color tests: initial19 failures; an extra
+  System-transition regression failed before its fix; final24/24 pass.
+- M3 disposable-copy legacy `dark` resolution: exactly3 migration tests fail.
+- `rg -n '(text|bg|border|ring)-(black|white)' src`: exit1 (expected absence).
+- Isolated theme-only `npm run build`: exit0,27routes.
+- Chromium156.0.8078.4, executable recorded in `gate2-browser/matrix.json`;
+  Playwright1.64.0-beta-1791568591000 using the existing ML01a installation.
+- Theme-only browser32cases across representative home/TextTransformer/Subnet/
+  Password, Light/Ember/Sea plus both System OS preferences, Mono/Comfortable
+  and forced-colors/reduced-motion: pass, no exceptions or external requests.
+- Rendered text pairs all>=4.5 after repairing the default input placeholder
+  color (initialLight2.37/Sea1.73). Screenshots and keyboardfocus proof saved.
+- Modeled control/focus/status matrix: minimum text4.6615:1, control3.4415:1.
+  Status fills retain upstream values; qualified standalone text aliases use
+  Ember chart5/chart1 and Sea chart3, with primary text on tinted panels.
+
+Evidence: `theme/` tests, M3, pair calculations and owned-file manifest;
+`gate2-isolated-build.log`; `gate2-browser/{matrix,contrast}.json` and screenshots.
+The first browser color reader mishandled modern CSS `color(srgb)`; its invalid
+results were retained, corrected by reading actual canvas pixel RGBA, and rerun.
+Gate2 locally verified. Final combined workspace qualification remains open.

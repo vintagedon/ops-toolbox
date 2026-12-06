@@ -13,7 +13,7 @@ import {
 } from '../lib/subnet.js';
 
 // Color palette for visual subnet differentiation; cycles back to null after last color
-const PALETTE = ['#3b82f6', '#22c55e', '#eab308', '#f97316', '#ef4444', '#a855f7', '#14b8a6', '#6b7280'];
+const PALETTE = ['var(--color-chart-1)', 'var(--color-chart-2)', 'var(--color-chart-3)', 'var(--color-chart-4)', 'var(--color-chart-5)', 'var(--color-status-success)', 'var(--color-status-info)', 'var(--color-status-neutral)'];
 
 /** Immutably update a node in the binary tree by following a path of [0,1] child indices */
 function updateNodeByPath(tree, path, updater) {
@@ -136,7 +136,7 @@ export default function SubnetCalculator() {
         </div>
         <button
           onClick={handleGo}
-          className="px-4 py-2 bg-accent hover:bg-accent-hover text-black rounded-md font-medium"
+          className="px-4 py-2 bg-accent hover:bg-accent-hover text-on-fill rounded-md font-medium"
         >
           Go
         </button>
@@ -173,7 +173,7 @@ export default function SubnetCalculator() {
                         onClick={() => handleColorCycle(node)}
                         title="Cycle color"
                         className="w-4 h-4 rounded-full border border-border-subtle"
-                        style={{ backgroundColor: node.color || '#334155' }}
+                        style={{ backgroundColor: node.color || 'var(--color-status-neutral)' }}
                       />
                     </td>
                     <td className="px-3 py-2 font-mono whitespace-nowrap">

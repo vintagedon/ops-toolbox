@@ -122,7 +122,7 @@ export default function SqlFormatter() {
 
       <button
         onClick={handleFormat}
-        className="px-5 py-2 bg-accent hover:bg-accent-hover text-black rounded font-medium"
+        className="px-5 py-2 bg-accent hover:bg-accent-hover text-on-fill rounded font-medium"
       >
         Format
       </button>

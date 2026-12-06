@@ -1,0 +1,161 @@
+/* Sentinel reference palettes. Role names are the fixed 23-role candidate contract.
+ * Values are qualified defaults; consumers may supply their own palettes. */
+:root[data-sentinel-theme="light"], :root[data-theme="light"]:not([data-sentinel-theme]) {
+  --color-on-fill: #ffffff;
+  --color-on-warning: #ffffff;
+  --color-bg-base: #ffffff;
+  --color-bg-surface: #f5f7fa;
+  --color-bg-elevated: #ffffff;
+  --color-border-subtle: #d6dce5;
+  --color-border-default: #6b7788;
+  --color-text-primary: #172033;
+  --color-text-secondary: #364255;
+  --color-text-muted: #505d70;
+  --color-accent-brand: #174b85;
+  --color-accent-hover: #103b6b;
+  --color-accent-subtle: #e8f0fa;
+  --color-status-success: #17623b;
+  --color-status-warning: #795000;
+  --color-status-danger: #a62931;
+  --color-status-info: #174b85;
+  --color-status-neutral: #505d70;
+  --color-chart-1: #174b85;
+  --color-chart-2: #17686b;
+  --color-chart-3: #795000;
+  --color-chart-4: #65419b;
+  --color-chart-5: #a62931;
+}
+
+:root[data-sentinel-theme="slate"], :root[data-theme="slate"]:not([data-sentinel-theme]) {
+  --color-on-fill: #0f172a;
+  --color-on-warning: #0f172a;
+  --color-bg-base: #0f172a;
+  --color-bg-surface: #182334;
+  --color-bg-elevated: #253247;
+  --color-border-subtle: #3a495f;
+  --color-border-default: #94a3b8;
+  --color-text-primary: #f4f7fb;
+  --color-text-secondary: #d6e0ed;
+  --color-text-muted: #c2cedc;
+  --color-accent-brand: #9dc9f4;
+  --color-accent-hover: #c7e3ff;
+  --color-accent-subtle: #2b3d55;
+  --color-status-success: #95d8af;
+  --color-status-warning: #f1cf87;
+  --color-status-danger: #ffb0b6;
+  --color-status-info: #9dc9f4;
+  --color-status-neutral: #c2cedc;
+  --color-chart-1: #9dc9f4;
+  --color-chart-2: #8cdbda;
+  --color-chart-3: #f1cf87;
+  --color-chart-4: #d3bafa;
+  --color-chart-5: #ffb0b6;
+}
+
+:root,
+:root[data-sentinel-theme="moss"], :root[data-theme="moss"]:not([data-sentinel-theme]) {
+  --color-bg-base: #89977F;
+  --color-bg-surface: #C3CDB8;
+  --color-bg-elevated: #D2DAC8;
+  --color-border-subtle: #9AA891;
+  --color-border-default: #5F6E58;
+  --color-text-primary: #17271A;
+  --color-text-secondary: #2A3D2F;
+  --color-text-muted: #33463A;
+  --color-accent-brand: #4A3450;
+  --color-accent-hover: #3A2740;
+  --color-accent-subtle: #D8CCD9;
+  --color-on-fill: #F2F5EE;
+  --color-on-warning: #1B1A0E;
+  --color-status-success: #1E6650;
+  --color-status-warning: #E2B451;
+  --color-status-danger: #8C3628;
+  --color-status-info: #285C86;
+  --color-status-neutral: #4F5D4C;
+  --color-chart-1: #285C86;
+  --color-chart-2: #1E6650;
+  --color-chart-3: #795000;
+  --color-chart-4: #4A3450;
+  --color-chart-5: #8C3628;
+}
+
+:root[data-sentinel-theme="ember"], :root[data-theme="ember"]:not([data-sentinel-theme]) {
+  --color-bg-base: #282828;
+  --color-bg-surface: #32302F;
+  --color-bg-elevated: #3C3836;
+  --color-border-subtle: #504945;
+  --color-border-default: #A89984;
+  --color-text-primary: #EBDBB2;
+  --color-text-secondary: #D5C4A1;
+  --color-text-muted: #BDAE93;
+  --color-accent-brand: #8EC07C;
+  --color-accent-hover: #A9D39A;
+  --color-accent-subtle: #33402F;
+  --color-on-fill: #1D2021;
+  --color-on-warning: #1D2021;
+  --color-status-success: #B8BB26;
+  --color-status-warning: #FABD2F;
+  --color-status-danger: #FB4934;
+  --color-status-info: #83A598;
+  --color-status-neutral: #BDAE93;
+  --color-chart-1: #9DC9F4;
+  --color-chart-2: #8CDBDA;
+  --color-chart-3: #F1CF87;
+  --color-chart-4: #D3BAFA;
+  --color-chart-5: #FFB0B6;
+}
+
+:root[data-sentinel-theme="sea"], :root[data-theme="sea"]:not([data-sentinel-theme]) {
+  --color-bg-base: #7E9DA3;
+  --color-bg-surface: #C9D8DA;
+  --color-bg-elevated: #D8E4E5;
+  --color-border-subtle: #9BB4B8;
+  --color-border-default: #557479;
+  --color-text-primary: #13262A;
+  --color-text-secondary: #2A454B;
+  --color-text-muted: #33504F;
+  --color-accent-brand: #4A3450;
+  --color-accent-hover: #3A2740;
+  --color-accent-subtle: #D8CCD9;
+  --color-on-fill: #F2F6F6;
+  --color-on-warning: #1B1A0E;
+  --color-status-success: #1E6650;
+  --color-status-warning: #E2B451;
+  --color-status-danger: #8C3628;
+  --color-status-info: #285C86;
+  --color-status-neutral: #4C5D61;
+  --color-chart-1: #285C86;
+  --color-chart-2: #1E6650;
+  --color-chart-3: #795000;
+  --color-chart-4: #4A3450;
+  --color-chart-5: #8C3628;
+}
+
+/* Paper uses the qualified Light values regardless of the screen palette. */
+@media print {
+  :root, :root[data-sentinel-theme], :root[data-theme]:not([data-sentinel-theme]) {
+  --color-on-fill: #ffffff;
+  --color-on-warning: #ffffff;
+  --color-bg-base: #ffffff;
+  --color-bg-surface: #f5f7fa;
+  --color-bg-elevated: #ffffff;
+  --color-border-subtle: #d6dce5;
+  --color-border-default: #6b7788;
+  --color-text-primary: #172033;
+  --color-text-secondary: #364255;
+  --color-text-muted: #505d70;
+  --color-accent-brand: #174b85;
+  --color-accent-hover: #103b6b;
+  --color-accent-subtle: #e8f0fa;
+  --color-status-success: #17623b;
+  --color-status-warning: #795000;
+  --color-status-danger: #a62931;
+  --color-status-info: #174b85;
+  --color-status-neutral: #505d70;
+  --color-chart-1: #174b85;
+  --color-chart-2: #17686b;
+  --color-chart-3: #795000;
+  --color-chart-4: #65419b;
+  --color-chart-5: #a62931;
+  }
+}

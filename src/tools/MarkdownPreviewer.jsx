@@ -120,7 +120,7 @@ export default function MarkdownPreviewer() {
               onClick={() => setViewMode(mode)}
               className={`px-3 py-1.5 text-sm rounded capitalize transition-micro ${
                 viewMode === mode
-                  ? 'bg-accent text-black'
+                  ? 'bg-accent text-on-fill'
                   : 'bg-surface-2 hover:bg-surface-3 text-text-primary'
               }`}
             >
@@ -176,7 +176,7 @@ export default function MarkdownPreviewer() {
             <div className="px-3 py-2 text-xs text-text-muted border-b border-border">Rendered output</div>
             <div
               data-testid="preview-pane"
-              className="p-4 prose prose-invert prose-slate max-w-none overflow-auto"
+              className="p-4 prose max-w-none overflow-auto"
               style={{ minHeight: '480px' }}
               dangerouslySetInnerHTML={{ __html: html }}
             />

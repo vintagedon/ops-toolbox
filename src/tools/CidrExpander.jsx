@@ -84,7 +84,7 @@ export default function CidrExpander() {
                 </h2>
                 <button
                   onClick={() => copy(result.ips.join('\n'))}
-                  className="px-3 py-1.5 text-sm bg-accent hover:bg-accent-hover text-black rounded-md"
+                  className="px-3 py-1.5 text-sm bg-accent hover:bg-accent-hover text-on-fill rounded-md"
                 >
                   {copied ? 'Copied!' : 'Copy List'}
                 </button>

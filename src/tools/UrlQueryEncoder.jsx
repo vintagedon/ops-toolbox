@@ -108,7 +108,7 @@ export default function UrlQueryEncoder() {
             onClick={() => setActiveTab(tab.id)}
             className={`px-4 py-1.5 rounded text-sm font-medium transition-micro ${
               activeTab === tab.id
-                ? 'bg-accent text-black'
+                ? 'bg-accent text-on-fill'
                 : 'text-text-secondary hover:text-text-primary'
             }`}
           >
@@ -125,7 +125,7 @@ export default function UrlQueryEncoder() {
               onClick={() => setEncodeMode('encode')}
               className={`px-3 py-1.5 rounded text-sm font-medium border ${
                 encodeMode === 'encode'
-                  ? 'bg-accent border-accent text-black'
+                  ? 'bg-accent border-accent text-on-fill'
                   : 'bg-surface-1 border-border-subtle text-text-secondary hover:bg-surface-2'
               }`}
             >
@@ -135,7 +135,7 @@ export default function UrlQueryEncoder() {
               onClick={() => setEncodeMode('decode')}
               className={`px-3 py-1.5 rounded text-sm font-medium border ${
                 encodeMode === 'decode'
-                  ? 'bg-accent border-accent text-black'
+                  ? 'bg-accent border-accent text-on-fill'
                   : 'bg-surface-1 border-border-subtle text-text-secondary hover:bg-surface-2'
               }`}
             >
@@ -191,7 +191,7 @@ export default function UrlQueryEncoder() {
             />
             <button
               onClick={handleParseUrl}
-              className="px-4 py-2 bg-accent hover:bg-accent-hover text-black rounded font-medium"
+              className="px-4 py-2 bg-accent hover:bg-accent-hover text-on-fill rounded font-medium"
             >
               Parse
             </button>
@@ -301,7 +301,7 @@ export default function UrlQueryEncoder() {
 
           <button
             onClick={handleBuildUrl}
-            className="px-5 py-2 bg-accent hover:bg-accent-hover text-black rounded font-medium"
+            className="px-5 py-2 bg-accent hover:bg-accent-hover text-on-fill rounded font-medium"
           >
             Build URL
           </button>

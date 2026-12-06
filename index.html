@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="sea" data-sentinel-theme="sea">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -20,19 +20,24 @@
     <meta name="twitter:image" content="https://opstoolbox.dev/og.png" />
     <!-- end social cards -->
     <script>
-      try {
-        var t = localStorage.getItem('ops-theme-preference');
-        var known = { light: 1, dark: 1, slate: 1 };
-        var resolved;
-        if (t && known[t]) {
-          resolved = t;
-        } else {
-          resolved = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      (function () {
+        var preference = 'sea';
+        try {
+          var stored = localStorage.getItem('ops-theme-preference');
+          if (stored === 'dark' || stored === 'slate') preference = 'ember';
+          else if (['light', 'ember', 'sea', 'system'].indexOf(stored) !== -1) preference = stored;
+        } catch (e) {}
+        var resolved = preference;
+        if (preference === 'system') {
+          resolved = 'light';
+          try { if (window.matchMedia('(prefers-color-scheme: dark)').matches) resolved = 'ember'; } catch (e) {}
         }
-        document.documentElement.setAttribute('data-theme', resolved);
-        var bg = resolved === 'dark' ? '#0E1013' : resolved === 'slate' ? '#0F1729' : '#F8F9FA';
-        document.documentElement.style.backgroundColor = bg;
-      } catch (e) {}
+        var root = document.documentElement;
+        root.setAttribute('data-theme', resolved);
+        root.setAttribute('data-sentinel-theme', resolved);
+        root.style.colorScheme = resolved === 'ember' ? 'dark' : 'light';
+        root.style.backgroundColor = resolved === 'ember' ? '#282828' : resolved === 'sea' ? '#7E9DA3' : '#ffffff';
+      })();
     </script>
   </head>
   <body class="antialiased">
