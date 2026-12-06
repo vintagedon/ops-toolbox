@@ -1,38 +1,43 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="sea" data-sentinel-theme="sea">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
-    <title>Ops Toolbox — Client-Side Developer Utilities</title>
-    <meta name="description" content="Client-side utility tools for IT operations. 100% local processing — data never leaves your browser." />
+    <title>Ops Toolbox — Tools for IT operations</title>
+    <meta name="description" content="Browser-based tools for IT operations. Local tools process locally; connected tools disclose and send inputs only on explicit requests." />
     <link rel="canonical" href="https://opstoolbox.dev/" />
     <!-- begin social cards (rewritten per-route at build time by scripts/prerender.mjs) -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Ops Toolbox" />
-    <meta property="og:title" content="Ops Toolbox — Client-Side Developer Utilities" />
-    <meta property="og:description" content="Client-side utility tools for IT operations. 100% local processing — data never leaves your browser." />
+    <meta property="og:title" content="Ops Toolbox — Tools for IT operations" />
+    <meta property="og:description" content="Browser-based tools for IT operations. Local tools process locally; connected tools disclose and send inputs only on explicit requests." />
     <meta property="og:url" content="https://opstoolbox.dev/" />
     <meta property="og:image" content="https://opstoolbox.dev/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Ops Toolbox — Client-Side Developer Utilities" />
-    <meta name="twitter:description" content="Client-side utility tools for IT operations. 100% local processing — data never leaves your browser." />
+    <meta name="twitter:title" content="Ops Toolbox — Tools for IT operations" />
+    <meta name="twitter:description" content="Browser-based tools for IT operations. Local tools process locally; connected tools disclose and send inputs only on explicit requests." />
     <meta name="twitter:image" content="https://opstoolbox.dev/og.png" />
     <!-- end social cards -->
     <script>
-      try {
-        var t = localStorage.getItem('ops-theme-preference');
-        var known = { light: 1, dark: 1, slate: 1 };
-        var resolved;
-        if (t && known[t]) {
-          resolved = t;
-        } else {
-          resolved = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      (function () {
+        var preference = 'sea';
+        try {
+          var stored = localStorage.getItem('ops-theme-preference');
+          if (stored === 'dark' || stored === 'slate') preference = 'ember';
+          else if (['light', 'ember', 'sea', 'system'].indexOf(stored) !== -1) preference = stored;
+        } catch (e) {}
+        var resolved = preference;
+        if (preference === 'system') {
+          resolved = 'light';
+          try { if (window.matchMedia('(prefers-color-scheme: dark)').matches) resolved = 'ember'; } catch (e) {}
         }
-        document.documentElement.setAttribute('data-theme', resolved);
-        var bg = resolved === 'dark' ? '#0E1013' : resolved === 'slate' ? '#0F1729' : '#F8F9FA';
-        document.documentElement.style.backgroundColor = bg;
-      } catch (e) {}
+        var root = document.documentElement;
+        root.setAttribute('data-theme', resolved);
+        root.setAttribute('data-sentinel-theme', resolved);
+        root.style.colorScheme = resolved === 'ember' ? 'dark' : 'light';
+        root.style.backgroundColor = resolved === 'ember' ? '#282828' : resolved === 'sea' ? '#7E9DA3' : '#ffffff';
+      })();
     </script>
   </head>
   <body class="antialiased">

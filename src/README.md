@@ -14,7 +14,7 @@ tags:
 
 # Source
 
-Application source code for the Ops Toolbox single-page application. React 18 + Vite 5 + Tailwind CSS v3.
+Application source code for the Ops Toolbox single-page application. React 18 + Vite 8 + Tailwind CSS v3.
 
 ---
 
@@ -22,9 +22,9 @@ Application source code for the Ops Toolbox single-page application. React 18 + 
 
 ```
 src/
-├── App.jsx              # Router with lazy-loaded tool routes
-├── main.jsx             # React entry point (BrowserRouter + StrictMode)
-├── index.css            # Tailwind directives + CodeMirror overrides
+├── App.jsx              # Workspace router with lazy tool and category routes
+├── main.jsx             # React entry point (StrictMode; App owns BrowserRouter)
+├── index.css            # Sentinel adapters, responsive workspace and editor styles
 ├── tools/               # 25 tool UI components
 ├── components/          # Shared UI components (CopyButton, ErrorBanner, etc.)
 ├── hooks/               # Custom React hooks (useClipboard, useDebouncedValue)
@@ -39,7 +39,9 @@ src/
 |-----------|-------------|
 | [tools/](tools/README.md) | One component per tool — UI layer only |
 | [components/](components/README.md) | Shared UI primitives used across tools |
-| [hooks/](hooks/README.md) | Custom hooks for clipboard and debounce |
+| [hooks/](hooks/README.md) | Clipboard, debounce, theme, density and font preferences |
+| [pages/](pages/README.md) | Category indexes and About |
+| [styles/](styles/README.md) | Pinned Sentinel tokens, consumer aliases and accessibility |
 | [lib/](lib/README.md) | Pure business logic — testable without React |
 
 ---

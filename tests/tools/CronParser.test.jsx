@@ -26,6 +26,6 @@ describe('CronParser', () => {
   it('description output area is present', () => {
     render(<CronParser />);
     // Default expression should show a description
-    expect(screen.getByText(/Description/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Description', exact: true })).toBeInTheDocument();
   });
 });

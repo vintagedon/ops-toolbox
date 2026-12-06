@@ -1,62 +1,77 @@
-<!--
 ---
 title: "Contrast Standard"
-description: "The WCAG AA contrast rule every ops-toolbox palette is audited against, stated in USWDS luminance-grade terms"
+description: "Rendered contrast and forced-colors requirements for every Ops Toolbox palette"
 author: "vintagedon"
-date: "2026-06-24"
-version: "1.0"
+date: "2026-12-05"
+version: "2.0"
 status: "Active"
 tags:
   - type: reference
   - domain: accessibility
-  - tech: [css, design-tokens]
-  - audience: intermediate
-related_documents:
-  - "[Architecture Overview](../architecture.md)"
-  - "[Design Tokens](../../src/styles/design-tokens.css)"
-  - "[Accessibility Layer](../../src/styles/accessibility.css)"
 ---
--->
 
 # Contrast Standard
 
-## 1. Purpose
+Light, Ember and Sea all have the same accessibility floor. System selects Light
+or Ember according to the operating system. There is no separate accessibility
+palette: every rendered combination must meet WCAG 2.2 AA, and operating-system
+forced colors must remain usable.
 
-This is the contrast rule every ops-toolbox palette is audited against. A theme ships only when its token pairs meet the thresholds below. The High-Contrast Slate theme is the accessibility guarantee; Light and Dark are the working themes. All three are bound by the same standard.
+## Required measurements
 
-## 2. The Rule
+| Rendered content | Minimum contrast |
+| --- | --- |
+| Ordinary text, secondary text, placeholders and status labels | 4.5:1 |
+| Required control boundaries, graphical marks and visible focus | 3:1 |
 
-Contrast is governed by USWDS luminance-grade mathematics, translated to WCAG 2.1 levels:
+Measure the actual foreground and composited background, including opacity,
+hover and selected states. Palette-role checks alone cannot establish conformance.
+USWDS luminance grades can guide choices; the WCAG relative-luminance ratio is
+the acceptance measurement. Inactive controls have WCAG's disabled-control
+exception; active control hover states do not.
 
-| Use | Minimum grade delta | WCAG level |
-|-----|---------------------|------------|
-| Body text (normal, < 18pt / < 14pt bold) | 50 | AA (4.5:1) |
-| Large text (>= 18pt / >= 14pt bold) and UI component boundaries | 40 | AA (3:1) |
-| Enhanced contrast | 70 | AAA (7:1) |
+## Sentinel consumer mapping
 
-A "grade" is the perceptual luminance of a color on the USWDS 0-100 scale. The deltas above are the construction rule: pick text and surface grades at least this far apart and the ratio holds by construction. The authoritative check is still the computed WCAG relative-luminance contrast ratio.
+The unchanged [upstream tokens](../../src/styles/sentinel-tokens.css) are pinned to
+Sentinel PR #9 merge `f6fb656ca8cffb398063f757b658712763b9aa08`.
+[Attribution and the license](../../src/styles/sentinel-attribution.md) accompany
+the copy. [Local aliases](../../src/styles/design-tokens.css) preserve the existing
+Ops semantic utility API without changing Sentinel's 23 role values.
 
-## 3. Required Token Pairs
+- The Sea canvas is reserved for primary-text navigation and titles. Body text,
+  controls and tool results sit on `bg-surface` or `bg-elevated`. Sea secondary
+  and muted text do not qualify on its canvas.
+- Required control boundaries use `border-default`; `border-subtle` remains an
+  upstream decorative role. Existing Ops `border-border-subtle` utilities map to
+  the qualified default boundary because they are also used on input controls.
+- Filled accent/status labels use `on-fill`; warning fills use `on-warning`.
+- Standalone status text normally uses its Sentinel status role. Ember danger
+  text uses `chart-5`, Ember information text uses `chart-1`, and Sea warning text
+  uses `chart-3`. These are existing palette values selected for readable text;
+  status fills keep their original roles. Direct Ember danger and Sea warning
+  foregrounds do not satisfy the ordinary-text threshold on normal surfaces.
+- Tinted error, success and warning panels use primary text, including nested
+  status labels, with their colored boundary and semantic label/shape retained.
+  Tinting a status color underneath the same foreground otherwise loses contrast.
+- Status meaning must not rely on color alone. Preserve labels and distinct
+  status shapes; provide visible selected-state semantics for controls.
 
-Every theme must clear these pairs. Body pairs target 4.5:1; boundary pairs target 3:1.
+## Qualification
 
-| Foreground | Against | Threshold |
-|------------|---------|-----------|
-| `--color-text-primary` | `--color-bg-base`, `--color-surface-1`, `--color-surface-2` | 4.5:1 |
-| `--color-text-secondary` | `--color-bg-base`, `--color-surface-1`, `--color-surface-2` | 4.5:1 |
-| `--color-text-muted` | `--color-bg-base` | 4.5:1 |
-| `--color-accent-text` | `--color-bg-base`, `--color-surface-1` | 4.5:1 |
-| Status tokens (`success`, `error`, `warning`, `info`) used as text | `--color-bg-base` | 4.5:1 |
-| Button label on accent fill (e.g. black on `--color-accent-base`) | `--color-accent-base` | 4.5:1 |
-| `--color-border-default` | `--color-bg-base`, `--color-surface-1` | 3:1 |
-| `--color-border-strong` | `--color-bg-base` | 3:1 |
+The gate review records rendered pairs for all three palettes, System in both OS
+schemes, forced-colors screenshots and keyboard checks. Test home, Text Transformer,
+Subnet Calculator and Password Generator with focus rings and native controls;
+qualify the final all-tool matrix separately. Verify reduced motion, instant theme
+changes and readable content at 200% zoom. A passing automated check is evidence,
+not a blanket conformance claim.
 
-## 4. Proving a Theme
+The [accessibility layer](../../src/styles/accessibility.css) supplies visible
+focus, reduced-motion suppression, wrapping and safe-area padding. Forced colors
+uses the operating system's Canvas/ButtonText/Highlight behavior, retains native
+color adjustment, and adds boundaries/selected outlines where authored fills may
+be suppressed.
 
-A theme is proven by computing the WCAG contrast ratio for every required pair and confirming none falls below threshold. The Slate theme is verified this way at authoring time and re-checked by an automated contrast pass on a representative tool page. This standard does not re-derive the Light or Dark palettes; an audit of those against every pair is a separate spec.
+## References
 
-## 5. References
-
-- WCAG 2.1 Success Criterion 1.4.3 (Contrast - Minimum) and 1.4.11 (Non-text Contrast)
-- USWDS Design Tokens - luminance / grade system
-- Sentinel Design System, Section 11 (Accessibility Baseline)
+- Sentinel Design System, section 11, at the pinned commit above.
+- WCAG 2.2 success criteria 1.4.3, 1.4.11 and 2.4.7.

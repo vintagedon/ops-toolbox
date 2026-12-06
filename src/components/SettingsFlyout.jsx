@@ -21,6 +21,7 @@ function SegmentedControl({ options, value, onChange }) {
         <button
           key={opt.value}
           onClick={() => onChange(opt.value)}
+          aria-pressed={value === opt.value}
           className={`flex-auto min-w-0 break-words px-1.5 py-1.5 text-xs font-medium rounded transition-micro ${
             value === opt.value
               ? 'bg-surface-1 text-text-primary shadow-sm ring-1 ring-border-subtle'
@@ -40,19 +41,34 @@ function SegmentedControl({ options, value, onChange }) {
  * as a radiogroup; the active option matches the current preference.
  */
 function ThemeMenu({ themes, value, onChange }) {
+  const optionRefs = useRef([]);
+  function handleKey(event, index) {
+    let next;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowRight') next = (index + 1) % themes.length;
+    else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') next = (index + themes.length - 1) % themes.length;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = themes.length - 1;
+    else return;
+    event.preventDefault();
+    onChange(themes[next].value);
+    optionRefs.current[next]?.focus();
+  }
   return (
     <div
       className="flex flex-col gap-0.5 bg-surface-2 border border-border rounded-md p-1"
       role="radiogroup"
       aria-label="Theme selection"
     >
-      {themes.map((opt) => {
+      {themes.map((opt, index) => {
         const active = value === opt.value;
         return (
           <button
             key={opt.value}
             onClick={() => onChange(opt.value)}
             role="radio"
+            ref={node => { optionRefs.current[index] = node; }}
+            tabIndex={active ? 0 : -1}
+            onKeyDown={event => handleKey(event, index)}
             aria-checked={active}
             className={`flex items-center gap-2 px-2.5 py-1.5 text-xs font-medium text-left rounded transition-micro ${
               active
@@ -80,6 +96,7 @@ export default function SettingsFlyout({ theme, density, fontFamily }) {
   // Close on outside click
   useEffect(() => {
     if (!open) return;
+    flyoutRef.current?.querySelector('[role="radio"][aria-checked="true"]')?.focus();
     function handleClick(e) {
       if (
         flyoutRef.current && !flyoutRef.current.contains(e.target) &&
@@ -89,7 +106,12 @@ export default function SettingsFlyout({ theme, density, fontFamily }) {
       }
     }
     function handleEscape(e) {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        setOpen(false);
+        buttonRef.current?.focus();
+      }
     }
     document.addEventListener('mousedown', handleClick);
     document.addEventListener('keydown', handleEscape);
@@ -104,9 +126,11 @@ export default function SettingsFlyout({ theme, density, fontFamily }) {
       <button
         ref={buttonRef}
         onClick={() => setOpen(!open)}
-        className="p-2 rounded text-text-secondary hover:text-text-primary hover:bg-surface-2 transition-micro"
+        className="p-2 rounded text-text-primary hover:text-text-primary hover:bg-surface-2 transition-micro"
         aria-label="Display settings"
         aria-expanded={open}
+        aria-controls={open ? "display-settings-panel" : undefined}
+        aria-haspopup="dialog"
       >
         {/* Settings gear icon — inline SVG to avoid lucide dependency in shell */}
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -118,6 +142,7 @@ export default function SettingsFlyout({ theme, density, fontFamily }) {
       {open && (
         <div
           ref={flyoutRef}
+          id="display-settings-panel"
           className="absolute right-0 top-full mt-2 w-80 max-w-[calc(100vw-2rem)] bg-surface-1 border border-border rounded-md shadow-sm p-4 space-y-4 z-50 transition-enter"
           role="dialog"
           aria-label="Display settings"

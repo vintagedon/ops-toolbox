@@ -1,90 +1,53 @@
 /**
  * @file prerender.mjs
- * @description Build-time prerender — emits one static HTML file per tool route (and /about) with route-specific <title>, Open Graph, Twitter, and canonical meta, all canonical to opstoolbox.dev. Runs after `vite build`. Adds no server and no runtime network call; the 100% client-side claim stays literally true.
+ * @description Static route metadata from the selected registry, without runtime requests.
  * @author vintagedon
  * @license MIT
- * @see https://github.com/radioastronomyio/ops-toolbox
  */
-
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { toolRegistry } from '../src/lib/toolRegistry.js';
-
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const DIST = join(__dirname, '..', 'dist');
+import { getCategoryRoutes, isLocalOnly } from '../src/lib/toolFilters.js';
+const DIST = fileURLToPath(new URL('../dist', import.meta.url));
 const ORIGIN = 'https://opstoolbox.dev';
-const OG_IMAGE = `${ORIGIN}/og.png`;
-
-const SITE = {
-  title: 'Ops Toolbox — Client-Side Developer Utilities',
-  description: 'Client-side utility tools for IT operations. 100% local processing — data never leaves your browser.',
-};
-
-const ABOUT = {
-  title: 'About Ops Toolbox',
-  description: 'About Ops Toolbox — a fully client-side, air-gap-friendly collection of IT operations utilities. No servers, no tracking.',
-};
-
-/**
- * Build the canonical + Open Graph + Twitter meta block for a route.
- */
-function socialBlock({ title, description, url }) {
-  return [
-    `<meta property="og:type" content="website" />`,
-    `<meta property="og:site_name" content="Ops Toolbox" />`,
-    `<meta property="og:title" content="${title}" />`,
-    `<meta property="og:description" content="${description}" />`,
-    `<meta property="og:url" content="${url}" />`,
-    `<meta property="og:image" content="${OG_IMAGE}" />`,
-    `<meta name="twitter:card" content="summary_large_image" />`,
-    `<meta name="twitter:title" content="${title}" />`,
-    `<meta name="twitter:description" content="${description}" />`,
-    `<meta name="twitter:image" content="${OG_IMAGE}" />`,
-  ].join('\n    ');
+const escape = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function renderRoute(shell, {title, description, path}) {
+  const url = `${ORIGIN}${path}`;
+  const meta = [
+    ['property','og:type','website'],['property','og:site_name','Ops Toolbox'],
+    ['property','og:title',title],['property','og:description',description],
+    ['property','og:url',url],['property','og:image',`${ORIGIN}/og.png`],
+    ['name','twitter:card','summary_large_image'],['name','twitter:title',title],
+    ['name','twitter:description',description],['name','twitter:image',`${ORIGIN}/og.png`],
+  ].map(([key,name,value])=>`<meta ${key}="${name}" content="${escape(value)}" />`).join('\n    ');
+  return shell
+    .replace(/<title>.*?<\/title>/,()=>`<title>${escape(title)}</title>`)
+    .replace(/<link rel="canonical" href="[^"]*"/,()=>`<link rel="canonical" href="${escape(url)}"`)
+    .replace(/<meta name="description" content="[^"]*"/,()=>`<meta name="description" content="${escape(description)}"`)
+    .replace(/<!-- begin social cards[\s\S]*?end social cards -->/,()=>`<!-- begin social cards (generated) -->\n    ${meta}\n    <!-- end social cards -->`);
 }
-
-function renderRoute(shellTemplate, { title, description, url }) {
-  let html = shellTemplate;
-  // Route-specific <title>
-  html = html.replace(/<title>.*?<\/title>/, `<title>${title}</title>`);
-  // Canonical
-  html = html.replace(/<link rel="canonical" href="[^"]*"/, `<link rel="canonical" href="${url}"`);
-  // Per-route description (kept in sync with og:description)
-  html = html.replace(/<meta name="description" content="[^"]*"/, `<meta name="description" content="${description}"`);
-  // Replace the social-cards region (between markers)
-  html = html.replace(
-    /<!-- begin social cards[\s\S]*?end social cards -->/,
-    `<!-- begin social cards (rewritten per-route at build time by scripts/prerender.mjs) -->\n    ${socialBlock({ title, description, url })}\n    <!-- end social cards -->`
-  );
-  return html;
+/** Fixture-friendly generator; production defaults use the same selected registry seam. */
+export function prerender({dist = DIST, entries = toolRegistry} = {}) {
+  const categories = getCategoryRoutes(entries);
+  const shell = readFileSync(join(dist,'index.html'),'utf8');
+  const localCount = entries.filter(isLocalOnly).length;
+  const routes = [
+    {path:'/',title:'Ops Toolbox — Tools for IT operations',description:`${entries.length} tool${entries.length===1?'':'s'} for IT operations and development. ${localCount} support${localCount===1?'s':''} local, disconnected processing. Search by task or category.`},
+    ...entries.map(t=>({path:`/${t.path}`,title:`${t.name} — Ops Toolbox`,description:t.description})),
+    ...categories.map(({category,path})=>{
+      const count=entries.filter(t=>t.category===category).length;
+      return {path,title:`${category} tools — Ops Toolbox`,description:`Browse ${count} ${category.toLowerCase()} tool${count===1?'':'s'}. Search this category and filter for local-only processing.`};
+    }),
+    {path:'/about',title:'About Ops Toolbox',description:'How Ops Toolbox works: processing capabilities, privacy, accessibility and self-hosting.'},
+  ];
+  for(const route of routes){
+    const target=join(dist,route.path.slice(1),'index.html');
+    mkdirSync(dirname(target),{recursive:true});
+    writeFileSync(target,renderRoute(shell,route));
+  }
+  return routes.length;
 }
-
-function writeRoute(routePath, html) {
-  const dir = routePath === '' ? DIST : join(DIST, routePath);
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'index.html'), html);
+if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+  console.log(`prerender: wrote ${prerender()} route HTML files to dist/`);
 }
-
-const shellPath = join(DIST, 'index.html');
-const shell = readFileSync(shellPath, 'utf8');
-
-// Home (canonical site defaults)
-writeRoute('', renderRoute(shell, { title: SITE.title, description: SITE.description, url: `${ORIGIN}/` }));
-
-// Every tool route
-for (const tool of toolRegistry) {
-  writeRoute(
-    tool.path,
-    renderRoute(shell, {
-      title: `${tool.name} — Ops Toolbox`,
-      description: tool.description,
-      url: `${ORIGIN}/${tool.path}`,
-    })
-  );
-}
-
-// About page
-writeRoute('about', renderRoute(shell, { title: ABOUT.title, description: ABOUT.description, url: `${ORIGIN}/about` }));
-
-console.log(`prerender: wrote ${1 + toolRegistry.length + 1} route HTML files to dist/`);

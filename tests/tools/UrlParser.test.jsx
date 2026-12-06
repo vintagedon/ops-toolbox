@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import UrlParser from '../../src/tools/UrlParser.jsx';
 
 describe('UrlParser', () => {
@@ -15,11 +15,12 @@ describe('UrlParser', () => {
     expect(screen.getByText('https:')).toBeInTheDocument();
   });
 
-  it('shows error for invalid URL', () => {
+  it('shows an invalid-input result instead of the first-use prompt', async () => {
     render(<UrlParser />);
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'not a url' } });
-    // Debounce is 200ms — but in tests we verify the error state logic
-    // The component will show error after debounce; check input value updated
-    expect(screen.getByDisplayValue('not a url')).toBeInTheDocument();
+    expect(await screen.findByText('Invalid URL format')).toBeInTheDocument();
+    const result = within(screen.getByRole('region', { name: 'Result' }));
+    expect(result.getByText('Enter a valid URL to see its components.')).toBeInTheDocument();
+    expect(result.queryByText('Enter a URL to inspect its components.')).not.toBeInTheDocument();
   });
 });

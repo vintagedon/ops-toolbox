@@ -1,40 +1,12 @@
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+/** @file Real application route and workspace keyboard integration. */
+import { it,expect,vi,beforeEach,afterEach } from 'vitest';
+import { render,screen,fireEvent,waitFor,within } from '@testing-library/react';
+import App from '../src/App';
+beforeEach(()=>{localStorage.clear();window.history.replaceState({},'','/');vi.stubGlobal('matchMedia',vi.fn(()=>({matches:false,addEventListener:vi.fn(),removeEventListener:vi.fn()})));});
+afterEach(()=>vi.unstubAllGlobals());
+it('opens a category from the index and scopes discovery',async()=>{render(<App/>);fireEvent.click(screen.getByRole('link',{name:/Networking tools/}));expect(await screen.findByRole('heading',{name:'Networking tools'})).toBeInTheDocument();expect(window.location.pathname).toBe('/category/networking');expect(within(screen.getByRole('main')).queryByText('Password Generator')).not.toBeInTheDocument();});
+it('provides a skip link and slash access to discovery from a tool route',async()=>{window.history.replaceState({},'','/base64');render(<App/>);expect(await screen.findByRole('heading',{name:'Base64 Codec'})).toBeInTheDocument();const skip=screen.getByRole('link',{name:'Skip to workspace'});expect(skip).toHaveAttribute('href','#workspace-main');screen.getByRole('main').focus();fireEvent.keyDown(document,{key:'/'});await waitFor(()=>expect(screen.getByRole('searchbox',{name:'Find a tool'})).toHaveFocus());expect(window.location.pathname).toBe('/base64');});
+it('renders unknown category and arbitrary routes as NotFound',async()=>{window.history.replaceState({},'','/category/nonexistent');render(<App/>);expect(await screen.findByText('Tool Not Found')).toBeInTheDocument();expect(screen.getByRole('link',{name:/Back to Tool Directory/})).toHaveAttribute('href','/');});
 
-// Mock lazy-loaded tools to avoid loading the full component tree
-vi.mock('./src/tools/SubnetCalculator', () => ({ default: () => <div>SubnetCalculator</div> }));
-
-// We test routing directly using MemoryRouter wrapping NotFound and DirectoryGrid
-import NotFound from '../src/components/NotFound';
-import DirectoryGrid from '../src/components/DirectoryGrid';
-
-describe('App routing', () => {
-  it('renders DirectoryGrid at /', () => {
-    render(
-      <MemoryRouter initialEntries={['/']}>
-        <DirectoryGrid />
-      </MemoryRouter>
-    );
-    expect(screen.getByText('Client-Side Developer Utilities')).toBeInTheDocument();
-  });
-
-  it('renders NotFound for unknown paths', () => {
-    render(
-      <MemoryRouter initialEntries={['/nonexistent-tool']}>
-        <NotFound />
-      </MemoryRouter>
-    );
-    expect(screen.getByText('404')).toBeInTheDocument();
-    expect(screen.getByText('Tool Not Found')).toBeInTheDocument();
-  });
-
-  it('NotFound renders a back-to-directory link', () => {
-    render(
-      <MemoryRouter initialEntries={['/bad-path']}>
-        <NotFound />
-      </MemoryRouter>
-    );
-    expect(screen.getByRole('link', { name: /back to tool directory/i })).toBeInTheDocument();
-  });
-});
+it.each(['/','/category/data','/base64'])('keeps settings focus and route on slash at %s',async path=>{window.history.replaceState({},'',path);render(<App/>);await screen.findByRole('heading',{level:1});fireEvent.click(screen.getByRole('button',{name:'Display settings'}));const selected=screen.getByRole('radio',{name:'Sea',exact:true});expect(selected).toHaveFocus();fireEvent.keyDown(selected,{key:'/'});expect(selected).toHaveFocus();expect(window.location.pathname).toBe(path);expect(screen.getByRole('dialog')).toBeInTheDocument();});
+it('opens the selected DNS route without sending a request',async()=>{const fetch=vi.fn();vi.stubGlobal('fetch',fetch);window.history.replaceState({},'','/dns-lookup');render(<App/>);expect(await screen.findByRole('heading',{name:'DNS Lookup',exact:true})).toBeInTheDocument();expect(fetch).not.toHaveBeenCalled();});

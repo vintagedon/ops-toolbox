@@ -97,3 +97,7 @@ local/
 # ----------------------------------------------------------------------------
 test-results/
 playwright-report/
+
+# Isolated edition build staging and local release exports
+.generated/
+artifacts/

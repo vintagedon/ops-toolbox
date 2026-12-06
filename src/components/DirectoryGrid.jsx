@@ -1,184 +1,81 @@
-/**
- * @file DirectoryGrid.jsx
- * @description Home page with micro-hero, live filtering, a colored category bar, and a fluid tool grid where each card carries a category-tinted icon and accent border
- * @author vintagedon
- * @license MIT
- * @see https://github.com/radioastronomyio/ops-toolbox
- */
-
-import { useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
-import { toolRegistry, getCategories } from '../lib/toolRegistry';
+/** @file DirectoryGrid.jsx — Registry-derived card library and composed filters. @license MIT */
+import { useState } from 'react';
 import {
-  Network, ListTree, KeyRound, Lock, Terminal, FileLock, Hash, ShieldCheck,
-  Braces, Binary, GitCompare, Table, Database, Workflow, Link as LinkIcon,
-  MonitorSmartphone, LockKeyhole, Link2, CalendarClock, Regex, Type,
-  Fingerprint, Clock, FileText, ListFilter, Cpu, EyeOff, Github,
+  ArrowUpRight, Binary, Braces, CalendarClock, Clock, Database, FileLock, FileText, Fingerprint,
+  GitCompare, Hash, KeyRound, Link2, ListFilter, ListTree, Lock, LockKeyhole, MonitorSmartphone,
+  Network, Regex, ShieldCheck, Table, Terminal, Type, Workflow,
 } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { toolRegistry } from '../lib/toolRegistry';
+import { filterTools, getCategoryRoutes, isLocalOnly } from '../lib/toolFilters';
+import ToolSearch from './ToolSearch';
+import ToolLibraryHero from './ToolLibraryHero';
+import StatusBadge from './StatusBadge';
 
-/** Registry icon name -> lucide component. */
-const ICONS = {
-  Network, ListTree, KeyRound, Lock, Terminal, FileLock, Hash, ShieldCheck,
-  Braces, Binary, GitCompare, Table, Database, Workflow, Link: LinkIcon,
-  MonitorSmartphone, LockKeyhole, Link2, CalendarClock, Regex, Type,
-  Fingerprint, Clock, FileText, ListFilter,
+const toolIcons = {
+  Binary, Braces, CalendarClock, Clock, Database, FileLock, FileText, Fingerprint, GitCompare,
+  Hash, KeyRound, Link: Link2, Link2, ListFilter, ListTree, Lock, LockKeyhole, MonitorSmartphone,
+  Network, Regex, ShieldCheck, Table, Terminal, Type, Workflow,
 };
 
-/**
- * Per-category accent classes. Literal strings so Tailwind generates them.
- * Categories not listed fall back to the accent token (neutral-ish).
- */
-const CATEGORY_STYLES = {
-  Networking: { text: 'text-category-networking', dot: 'bg-category-networking', chipOn: 'bg-category-networking/15 border-category-networking/50 text-category-networking', borderOn: 'border-l-category-networking' },
-  Security: { text: 'text-category-security', dot: 'bg-category-security', chipOn: 'bg-category-security/15 border-category-security/50 text-category-security', borderOn: 'border-l-category-security' },
-  Data: { text: 'text-category-data', dot: 'bg-category-data', chipOn: 'bg-category-data/15 border-category-data/50 text-category-data', borderOn: 'border-l-category-data' },
-  Developer: { text: 'text-category-developer', dot: 'bg-category-developer', chipOn: 'bg-category-developer/15 border-category-developer/50 text-category-developer', borderOn: 'border-l-category-developer' },
-};
-
-const NEUTRAL_CHIP = 'bg-surface-1 text-text-primary border-border-subtle';
-
-function catStyle(category) {
-  return CATEGORY_STYLES[category] || CATEGORY_STYLES.Developer;
-}
-
-function ToolCard({ tool }) {
-  const showBadges = tool.status !== 'stable';
-  const Icon = ICONS[tool.icon] || Network;
-  const accent = catStyle(tool.category);
-  return (
-    <Link
-      to={tool.path}
-      className={`flex flex-col p-4 bg-surface-1 border border-border border-l-[3px] ${accent.borderOn} rounded-md transition-micro cursor-pointer group hover:bg-surface-2 hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg`}
-    >
-      <div className="flex items-start gap-3 mb-1.5">
-        <Icon size={20} strokeWidth={2} className={`shrink-0 mt-0.5 ${accent.text}`} aria-hidden="true" />
-        <h3 className="text-base font-medium text-text-primary group-hover:text-accent transition-micro">
-          {tool.name}
-        </h3>
+export default function DirectoryGrid({ category = '', entries = toolRegistry }) {
+  const [query, setQuery] = useState('');
+  const [selectedCategory, setCategory] = useState('');
+  const [localOnly, setLocalOnly] = useState(false);
+  const location = useLocation();
+  const routes = getCategoryRoutes(entries);
+  const visible = filterTools(entries, { query, category: category || selectedCategory, localOnly });
+  const groups = routes.map(route => ({ ...route, tools: visible.filter(tool => tool.category === route.category) })).filter(group => group.tools.length);
+  const reset = () => { setQuery(''); setCategory(''); setLocalOnly(false); };
+  return <section className="tool-library" aria-labelledby="directory-title">
+    {category ? <header className="library-category-head">
+      <Link to="/" className="workspace-quiet-link">Tool library</Link>
+      <h1 id="directory-title">{category} tools</h1>
+    </header> : <ToolLibraryHero total={entries.length} localCount={entries.filter(isLocalOnly).length}
+      categoryCount={routes.length} search={() => document.getElementById('tool-search')?.focus()}/>}
+    <section className="library-index" aria-label={category ? `${category} tools` : 'Tool library'}>
+      {!category && <div className="library-index-title">
+        <h2>Tool library</h2><span className="text-text-muted text-sm">Browse by category or search by task.</span>
+      </div>}
+      <ToolSearch query={query} onQueryChange={setQuery} firstPath={visible[0] ? `/${visible[0].path}` : null}
+        autoFocus={Boolean(location.state?.focusSearch)}/>
+      <div className="library-filters">
+        {!category && <label className="flex items-center gap-2">Category
+          <select value={selectedCategory} onChange={event => setCategory(event.target.value)} className="workspace-field">
+            <option value="">All categories</option>
+            {routes.map(route => <option key={route.slug} value={route.category}>{route.category}</option>)}
+          </select>
+        </label>}
+        <label className="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" checked={localOnly} onChange={event => setLocalOnly(event.target.checked)} className="accent-accent w-4 h-4"/>
+          Local-only
+        </label>
+        {(query || selectedCategory || localOnly) && <button type="button" onClick={reset} className="workspace-quiet-link">Reset filters</button>}
+        <span className="library-filter-count text-text-muted" role="status">{visible.length} result{visible.length === 1 ? '' : 's'}</span>
       </div>
-      {showBadges && (
-        <div className="flex gap-1.5 mb-1.5 pl-[32px]">
-          {tool.status === 'beta' && (
-            <span className="inline-flex items-center px-1.5 py-0.5 text-xs font-medium rounded-sm bg-accent-muted text-accent-text border border-accent/30">
-              Beta
-            </span>
-          )}
-          {tool.status === 'experimental' && (
-            <span className="inline-flex items-center px-1.5 py-0.5 text-xs font-medium rounded-sm bg-status-error/10 text-status-error border border-status-error/30">
-              Experimental
-            </span>
-          )}
-        </div>
-      )}
-      <p className="text-sm text-text-secondary leading-relaxed pl-[32px]">{tool.description}</p>
-    </Link>
-  );
-}
-
-export default function DirectoryGrid() {
-  const categories = getCategories();
-  const [search, setSearch] = useState('');
-  const [activeCategory, setActiveCategory] = useState(null);
-
-  const filtered = useMemo(() => {
-    let results = toolRegistry;
-    if (activeCategory) {
-      results = results.filter((t) => t.category === activeCategory);
-    }
-    if (search.trim()) {
-      const q = search.toLowerCase().trim();
-      results = results.filter(
-        (t) =>
-          t.name.toLowerCase().includes(q) ||
-          t.description.toLowerCase().includes(q) ||
-          t.category.toLowerCase().includes(q)
-      );
-    }
-    return results;
-  }, [search, activeCategory]);
-
-  return (
-    <div>
-      {/* Micro-hero */}
-      <div className="mb-8">
-        <h1 className="text-2xl font-semibold text-text-primary mb-2">
-          Client-Side Developer Utilities
-        </h1>
-        <p className="text-sm text-text-secondary mb-4 max-w-2xl">
-          {toolRegistry.length} network, security, and parsing tools. All processing executes
-          locally in your browser. Zero tracking. Zero telemetry.
-        </p>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-2 py-1 bg-surface-2 border border-border text-xs text-text-secondary rounded">
-            <Cpu size={12} aria-hidden="true" /> 100% Local Processing
-          </span>
-          <span className="inline-flex items-center gap-1.5 px-2 py-1 bg-surface-2 border border-border text-xs text-text-secondary rounded">
-            <EyeOff size={12} aria-hidden="true" /> No Server Logs
-          </span>
-          <span className="inline-flex items-center gap-1.5 px-2 py-1 bg-surface-2 border border-border text-xs text-text-secondary rounded">
-            <Github size={12} aria-hidden="true" /> Open Source
-          </span>
-        </div>
-      </div>
-
-      {/* Search + Colored Category Bar */}
-      <div className="mb-6 space-y-3">
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Filter tools…"
-          className="w-full max-w-md px-3 py-2 text-sm bg-surface-1 text-text-primary border border-border rounded shadow-sm placeholder:text-text-muted transition-micro hover:border-border-strong focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent"
-        />
-        <div
-          className="inline-flex flex-wrap gap-1 p-1 bg-surface-2 border border-border rounded-md"
-          role="group"
-          aria-label="Filter by category"
-        >
-          <button
-            onClick={() => setActiveCategory(null)}
-            aria-pressed={!activeCategory}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-[4px] border transition-micro ${
-              !activeCategory ? `${NEUTRAL_CHIP} shadow-sm` : 'border-transparent text-text-secondary hover:text-text-primary'
-            }`}
-          >
-            All
-          </button>
-          {categories.map((cat) => {
-            const accent = catStyle(cat);
-            const active = activeCategory === cat;
-            return (
-              <button
-                key={cat}
-                onClick={() => setActiveCategory(active ? null : cat)}
-                aria-pressed={active}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-[4px] border transition-micro ${
-                  active ? `${accent.chipOn} shadow-sm` : 'border-transparent text-text-secondary hover:text-text-primary'
-                }`}
-              >
-                <span className={`inline-block w-2 h-2 rounded-full ${accent.dot}`} aria-hidden="true" />
-                {cat}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Fluid Tool Grid */}
-      <div
-        className="grid gap-4"
-        style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))' }}
-      >
-        {filtered.map((tool) => (
-          <ToolCard key={tool.id} tool={tool} />
-        ))}
-      </div>
-
-      {filtered.length === 0 && (
-        <p className="text-center text-text-muted py-12">
-          No tools match your search.
-        </p>
-      )}
-    </div>
-  );
+      {localOnly && <p className="text-sm text-text-secondary mb-4">Shows tools that run locally and work offline. This filter does not block network access.</p>}
+      {!visible.length ? <div className="library-empty"><h2>No tools match these filters.</h2><p>Try a different search or reset the filters above.</p></div>
+        : groups.map(group => <section key={group.slug} className="library-group" aria-labelledby={`library-${group.slug}`}>
+          <div className="library-group-head">
+            <h2 id={`library-${group.slug}`}>{group.category} {!category && <span className="sr-only">tools</span>}</h2>
+            <span className="library-group-count">{group.tools.length}</span>
+            {!category && <Link to={group.path} aria-label={`Browse ${group.category} tools`} className="workspace-quiet-link">View category <ArrowUpRight size={14} aria-hidden="true"/></Link>}
+          </div>
+          <ul className="library-cards">
+            {group.tools.map(tool => {
+              const Icon = toolIcons[tool.icon] ?? Terminal;
+              return <li key={tool.id}><Link to={`/${tool.path}`} className="library-card"
+                aria-label={tool.name}>
+                <span className="library-card-icon"><Icon size={19} aria-hidden="true"/></span>
+                <ArrowUpRight size={16} className="library-card-arrow" aria-hidden="true"/>
+                <h3>{tool.name}</h3>
+                <p>{tool.description}</p>
+                {tool.status !== 'stable' && <StatusBadge status={tool.status === 'beta' ? 'info' : 'warning'} label={tool.status === 'beta' ? 'Beta' : 'Experimental'}/>}
+                {!isLocalOnly(tool) && <span className="library-capability">{tool.processingMode === 'local' ? 'Requires a connection' : tool.processingMode === 'hybrid' ? 'Hybrid processing' : 'Remote processing'}</span>}
+              </Link></li>;
+            })}
+          </ul>
+        </section>)}
+    </section>
+  </section>;
 }

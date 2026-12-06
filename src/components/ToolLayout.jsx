@@ -1,66 +1,48 @@
-/**
- * @file ToolLayout.jsx
- * @description Main app shell with sticky header, settings flyout, content outlet, and privacy footer
- * @author vintagedon
- * @license MIT
- * @see https://github.com/radioastronomyio/ops-toolbox
- */
-
+/** @file ToolLayout.jsx — Responsive workspace shell, skip link and persistent discovery. @license MIT */
+import { useEffect, useRef } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
+import { edition } from 'virtual:edition';
 import { useTheme } from '../hooks/useTheme';
 import { useDensity } from '../hooks/useDensity';
 import { useFontFamily } from '../hooks/useFontFamily';
 import SettingsFlyout from './SettingsFlyout';
-
-export default function ToolLayout() {
-  const location = useLocation();
-  const isHome = location.pathname === '/';
-  const theme = useTheme();
-  const density = useDensity();
-  const fontFamily = useFontFamily();
-
-  return (
-    <div className="min-h-screen flex flex-col bg-bg text-text-secondary font-sans">
-      <header className="sticky top-0 z-50 bg-bg/85 backdrop-blur-md border-b border-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-14">
-          <Link to="/" className="flex items-center gap-2 text-lg font-bold text-text-primary hover:text-accent transition-micro">
-            <img src="/logo.svg" alt="" width="22" height="22" className="rounded-[5px]" aria-hidden="true" />
-            <span>Ops <span className="text-accent">Toolbox</span></span>
-          </Link>
-          <div className="flex items-center gap-2">
-            {!isHome && (
-              <Link
-                to="/"
-                className="text-sm text-text-secondary hover:text-text-primary bg-surface-2 hover:bg-surface-3 px-3 py-1.5 rounded-md border border-border transition-micro"
-              >
-                ← All Tools
-              </Link>
-            )}
-            <SettingsFlyout theme={theme} density={density} fontFamily={fontFamily} />
-          </div>
-        </div>
-      </header>
-
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <Outlet />
+import WorkspaceNav from './WorkspaceNav';
+import { ChevronRight } from 'lucide-react';
+import { toolRegistry } from '../lib/toolRegistry';
+import { getCategoryRoutes } from '../lib/toolFilters';
+export default function ToolLayout(){
+  const theme=useTheme(), density=useDensity(), fontFamily=useFontFamily();
+  const location=useLocation();
+  const tool = toolRegistry.find(item => location.pathname === `/${item.path}`);
+  const category = tool && getCategoryRoutes(toolRegistry).find(route => route.category === tool.category);
+  const previousPath=useRef(location.pathname);
+  useEffect(()=>{
+    if(previousPath.current!==location.pathname){
+      previousPath.current=location.pathname;
+      if(!location.state?.focusSearch)document.getElementById('workspace-main')?.focus();
+    }
+  },[location.pathname,location.state]);
+  return <div className="min-h-screen flex flex-col workspace-shell text-text-primary font-sans">
+    <a href="#workspace-main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-accent focus:text-on-fill focus:p-3">Skip to workspace</a>
+    <header className="workspace-header sticky top-0 z-50">
+      <div className="workspace-header-inner">
+        <Link to="/" className="workspace-brand"><img src="/logo.svg" alt="" width="28" height="28" aria-hidden="true"/><span>Ops Toolbox</span></Link>
+        <div className="workspace-header-actions"><Link to="/about">About</Link><SettingsFlyout theme={theme} density={density} fontFamily={fontFamily}/></div>
+      </div>
+    </header>
+    <div data-workspace className="workspace-body flex-1">
+      <WorkspaceNav/>
+      <main data-route={location.pathname} id="workspace-main" tabIndex={-1} className="workspace-content focus:outline-none [&>div]:max-w-none">
+        {category && <nav className="workspace-breadcrumb" aria-label="Breadcrumb">
+          <Link to="/">Tool library</Link><ChevronRight size={13} aria-hidden="true"/>
+          <Link to={category.path}>{category.category}</Link><ChevronRight size={13} aria-hidden="true"/>
+          <span aria-current="page">{tool.name}</span>
+        </nav>}
+        <Outlet/>
       </main>
-
-      <footer className="border-t border-border-subtle py-6 text-center space-y-1">
-        <p className="text-xs text-text-muted micro-label">100% Client-Side Processing</p>
-        <p className="text-sm text-text-secondary">Data never leaves your browser.</p>
-        <p className="text-xs text-text-muted">
-          Built by{' '}
-          <a href="https://donaldfountain.ai" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
-            Donald Fountain
-          </a>
-          {' · '}
-          <Link to="/about" className="text-text-secondary hover:text-text-primary hover:underline">About</Link>
-          {' · '}
-          <a href="https://github.com/radioastronomyio/ops-toolbox" target="_blank" rel="noopener noreferrer" className="text-text-secondary hover:text-text-primary hover:underline">
-            GitHub
-          </a>
-        </p>
-      </footer>
     </div>
-  );
+    <footer className="workspace-footer">
+      <span>{edition === 'airgap' ? 'Airgap edition · Local, disconnected tools.' : 'Full edition · Local tools and explicitly requested connected lookups.'}</span><Link to="/about" className="underline underline-offset-2">Privacy &amp; about</Link><a href="https://github.com/vintagedon/ops-toolbox" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Source on GitHub</a>
+    </footer>
+  </div>;
 }

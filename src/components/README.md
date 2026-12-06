@@ -26,7 +26,11 @@ Shared React UI components used across multiple tools. These eliminate duplicate
 | `ErrorBanner.jsx` | Inline error display with optional dismiss | `message`, `onDismiss` |
 | `ResultPanel.jsx` | Read-only output panel with optional copy button | `value`, `label`, `error`, `copyable`, `mono`, `className` |
 | `ToolLayout.jsx` | App shell — sticky header, nav, footer, `<Outlet />` | — |
-| `DirectoryGrid.jsx` | Home page tool directory with category grouping and badges | — |
+| `ToolLibraryHero.jsx` | Home title, toolbox illustration, counts and search entry point | `total`, `localCount`, `categoryCount`, `search` |
+| `DirectoryGrid.jsx` | Category cards, composed filters and scoped category pages | `category`, `entries` |
+| `ToolWorkbench.jsx` | Registry-backed tool header and shared labelled panels | `toolId`, `title`, `description` and panel `title`, `kind`, `flush` |
+| `WorkspaceNav.jsx` | Searchable categories, collapsible tool links and mobile focus handling | — |
+| `ToolSearch.jsx` | Command-style search and keyboard shortcuts | `query`, `onQueryChange`, `firstPath`, `autoFocus` |
 | `NotFound.jsx` | 404 page with path display and random tool suggestions | — |
 
 ---

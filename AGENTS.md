@@ -7,27 +7,27 @@ Entry point for AI coding agents working on this repository.
 **Domain:** IT Operations / Web Utilities
 **Repository:** https://github.com/vintagedon/ops-toolbox
 **Live:** https://opstoolbox.dev/
-**Purpose:** A collection of 25 client-side utility web tools for IT operations and platform engineering. All processing happens in the browser; no backends, no data transmission. Hosted on Azure Static Web Apps.
+**Purpose:** Browser utilities for IT operations and platform engineering: full selects 26 tools (25 local/offline tools plus explicitly requested Cloudflare DNS Lookup); airgap selects the 25 local/offline tools. No application backend. Hosted on Azure Static Web Apps. Edition admission alone is not runtime qualification; see docs/releases/editions.md for the qualified source and artifact evidence.
 
-**Stack:** React 18, Vite 8, React Router v7, Tailwind CSS v3, Vitest, theming via `data-theme` (Light, Dark, High-Contrast Slate, System)
+**Stack:** React 18, Vite 8, React Router v7, Tailwind CSS v3, Vitest, theming via `data-theme` (Light, Ember, Sea, System)
 
 ## Architecture
 
 Single-page application with React Router v7. Tools are lazy-loaded via `React.lazy()` + `Suspense`.
 
-- **`src/lib/toolRegistry.js`** — Canonical tool registry (data-only, no React). All routing, directory grid, badges, and search derive from this.
+- **`src/lib/toolRegistry.js`** — Canonical tool registry (data-only, no React), selected at build time by edition. All routing, directory grid, badges, and search derive from the selected entries.
 - **`src/lib/`** — Pure utility functions (no React dependencies). Business logic lives here.
 - **`src/tools/`** — One React component per tool. UI layer only.
 - **`src/components/`** — Shared UI: `CopyButton`, `ErrorBanner`, `ResultPanel`, `ToolLayout`, `DirectoryGrid`, `NotFound`, `SettingsFlyout` (non-modal flyout for theme/density/font settings).
 - **`src/hooks/`** — `useClipboard` (clipboard with auto-reset), `useDebouncedValue` (debounce any value), `useTheme` (light/dark/system preference), `useDensity` (compact/default/comfortable layout density), `useFontFamily` (system/inter/mono font switching).
 - **`src/styles/design-tokens.css`** — HSL-based CSS custom properties for all semantic color, typography, and motion tokens. Imported before Tailwind directives in `src/index.css`.
-- **`src/App.jsx`** — Router with lazy imports mapped to registry IDs.
+- **`src/App.jsx`** — Router using `virtual:tool-components` lazy imports generated from the build-selected registry; `virtual:edition` supplies edition identity and excluded routes.
 
 ### Adding a Tool
 
-1. Add entry to `src/lib/toolRegistry.js`
+1. Add an entry to `src/lib/toolRegistry.js` declaring `processingMode`, `offlineCapable` and `componentPath`; airgap admits only local processing plus offline capability.
 2. Create component in `src/tools/`
-3. Add lazy import in `src/App.jsx` keyed to the registry `id`
+3. Use the registry `componentPath` to generate the selected lazy import via Vite; do not bypass `virtual:tool-components` in `src/App.jsx`.
 4. Extract pure logic to `src/lib/` where applicable
 5. Write tests, run `npm run test`
 
@@ -42,7 +42,7 @@ Single-page application with React Router v7. Tools are lazy-loaded via `React.l
 ## Documentation
 
 - **`docs/architecture.md`** — SPA architecture overview
-- **`docs/apps/tool-reference.md`** — Complete reference for all 25 tools
+- **`docs/apps/tool-reference.md`** — Complete reference for 26 full-edition tools and the 25-tool airgap selection
 - **`docs/design/contrast-standard.md`** — WCAG AA contrast rule every palette is audited against
 - **`docs/design/typography-roles.md`** — UI/mono type roles, the type scale, and the micro-label convention
 - **`docs/documentation-standards/`** — Template library for READMEs, KB articles, script headers
@@ -50,10 +50,10 @@ Single-page application with React Router v7. Tools are lazy-loaded via `React.l
 
 ## Key Constraints
 
-- **100% client-side.** No API calls. No backends; no data transmission.
-- **Privacy-first.** Data never leaves the browser.
+- **100% client-side.** No application backend. The only accepted connected operation is full-edition DNS Lookup: the browser sends the domain and record type to Cloudflare only on explicit submission. Airgap excludes that implementation.
+- **Privacy-first.** Local tools process input in the browser; the DNS form discloses its provider and transmitted fields before submission and stores no query history. Do not generalize this bounded DNS exception to other requests. Browser request verification is required. Markdown removes automatic resource loads; Mermaid checks parsed diagram resources before rendering, preserving embedded raster images and ordinary styling.
 - **Lazy loading.** Each tool route uses `React.lazy()` + `Suspense`.
-- **Theme via `data-theme`.** Themes are driven by a `data-theme` attribute on `<html>` (not the `.dark` class), supporting the declared list: Light, Dark, and High-Contrast Slate (the accessibility guarantee), plus System. Selectable via the `useTheme` hook; the SettingsFlyout theme control is a menu driven by that declared list. Preference persists to `localStorage` key `ops-theme-preference`. Every palette must satisfy `docs/design/contrast-standard.md` (WCAG AA by construction).
+- **Theme via `data-theme`.** Themes are driven by a `data-theme` attribute on `<html>` (not the `.dark` class), mirrored to `data-sentinel-theme`. The declared menu is Light, Ember, Sea (default), and System; System resolves to Ember for a dark OS and Light otherwise. Selectable via the `useTheme` hook and SettingsFlyout; preference persists to `localStorage` key `ops-theme-preference`. Legacy Dark and Slate migrate to Ember. Every shipped palette must meet WCAG 2.2 AA on its rendered pairs and remain operable in forced-colors mode, as specified in `docs/design/contrast-standard.md`.
 - **Accessibility floor.** `src/styles/accessibility.css` is the named global baseline: visible `:focus-visible` rings, `prefers-reduced-motion` suppression routed through the motion tokens, `overflow-wrap` for long tokens, and `safe-area-inset` padding.
 - **Testable architecture:** Extract computation into `src/lib/` pure functions.
 - **Shared primitives:** Use `useClipboard`/`useDebouncedValue`/`CopyButton`/`ErrorBanner`; never hand-roll clipboard or debounce.
@@ -143,7 +143,7 @@ ops-toolbox/
 │   ├── lib/                        # Pure utility functions (no React)
 │   ├── pages/                      # Non-tool pages (About)
 │   ├── styles/                     # Design tokens + accessibility baseline CSS
-│   └── tools/                      # One React component per tool (25 tools)
+│   └── tools/                      # One React component per tool (26 full / 25 airgap)
 ├── staging/                        # Staged work (contents gitignored)
 ├── tests/                          # Vitest test suites
 ├── work-logs/                      # Repo-local development history

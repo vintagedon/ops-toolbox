@@ -2,7 +2,7 @@
 title: "1.4 Full and air-gapped releases"
 description: "One source tree with explicit connected capabilities and offline distributions"
 date: "2026-12-05"
-version: "0.5"
+version: "0.6"
 status: "reviewed"
 tags:
   - type: specification
@@ -17,6 +17,32 @@ explicit artifact boundaries, test evidence, ownership and publication limits.
 Specification preparation does not itself authorize feature dispatch.
 v0.5 (2026-12-05) clarifies partial preparation, the shared registry selection seam
 and self-contained unit tests; scope and dependent integration gates are unchanged.
+
+## Approved execution amendment
+
+The operator approved bounded renderer repairs and CI prerequisites during the 1.4
+run, after browser probes found automatic remote-image requests in existing tools.
+This amendment permits Markdown and Mermaid resource-policy fixes before rendering,
+with focused regression/browser tests and narrow tool documentation. Preserve
+ordinary Markdown, explicit navigation links, diagrams, styling and SVG/PNG exports;
+bring any necessary additional feature restriction back for review. Removing
+automatic resource loads is the approved behavior change. Do not globally patch
+browser APIs or shared DOMPurify state. The separate Mermaid unmount race (#31)
+remains outside this amendment. Relevant additional files are
+`src/lib/markdownUtils.js`, `src/lib/mermaidSourcePolicy.js`,
+`src/tools/mermaid-renderer/MermaidRenderer.jsx`,
+`src/tools/mermaid-renderer/config.js`, their focused `tests/lib/` and `tests/tools/`
+tests, and the existing Markdown/Mermaid tool documentation. No dependency refresh
+or new backend/provider is authorized.
+
+The same approval permits only the reviewed CI prerequisite step in
+`.github/workflows/azure-static-web-apps-mango-desert-0542ac90f.yml`: create an
+isolated Python virtual environment, install Pillow 13.0.0, and add its bin directory
+to PATH before the existing build. Correct the stale air-gapped-default comment in
+`docker-compose.yml`; preserve its behavior. Other workflow/publication restrictions
+remain. Keep the admission rule and literal zero-external-attempt gate unchanged.
+This explicit amendment supersedes the corresponding file exclusions below only
+for those repairs. It does not authorize publication, push, readiness or merge.
 
 ## Outcome
 

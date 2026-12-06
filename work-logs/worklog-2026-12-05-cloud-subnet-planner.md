@@ -146,3 +146,18 @@ integration SHAs and merged Sentinel pin remain pending. UI, accessible map,
 Save/Load/download controls, print and standalone SVG visual inspection, integrated
 browser/edition qualification, and final spec closeout remain open. All work is
 local; no push, PR, merge or artifact publication was performed in this lane.
+
+## December 6 — UI integration authorized
+
+Don approved proceeding to 1.3 after PR #32 merged and production and ML01a
+were verified. The 1.1 baseline is `d55d422dddaac108e0b599097c9b03f6ba9c63bb`,
+the approved workspace refinement is `7e7b134e79f7c3dd813564b7ff146b2e70061a4f`,
+and the merged Sentinel pin is `f6fb656ca8cffb398063f757b658712763b9aa08`.
+The qualified 1.4 dependency is `8fe2542e662c43a0d011f392248430e2d0cc33fa`
+(PR #32), verified on both production hosts and ML01a under run 47661717322.
+
+Integrating that dependency into the existing local branch preserved both the
+workspace invalid-input test and the planner's strict parsing/canonicalization
+regressions in CIDR Expander. Node v22.23.5 and npm 12.0.2, fresh `npm ci`,
+and 120 passing focused tests establish the integrated baseline. No 1.3 push
+or release. Gate 1.3.2 is next.

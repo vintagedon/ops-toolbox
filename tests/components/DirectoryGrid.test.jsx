@@ -1,46 +1,14 @@
-import { describe, it, expect } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+/** @file Registry-backed grouped discovery, composed filters and reset. */
+import { describe,it,expect } from 'vitest';
+import { render,screen,fireEvent,within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import DirectoryGrid from '../../src/components/DirectoryGrid';
-
-function renderGrid() {
-  return render(
-    <MemoryRouter>
-      <DirectoryGrid />
-    </MemoryRouter>
-  );
-}
-
-describe('DirectoryGrid — badges', () => {
-  it('renders no "Online" or "Online Optional" badges (privacy claim is unconditional)', () => {
-    renderGrid();
-    expect(screen.queryByText('Online')).not.toBeInTheDocument();
-    expect(screen.queryByText('Online Optional')).not.toBeInTheDocument();
-  });
-
-  it('renders "Beta" badge for SSH Keypair Generator card', () => {
-    renderGrid();
-    const card = screen.getByText('SSH Keypair Generator').closest('a');
-    expect(within(card).getByText('Beta')).toBeInTheDocument();
-  });
-
-  it('does not render badges for Subnet Calculator card (all defaults)', () => {
-    renderGrid();
-    const card = screen.getByText('Subnet Calculator').closest('a');
-    expect(within(card).queryByText('Online')).not.toBeInTheDocument();
-    expect(within(card).queryByText('Beta')).not.toBeInTheDocument();
-    expect(within(card).queryByText('Online Optional')).not.toBeInTheDocument();
-    expect(within(card).queryByText('Experimental')).not.toBeInTheDocument();
-  });
-
-  it('badge container is not rendered when no badges apply', () => {
-    renderGrid();
-    // Subnet Calculator has no badges — verify the badge div is absent
-    const card = screen.getByText('Subnet Calculator').closest('a');
-    // The badge container div would contain badge spans; verify none of the known badge texts are present
-    const badgeTexts = ['Online', 'Beta', 'Online Optional', 'Experimental'];
-    for (const text of badgeTexts) {
-      expect(within(card).queryByText(text)).not.toBeInTheDocument();
-    }
-  });
+const entry=(id,category,processingMode='local',offlineCapable=true)=>({id,path:id,name:id,description:'Useful text operation',category,processingMode,offlineCapable,status:'stable'});
+const entries=[entry('Local Data','Data'),entry('Remote Data','Data','remote'),entry('Local Developer','Developer'),entry('Connected Local','Data','local',false)];
+function setup(props={}){return render(<MemoryRouter><DirectoryGrid {...props}/></MemoryRouter>);}
+describe('tool index',()=>{
+ it('derives counts, grouped links and tool cards from the supplied registry',()=>{setup({entries});expect(screen.getByRole('group',{name:'Tool counts'})).toHaveTextContent(/4 tools.*2 local-only/);expect(screen.getByRole('link',{name:/Data tools/})).toHaveAttribute('href','/category/data');expect(screen.getByRole('link',{name:'Local Data'})).toHaveAttribute('href','/Local Data');expect(screen.getByRole('heading',{name:'The operator’s toolbox.'})).toBeInTheDocument();});
+ it('AND-composes query, category and local-only then resets all home filters',()=>{setup({entries});fireEvent.change(screen.getByRole('searchbox'),{target:{value:'data'}});fireEvent.change(screen.getByLabelText('Category'),{target:{value:'Data'}});fireEvent.click(screen.getByLabelText('Local-only'));expect(screen.getByRole('link',{name:'Local Data'})).toBeInTheDocument();expect(screen.queryByRole('link',{name:'Remote Data'})).not.toBeInTheDocument();expect(screen.queryByRole('link',{name:'Connected Local'})).not.toBeInTheDocument();fireEvent.change(screen.getByRole('searchbox'),{target:{value:'missing'}});expect(screen.getByText(/No tools match/)).toBeInTheDocument();fireEvent.click(screen.getByRole('button',{name:'Reset filters'}));expect(screen.getByRole('searchbox')).toHaveValue('');expect(screen.getByLabelText('Category')).toHaveValue('');expect(screen.getByRole('link',{name:'Remote Data'})).toBeInTheDocument();});
+ it('retains the shipped beta label inside the tool link',()=>{setup();const link=screen.getByRole('link',{name:/SSH Keypair Generator/});expect(within(link).getByText('Beta')).toBeInTheDocument();});
+ it('category reset preserves the category route scope',()=>{setup({entries,category:'Data'});fireEvent.change(screen.getByRole('searchbox'),{target:{value:'missing'}});fireEvent.click(screen.getByLabelText('Local-only'));fireEvent.click(screen.getByRole('button',{name:'Reset filters'}));expect(screen.getByRole('link',{name:'Remote Data'})).toBeInTheDocument();expect(screen.queryByRole('link',{name:'Local Developer'})).not.toBeInTheDocument();expect(screen.queryByLabelText('Category')).not.toBeInTheDocument();});
 });

@@ -8,11 +8,30 @@
 
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
 import { markdown } from '@codemirror/lang-markdown';
-import { bracketMatching, indentOnInput } from '@codemirror/language';
+import { bracketMatching, HighlightStyle, indentOnInput, syntaxHighlighting } from '@codemirror/language';
 import { Compartment, EditorState, StateEffect, StateField } from '@codemirror/state';
-import { oneDark } from '@codemirror/theme-one-dark';
+import { color, oneDarkHighlightStyle, oneDarkTheme } from '@codemirror/theme-one-dark';
 import { Decoration, EditorView, highlightActiveLine, keymap, lineNumbers } from '@codemirror/view';
 import { useEffect, useRef } from 'react';
+
+// Preserve CodeMirror's token classifications without its dark-only palette.
+// Reusing public style/color exports avoids importing transitive parser packages.
+const syntaxColors = new Map([
+  [color.violet, 'var(--color-accent-brand)'],
+  [color.coral, 'var(--color-accent-brand)'],
+  [color.malibu, 'var(--color-accent-brand)'],
+  [color.whiskey, 'var(--color-text-secondary)'],
+  [color.chalky, 'var(--color-text-secondary)'],
+  [color.cyan, 'var(--color-accent-brand)'],
+  [color.sage, 'var(--color-text-secondary)'],
+  [color.ivory, 'var(--color-text-primary)'],
+  [color.stone, 'var(--color-text-muted)'],
+  [color.invalid, 'var(--ops-status-error-text)'],
+]);
+const semanticHighlightStyle = HighlightStyle.define(oneDarkHighlightStyle.specs.map(spec => ({
+  ...spec,
+  ...(spec.color ? { color: syntaxColors.get(spec.color) ?? 'var(--color-text-primary)' } : {}),
+})));
 
 // Effects for dynamic updates
 const errorLineEffect = StateEffect.define();
@@ -70,7 +89,8 @@ const Editor = ({ value, onChange, theme = 'dark', errorLine = null }) => {
             onChange(update.state.doc.toString());
           }
         }),
-        themeCompartment.current.of(theme === 'dark' ? oneDark : []),
+        syntaxHighlighting(semanticHighlightStyle),
+        themeCompartment.current.of(theme === 'dark' ? oneDarkTheme : []),
         EditorView.theme({
           "&": {
             height: "100%",
@@ -115,7 +135,7 @@ const Editor = ({ value, onChange, theme = 'dark', errorLine = null }) => {
   useEffect(() => {
     if (viewRef.current) {
       viewRef.current.dispatch({
-        effects: themeCompartment.current.reconfigure(theme === 'dark' ? oneDark : [])
+        effects: themeCompartment.current.reconfigure(theme === 'dark' ? oneDarkTheme : [])
       });
     }
   }, [theme]);

@@ -6,7 +6,9 @@
  * @see https://github.com/radioastronomyio/ops-toolbox
  */
 
+import { ToolWorkbench, ToolPanel } from '../components/ToolWorkbench';
 import { useState, useEffect, useRef } from 'react';
+import { ShieldCheck, RefreshCw } from 'lucide-react';
 import { generatePassword, calculateEntropy, buildCharset, generatePassphrase, calculatePassphraseEntropy, generateBatch, MAX_PADDING_DIGITS } from '../lib/password.js';
 import { serializeSecretBatchCsv } from '../lib/secretBatch.js';
 import { DEFAULT_WORDLIST_ID, WORDLIST_OPTIONS, SEPARATOR_OPTIONS, evaluateSeparatorPolicy, loadWordlist } from '../lib/wordlists.js';
@@ -158,339 +160,275 @@ export default function PasswordGenerator() {
   };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-text-primary mb-2">Password Generator</h1>
-        <p className="text-text-secondary">Generate cryptographically secure random passwords using Web Crypto API.</p>
-      </div>
+    <ToolWorkbench toolId="password-generator" title="Password Generator"
+      description="Generate passwords, passphrases, or a batch of unique values.">
+      <div className="workbench-grid">
+        <ToolPanel title="Configure">
+            <div className="workbench-mode" role="group" aria-label="Generation mode">
+              <button onClick={() => setMode('password')} aria-pressed={mode === 'password'}>Password</button>
+              <button onClick={() => setMode('passphrase')} aria-pressed={mode === 'passphrase'}>Passphrase</button>
+            </div>
 
-      {/* Mode toggle */}
-      <div className="flex gap-2">
-        <button
-          onClick={() => setMode('password')}
-          className={`px-4 py-2 rounded-md font-medium ${mode === 'password' ? 'bg-accent text-black' : 'bg-surface-2 text-text-secondary'}`}
-        >
-          Password
-        </button>
-        <button
-          onClick={() => setMode('passphrase')}
-          className={`px-4 py-2 rounded-md font-medium ${mode === 'passphrase' ? 'bg-accent text-black' : 'bg-surface-2 text-text-secondary'}`}
-        >
-          Passphrase
-        </button>
-      </div>
+            <div className="space-y-4">
+              {mode === 'password' ? (
+                <>
+                  {/* Length slider */}
+                  <div>
+                    <label htmlFor="length-slider" className="block text-sm font-medium text-text-secondary mb-2">
+                      Password Length
+                    </label>
+                    <input
+                      id="length-slider"
+                      type="range"
+                      min="8"
+                      max="128"
+                      value={length}
+                      onChange={(e) => setLength(parseInt(e.target.value))}
+                      className="w-full h-2 bg-surface-1 accent-accent focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent"
+                    />
+                    <div className="flex justify-between items-center mt-2">
+                      <span className="text-sm text-text-secondary">{length} characters</span>
+                    </div>
+                  </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Left panel: Controls */}
-        <div className="space-y-6">
-          {mode === 'password' ? (
-            <>
-              {/* Length slider */}
-              <div>
-                <label htmlFor="length-slider" className="block text-sm font-medium text-text-secondary mb-2">
-                  Password Length
+                  {/* Character pool toggles */}
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      onClick={() => setUppercase(!uppercase)}
+                      aria-pressed={uppercase}
+                      className={`px-4 py-2 rounded-md font-mono ${uppercase ? 'bg-accent border-accent text-on-fill' : 'bg-surface-2 border-border-subtle text-text-secondary'}`}
+                    >
+                      Uppercase
+                    </button>
+                    <button
+                      onClick={() => setLowercase(!lowercase)}
+                      aria-pressed={lowercase}
+                      className={`px-4 py-2 rounded-md font-mono ${lowercase ? 'bg-accent border-accent text-on-fill' : 'bg-surface-2 border-border-subtle text-text-secondary'}`}
+                    >
+                      Lowercase
+                    </button>
+                    <button
+                      onClick={() => setNumeric(!numeric)}
+                      aria-pressed={numeric}
+                      className={`px-4 py-2 rounded-md font-mono ${numeric ? 'bg-accent border-accent text-on-fill' : 'bg-surface-2 border-border-subtle text-text-secondary'}`}
+                    >
+                      0-9
+                    </button>
+                    <button
+                      onClick={() => setSpecial(!special)}
+                      aria-pressed={special}
+                      className={`px-4 py-2 rounded-md font-mono ${special ? 'bg-accent border-accent text-on-fill' : 'bg-surface-2 border-border-subtle text-text-secondary'}`}
+                    >
+                      !@#$%^&*()
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  {/* Wordlist selector */}
+                  <div>
+                    <label htmlFor="wordlist-selector" className="block text-sm font-medium text-text-secondary mb-2">
+                      Wordlist
+                    </label>
+                    <select
+                      id="wordlist-selector"
+                      value={wordlistId}
+                      onChange={(e) => setWordlistId(e.target.value)}
+                      className="workspace-field w-full"
+                    >
+                      {WORDLIST_OPTIONS.map((option) => (
+                        <option key={option.id} value={option.id}>{option.label}</option>
+                      ))}
+                    </select>
+                    <p className="mt-2 text-sm text-text-secondary">
+                      Larger lists provide more entropy per randomly selected word.
+                    </p>
+                  </div>
+
+                  <div className="workbench-fields">
+                    <div>
+                      <label htmlFor="word-count-slider" className="block text-sm font-medium text-text-secondary mb-2">Word Count</label>
+                      <input id="word-count-slider" type="range" min="3" max="12" value={wordCount}
+                        onChange={event => setWordCount(Number.parseInt(event.target.value, 10))}
+                        className="w-full accent-accent" />
+                      <p className="text-sm text-text-secondary">{wordCount} words</p>
+                    </div>
+                    <div>
+                      <label htmlFor="separator-selector" className="block text-sm font-medium text-text-secondary mb-2">Separator</label>
+                      <select id="separator-selector" value={separator} onChange={event => setSeparator(event.target.value)}
+                        className="workspace-field w-full">
+                        {separatorOptions.map(option => (
+                          <option key={option.label} value={option.value} disabled={!option.available}>{option.label}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                  {separatorNotice && <p role="note" className="text-sm text-status-warning">{separatorNotice}</p>}
+
+                  <label className="flex items-center gap-2 text-sm">
+                    <input type="checkbox" checked={capitalize} onChange={event => setCapitalize(event.target.checked)}
+                      className="h-4 w-4 accent-accent" />
+                    Capitalize first letter of each word
+                  </label>
+
+                  <div className="space-y-2">
+                    <div className="workbench-fields items-end">
+                      <label htmlFor="numeric-padding" className="flex items-center gap-2 py-2 text-sm">
+                        <input id="numeric-padding" type="checkbox" checked={numericPaddingEnabled}
+                          onChange={event => setNumericPaddingEnabled(event.target.checked)} className="h-4 w-4 accent-accent" />
+                        Append numeric padding
+                      </label>
+                      <div>
+                        <label htmlFor="padding-digits" className="block text-sm font-medium text-text-secondary mb-1">Padding digits</label>
+                        <input id="padding-digits" type="number" min="1" max={MAX_PADDING_DIGITS} value={paddingDigits}
+                          disabled={!numericPaddingEnabled}
+                          onChange={event => {
+                            const parsed = Number.parseInt(event.target.value, 10) || 1;
+                            setPaddingDigits(Math.min(MAX_PADDING_DIGITS, Math.max(1, parsed)));
+                          }}
+                          className="workspace-field w-24 disabled:opacity-50" />
+                      </div>
+                    </div>
+                    <p className="text-sm text-text-secondary">
+                      Numeric padding helps satisfy password rules. Each random digit adds about 3.3 bits of entropy; another word adds about 10–13 bits, depending on the wordlist.
+                    </p>
+                  </div>
+                </>
+              )}
+
+              {/* Generation count */}
+              <div className="pt-3 border-t border-[var(--workspace-line)]">
+                <label htmlFor="generation-count" className="block text-sm font-medium text-text-secondary mb-2">
+                  Generation Count
                 </label>
                 <input
-                  id="length-slider"
-                  type="range"
-                  min="8"
-                  max="128"
-                  value={length}
-                  onChange={(e) => setLength(parseInt(e.target.value))}
-                  className="w-full h-2 bg-surface-1 accent-accent focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent"
+                  id="generation-count"
+                  type="number"
+                  min="1"
+                  max="50"
+                  value={count}
+                  onChange={(e) => {
+                    const nextCount = Number.parseInt(e.target.value, 10) || 1;
+                    setCount(Math.min(50, Math.max(1, nextCount)));
+                  }}
+                  className="workspace-field w-24"
                 />
-                <div className="flex justify-between items-center mt-2">
-                  <span className="text-sm text-text-secondary">{length} characters</span>
-                </div>
+                <p className="mt-2 text-sm text-text-secondary">Generate one value or a distinct batch of up to 50.</p>
               </div>
 
-              {/* Character pool toggles */}
-              <div className="flex flex-wrap items-center gap-3">
-                <button
-                  onClick={() => setUppercase(!uppercase)}
-                  className={`px-4 py-2 rounded-md font-mono ${uppercase ? 'bg-accent border-accent text-black' : 'bg-surface-2 border-border-subtle text-text-secondary'}`}
-                >
-                  Uppercase
-                </button>
-                <button
-                  onClick={() => setLowercase(!lowercase)}
-                  className={`px-4 py-2 rounded-md font-mono ${lowercase ? 'bg-accent border-accent text-black' : 'bg-surface-2 border-border-subtle text-text-secondary'}`}
-                >
-                  Lowercase
-                </button>
-                <button
-                  onClick={() => setNumeric(!numeric)}
-                  className={`px-4 py-2 rounded-md font-mono ${numeric ? 'bg-accent border-accent text-black' : 'bg-surface-2 border-border-subtle text-text-secondary'}`}
-                >
-                  0-9
-                </button>
-                <button
-                  onClick={() => setSpecial(!special)}
-                  className={`px-4 py-2 rounded-md font-mono ${special ? 'bg-accent border-accent text-black' : 'bg-surface-2 border-border-subtle text-text-secondary'}`}
-                >
-                  !@#$%^&*()
-                </button>
-              </div>
-            </>
-          ) : (
-            <>
-              {/* Wordlist selector */}
-              <div>
-                <label htmlFor="wordlist-selector" className="block text-sm font-medium text-text-secondary mb-2">
-                  Wordlist
-                </label>
-                <select
-                  id="wordlist-selector"
-                  value={wordlistId}
-                  onChange={(e) => setWordlistId(e.target.value)}
-                  className="max-w-full bg-surface-2 text-text-primary rounded-md px-3 py-2 border border-border-subtle"
-                >
-                  {WORDLIST_OPTIONS.map((option) => (
-                    <option key={option.id} value={option.id}>{option.label}</option>
-                  ))}
-                </select>
-                <p className="mt-2 text-sm text-text-secondary">
-                  Larger lists provide more entropy per randomly selected word.
-                </p>
-              </div>
-
-              {/* Word count slider */}
-              <div>
-                <label htmlFor="word-count-slider" className="block text-sm font-medium text-text-secondary mb-2">
-                  Word Count
-                </label>
-                <input
-                  id="word-count-slider"
-                  type="range"
-                  min="3"
-                  max="12"
-                  value={wordCount}
-                  onChange={(e) => setWordCount(parseInt(e.target.value))}
-                  className="w-full h-2 bg-surface-1 accent-accent"
-                />
-                <div className="mt-2">
-                  <span className="text-sm text-text-secondary">{wordCount} words</span>
-                </div>
-              </div>
-
-              {/* Separator selector */}
-              <div>
-                <label htmlFor="separator-selector" className="block text-sm font-medium text-text-secondary mb-2">Separator</label>
-                <select
-                  id="separator-selector"
-                  value={separator}
-                  onChange={(e) => setSeparator(e.target.value)}
-                  className="bg-surface-2 text-text-primary rounded-md px-3 py-2 border border-border-subtle"
-                >
-                  {separatorOptions.map((option) => (
-                    <option key={option.label} value={option.value} disabled={!option.available}>{option.label}</option>
-                  ))}
-                </select>
-                {separatorNotice && (
-                  <p role="note" className="mt-2 text-sm text-status-warning">{separatorNotice}</p>
-                )}
-              </div>
-
-              {/* Capitalize toggle */}
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={() => setCapitalize(!capitalize)}
-                  className={`px-4 py-2 rounded-md font-medium ${capitalize ? 'bg-accent text-black' : 'bg-surface-2 text-text-secondary'}`}
-                >
-                  Capitalize
-                </button>
-                <span className="text-sm text-text-secondary">Capitalize first letter of each word</span>
-              </div>
-
-              {/* Numeric padding */}
-              <div className="space-y-3">
-                <div className="flex items-center gap-3">
-                  <input
-                    id="numeric-padding"
-                    type="checkbox"
-                    checked={numericPaddingEnabled}
-                    onChange={(e) => setNumericPaddingEnabled(e.target.checked)}
-                    className="h-4 w-4 accent-accent"
-                  />
-                  <label htmlFor="numeric-padding" className="text-sm font-medium text-text-secondary">
-                    Append numeric padding
-                  </label>
-                </div>
-                <div>
-                  <label htmlFor="padding-digits" className="block text-sm font-medium text-text-secondary mb-2">
-                    Padding digits
-                  </label>
-                  <input
-                    id="padding-digits"
-                    type="number"
-                    min="1"
-                    max={MAX_PADDING_DIGITS}
-                    value={paddingDigits}
-                    disabled={!numericPaddingEnabled}
-                    onChange={(e) => {
-                      const parsed = Number.parseInt(e.target.value, 10);
-                      const next = Number.isNaN(parsed) ? 1 : parsed;
-                      setPaddingDigits(Math.min(MAX_PADDING_DIGITS, Math.max(1, next)));
-                    }}
-                    className="w-24 bg-surface-2 text-text-primary rounded-md px-3 py-2 border border-border-subtle disabled:opacity-50"
-                  />
-                </div>
-                <p className="text-sm text-text-secondary">
-                  Numeric padding helps satisfy password rules. Each random digit adds about 3.3 bits of entropy; another word adds about 10–13 bits, depending on the wordlist.
-                </p>
-              </div>
-            </>
-          )}
-
-          {/* Generation count */}
-          <div>
-            <label htmlFor="generation-count" className="block text-sm font-medium text-text-secondary mb-2">
-              Generation Count
-            </label>
-            <input
-              id="generation-count"
-              type="number"
-              min="1"
-              max="50"
-              value={count}
-              onChange={(e) => {
-                const nextCount = Number.parseInt(e.target.value, 10) || 1;
-                setCount(Math.min(50, Math.max(1, nextCount)));
-              }}
-              className="w-24 bg-surface-2 text-text-primary rounded-md px-3 py-2 border border-border-subtle"
-            />
-            <p className="mt-2 text-sm text-text-secondary">Generate one value or a distinct batch of up to 50.</p>
-          </div>
-
-          {/* Action buttons */}
-          <div className="flex flex-wrap gap-4">
-            {count === 1 ? (
-              <button
-                onClick={() => copy(output)}
-                disabled={!output || copied || isLoadingWordlist}
-                className="px-6 py-3 bg-accent hover:bg-accent-hover border-accent text-black rounded-md font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {copied ? 'Copied!' : 'Copy to Clipboard'}
+              <button onClick={handleRegenerate} disabled={isLoadingWordlist} className="workspace-primary w-full">
+                <RefreshCw size={16} aria-hidden="true"/> {isLoadingWordlist ? 'Loading wordlist…' : 'Regenerate'}
               </button>
-            ) : (
+            </div>
+        </ToolPanel>
+
+        <ToolPanel title="Result" kind="result">
+            <ErrorBanner message={error} />
+
+            {isLoadingWordlist && (
+              <div role="status" className="p-4 bg-surface-1 border border-border-subtle rounded-md text-text-secondary">
+                Loading selected wordlist…
+              </div>
+            )}
+
+            {!output && !error && (
+              <div className="p-6 bg-surface-1 border border-border-subtle rounded-md text-text-secondary">
+                <p>Adjust settings and click Regenerate to create a password.</p>
+              </div>
+            )}
+
+            {output && count === 1 && !isLoadingWordlist && (
               <>
-                <button
-                  onClick={() => copy(results.map(({ value }) => value).join('\n'))}
-                  disabled={isLoadingWordlist || results.length === 0 || copied}
-                  className="px-6 py-3 bg-accent hover:bg-accent-hover border-accent text-black rounded-md font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {copied ? 'Copied!' : 'Copy All'}
-                </button>
-                <button
-                  onClick={handleDownloadCsv}
-                  disabled={isLoadingWordlist || results.length === 0}
-                  className="px-6 py-3 bg-surface-2 hover:bg-surface-3 border border-border-subtle text-text-primary rounded-md font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  Download CSV
-                </button>
+                <div className="workbench-output">
+                  <h3 className="text-xs text-text-secondary mb-2">{mode === 'passphrase' ? 'Generated Passphrase' : 'Generated Password'}</h3>
+                  <pre className="font-mono text-text-primary">{output}</pre>
+                </div>
+                <div className="workbench-strength">
+                  <h3 className="text-sm text-text-secondary">Password Entropy</h3>
+                  <p className="font-mono text-base font-semibold">{entropy} bits</p>
+                  <p className="text-sm">
+                    {entropy >= 80 ? <span className="text-status-success">Strong password</span>
+                      : entropy >= 60 ? <span className="text-status-warning">Moderate password</span>
+                        : <span className="text-status-error">Weak password</span>}
+                  </p>
+                </div>
               </>
             )}
-            <button
-              onClick={handleRegenerate}
-              disabled={isLoadingWordlist}
-              className="px-6 py-3 bg-status-success hover:opacity-90 border-status-success text-black rounded-md font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isLoadingWordlist ? 'Loading wordlist…' : 'Regenerate'}
-            </button>
-          </div>
 
-          {count > 1 && (
-            <p role="note" className="text-sm text-status-warning">
-              Caution: a downloaded CSV contains unencrypted secrets on disk. Store or delete it carefully.
-            </p>
-          )}
-        </div>
+            {results.length > 1 && !isLoadingWordlist && (
+              <>
+                <div className="mb-6">
+                  <h3 className="text-lg font-semibold text-text-primary mb-2">
+                    Generated {mode === 'passphrase' ? 'Passphrase' : 'Password'} Batch
+                  </h3>
+                  <p className="text-text-secondary text-sm">Each row is generated independently and includes its entropy estimate.</p>
+                </div>
 
-        {/* Right panel: Output */}
-        <div className="space-y-4">
-          <ErrorBanner message={error} />
-
-          {isLoadingWordlist && (
-            <div role="status" className="p-4 bg-surface-1 border border-border-subtle rounded-md text-text-secondary">
-              Loading selected wordlist…
-            </div>
-          )}
-
-          {!output && !error && (
-            <div className="p-6 bg-surface-1 border border-border-subtle rounded-md text-text-secondary">
-              <p>Adjust settings and click Regenerate to create a password.</p>
-            </div>
-          )}
-
-          {output && count === 1 && !isLoadingWordlist && (
-            <>
-              <div className="mb-6">
-                <h2 className="text-2xl font-bold text-text-primary mb-4">Generated {mode === 'passphrase' ? 'Passphrase' : 'Password'}</h2>
-                <p className="text-text-secondary text-sm mb-2">Click "Copy to Clipboard" to copy.</p>
-              </div>
-
-              <div className="bg-surface-1 border border-border-subtle rounded-md p-6">
-                <pre className="bg-bg border-border rounded-md p-4 overflow-x-auto text-sm font-mono text-text-primary break-all">
-                  {output}
-                </pre>
-              </div>
-
-              <div className="bg-surface-1 border border-border-subtle rounded-md p-4">
-                <h3 className="text-lg font-medium text-text-secondary mb-2">Password Entropy</h3>
-                <p className="text-4xl font-bold text-status-success mb-2">{entropy} bits</p>
-                <p className="text-sm text-text-secondary">
-                  {entropy >= 80 ? (
-                    <span className="text-status-success">Strong password</span>
-                  ) : entropy >= 60 ? (
-                    <span className="text-status-warning">Moderate password</span>
-                  ) : (
-                    <span className="text-status-error">Weak password</span>
-                  )}
-                </p>
-              </div>
-            </>
-          )}
-
-          {results.length > 1 && !isLoadingWordlist && (
-            <>
-              <div className="mb-6">
-                <h2 className="text-2xl font-bold text-text-primary mb-2">
-                  Generated {mode === 'passphrase' ? 'Passphrase' : 'Password'} Batch
-                </h2>
-                <p className="text-text-secondary text-sm">Each row is generated independently and includes its entropy estimate.</p>
-              </div>
-
-              <div className="overflow-x-auto border border-border-subtle rounded-md">
-                <table className="w-full text-left">
-                  <caption className="sr-only">Generated {mode} batch</caption>
-                  <thead className="bg-surface-2 text-text-secondary">
-                    <tr>
-                      <th scope="col" className="px-3 py-2 text-sm font-medium">#</th>
-                      <th scope="col" className="px-3 py-2 text-sm font-medium">Value</th>
-                      <th scope="col" className="px-3 py-2 text-sm font-medium whitespace-nowrap">Entropy (bits)</th>
-                      <th scope="col" className="px-3 py-2 text-sm font-medium">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border-subtle bg-surface-1">
-                    {results.map((result, index) => (
-                      <tr key={result.value}>
-                        <td className="px-3 py-3 text-sm text-text-secondary">{index + 1}</td>
-                        <td className="px-3 py-3">
-                          <code className="font-mono text-sm text-text-primary break-all">{result.value}</code>
-                        </td>
-                        <td className="px-3 py-3 text-sm text-status-success whitespace-nowrap">{result.entropy} bits</td>
-                        <td className="px-3 py-3">
-                          <CopyButton text={result.value} label={`Copy row ${index + 1}`} />
-                        </td>
+                <div className="overflow-x-auto border border-border-subtle rounded-md">
+                  <table className="w-full text-left">
+                    <caption className="sr-only">Generated {mode} batch</caption>
+                    <thead className="bg-surface-2 text-text-secondary">
+                      <tr>
+                        <th scope="col" className="px-3 py-2 text-sm font-medium">#</th>
+                        <th scope="col" className="px-3 py-2 text-sm font-medium">Value</th>
+                        <th scope="col" className="px-3 py-2 text-sm font-medium whitespace-nowrap">Entropy (bits)</th>
+                        <th scope="col" className="px-3 py-2 text-sm font-medium">Action</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </>
-          )}
-        </div>
+                    </thead>
+                    <tbody className="divide-y divide-border-subtle bg-surface-1">
+                      {results.map((result, index) => (
+                        <tr key={result.value}>
+                          <td className="px-3 py-3 text-sm text-text-secondary">{index + 1}</td>
+                          <td className="px-3 py-3">
+                            <code className="font-mono text-sm text-text-primary break-all">{result.value}</code>
+                          </td>
+                          <td className="px-3 py-3 text-sm text-status-success whitespace-nowrap">{result.entropy} bits</td>
+                          <td className="px-3 py-3">
+                            <CopyButton text={result.value} label={`Copy row ${index + 1}`} />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
+            <div className="flex flex-wrap gap-2">
+              {count === 1 ? (
+                <button
+                  onClick={() => copy(output)}
+                  disabled={!output || copied || isLoadingWordlist}
+                  className="workspace-primary"
+                >
+                  {copied ? 'Copied!' : 'Copy to Clipboard'}
+                </button>
+              ) : (
+                <>
+                  <button
+                    onClick={() => copy(results.map(({ value }) => value).join('\n'))}
+                    disabled={isLoadingWordlist || results.length === 0 || copied}
+                    className="workspace-primary"
+                  >
+                    {copied ? 'Copied!' : 'Copy All'}
+                  </button>
+                  <button
+                    onClick={handleDownloadCsv}
+                    disabled={isLoadingWordlist || results.length === 0}
+                    className="workspace-secondary"
+                  >
+                    Download CSV
+                  </button>
+                </>
+              )}
+            </div>
+            {count > 1 && <p role="note" className="text-sm text-status-warning">
+              Caution: a downloaded CSV contains unencrypted secrets on disk. Store or delete it carefully.
+            </p>}
+        </ToolPanel>
       </div>
-    </div>
+      <div className="workbench-support"><ShieldCheck size={16} aria-hidden="true"/>
+        Generated on this device. Copy or save only the values you need.
+      </div>
+    </ToolWorkbench>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import FileHashCalculator from '../../src/tools/FileHashCalculator.jsx';
 
 describe('FileHashCalculator', () => {
@@ -29,5 +29,16 @@ describe('FileHashCalculator', () => {
     render(<FileHashCalculator />);
     // Results table is not shown, but algorithm labels in checkboxes may be
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+
+  it('prompts for an algorithm when a file is loaded and none are selected', async () => {
+    const { container } = render(<FileHashCalculator />);
+    for (const option of screen.getAllByRole('checkbox')) fireEvent.click(option);
+    fireEvent.change(container.querySelector('input[type=file]'), {
+      target: { files: [new File(['abc'], 'example.txt', { type: 'text/plain' })] },
+    });
+    const result = within(screen.getByRole('region', { name: 'Digests' }));
+    expect(await result.findByText('Select at least one algorithm to calculate a digest.')).toBeInTheDocument();
+    expect(result.queryByRole('table')).not.toBeInTheDocument();
   });
 });

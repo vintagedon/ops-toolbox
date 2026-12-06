@@ -1,5 +1,8 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { StrictMode } from 'react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import mermaid from 'mermaid';
+import elkLayouts from '@mermaid-js/layout-elk';
 import MermaidRenderer from '../../src/tools/mermaid-renderer/MermaidRenderer.jsx';
 import { getMermaidConfig } from '../../src/tools/mermaid-renderer/config.js';
 
@@ -8,9 +11,15 @@ vi.mock('mermaid', () => ({
   default: {
     initialize: vi.fn(),
     render: vi.fn().mockResolvedValue({ svg: '<svg></svg>' }),
+    parse: vi.fn().mockResolvedValue({diagramType:'flowchart-v2',config:{}}),
+    mermaidAPI: {getDiagramFromText:vi.fn(async source=>{
+      const nodes=source.includes('https://example.invalid/p.png')?[{img:'https://example.invalid/p.png'}]:[];
+      return {type:'flowchart-v2',db:{getVertices:()=>new Map(nodes.map((node,index)=>[index,node])),getEdges:()=>[],getClasses:()=>new Map(),getData:()=>({nodes,edges:[]})}};
+    })},
     registerLayoutLoaders: vi.fn(),
   },
 }));
+vi.mock('../../src/tools/mermaid-renderer/Editor.jsx',()=>({default:({value,onChange})=><textarea aria-label="Diagram source" value={value} onChange={event=>onChange(event.target.value)}/>}));
 
 // Mock localStorage
 const mockLocalStorage = {
@@ -75,6 +84,9 @@ describe('config.js', () => {
 describe('MermaidRenderer component', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockLocalStorage.getItem.mockImplementation(key=>key==='mermaid-layout'?'dagre':null);
+    mermaid.parse.mockResolvedValue({diagramType:'flowchart-v2',config:{}});
+    mermaid.render.mockResolvedValue({svg:'<svg data-testid="diagram-output"></svg>'});
   });
 
   it('renders without crashing (may need to mock mermaid.render and mermaid.registerLayoutLoaders)', () => {
@@ -90,5 +102,249 @@ describe('MermaidRenderer component', () => {
     expect(screen.getByTitle('Copy SVG')).toBeInTheDocument();
     expect(screen.getByTitle('Download SVG')).toBeInTheDocument();
     expect(screen.getByTitle('Download PNG')).toBeInTheDocument();
+  });
+
+  it('keeps the preview and downloads available when clipboard access fails', async () => {
+    const writeText = vi.fn().mockRejectedValueOnce(new Error('Permission denied')).mockResolvedValueOnce(undefined);
+    vi.stubGlobal('navigator', Object.create(navigator, { clipboard: { value: { writeText } } }));
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      render(<MermaidRenderer />);
+      const diagram = await screen.findByTestId('diagram-output');
+      const copy = screen.getByTitle('Copy SVG');
+      fireEvent.click(copy);
+      const notice = await screen.findByRole('alert');
+      expect(screen.getByTestId('diagram-output')).toBe(diagram);
+      expect(copy).toBeEnabled();
+      expect(screen.getByTitle('Download SVG')).toBeEnabled();
+      expect(screen.getByTitle('Download PNG')).toBeEnabled();
+      expect(notice).toHaveTextContent(/could not copy svg/i);
+      fireEvent.click(copy);
+      await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+      expect(writeText).toHaveBeenCalledTimes(2);
+      expect(mermaid.render).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllGlobals();
+      errors.mockRestore();
+    }
+  });
+
+  it('rejects resources before render and clears a previously exportable diagram',async()=>{
+    const errors=vi.spyOn(console,'error').mockImplementation(()=>{});
+    render(<MermaidRenderer/>);
+    await screen.findByTestId('diagram-output');
+    mermaid.render.mockClear();
+    fireEvent.change(screen.getByRole('textbox', {name:'Diagram source'}),{target:{value:'flowchart TD\n A@{img: "https://example.invalid/p.png"}'}});
+    expect(await screen.findByRole('alert')).toHaveTextContent(/automatic resource request/i);
+    expect(mermaid.render).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('diagram-output')).not.toBeInTheDocument();
+    expect(screen.getByTitle('Download SVG')).toBeDisabled();
+    expect(screen.getByTitle('Download PNG')).toBeDisabled();
+    expect(screen.getByTitle('Copy SVG')).toBeDisabled();
+    errors.mockRestore();
+  });
+
+  it('does not render a stale parse result after newer source is rejected',async()=>{
+    const errors=vi.spyOn(console,'error').mockImplementation(()=>{});
+    render(<MermaidRenderer/>);
+    await screen.findByTestId('diagram-output');
+    let settle;
+    mermaid.parse.mockImplementationOnce(()=>new Promise(resolve=>{settle=resolve;}));
+    fireEvent.change(screen.getByRole('textbox', {name:'Diagram source'}),{target:{value:'flowchart TD\n A --> B'}});
+    await waitFor(()=>expect(settle).toBeTypeOf('function'));
+    mermaid.render.mockClear();
+    fireEvent.change(screen.getByRole('textbox', {name:'Diagram source'}),{target:{value:'flowchart TD\n A@{img: "https://example.invalid/p.png"}'}});
+    await new Promise(resolve=>setTimeout(resolve,350));
+    settle({diagramType:'flowchart-v2',config:{}});
+    await screen.findByText(/automatic resource request/i);
+    await new Promise(resolve=>setTimeout(resolve,20));
+    expect(mermaid.render).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('diagram-output')).not.toBeInTheDocument();
+    errors.mockRestore();
+  });
+
+  it('does not restore an older SVG after newer source is rejected',async()=>{
+    const errors=vi.spyOn(console,'error').mockImplementation(()=>{});
+    render(<MermaidRenderer/>);
+    await screen.findByTestId('diagram-output');
+    let settle;
+    mermaid.render.mockImplementationOnce(()=>new Promise(resolve=>{settle=resolve;}));
+    fireEvent.change(screen.getByRole('textbox', {name:'Diagram source'}),{target:{value:'flowchart TD\n A --> B'}});
+    await waitFor(()=>expect(settle).toBeTypeOf('function'));
+    fireEvent.change(screen.getByRole('textbox', {name:'Diagram source'}),{target:{value:'flowchart TD\n A@{img: "https://example.invalid/p.png"}'}});
+    await new Promise(resolve=>setTimeout(resolve,350));
+    settle({svg:'<svg data-testid="stale-output"></svg>'});
+    await screen.findByText(/automatic resource request/i);
+    await new Promise(resolve=>setTimeout(resolve,20));
+    expect(screen.queryByTestId('stale-output')).not.toBeInTheDocument();
+    expect(screen.getByTitle('Download SVG')).toBeDisabled();
+    errors.mockRestore();
+  });
+});
+
+
+describe('Mermaid render scheduling', () => {
+  beforeEach(async () => {
+    // A dynamic import can settle after fake timers: finish prior mounts before
+    // resetting spies, including StrictMode's second registration callback.
+    await vi.dynamicImportSettled();
+    vi.useFakeTimers();
+    vi.clearAllMocks();
+    mockLocalStorage.getItem.mockImplementation(key => key === 'mermaid-layout' ? 'dagre' : null);
+    mermaid.parse.mockResolvedValue({diagramType:'flowchart-v2', config:{}});
+    mermaid.render.mockResolvedValue({svg:'<svg data-testid="diagram-output"></svg>'});
+  });
+  afterEach(async () => {
+    await act(async () => { await vi.dynamicImportSettled(); });
+    vi.useRealTimers();
+  });
+  const advance = milliseconds => act(async () => {
+    await vi.dynamicImportSettled();
+    await vi.advanceTimersByTimeAsync(milliseconds);
+    await vi.dynamicImportSettled();
+  });
+
+  it('renders once initially and once per theme or layout change without a delayed duplicate', async () => {
+    render(<MermaidRenderer />);
+    await advance(600);
+    expect(mermaid.render).toHaveBeenCalledTimes(1);
+    for (const title of ['Toggle Theme', 'Toggle Layout Engine']) {
+      mermaid.render.mockClear();
+      fireEvent.click(screen.getByTitle(title));
+      await advance(0);
+      expect(mermaid.render).toHaveBeenCalledTimes(1);
+      await advance(600);
+      expect(mermaid.render).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it('renders after the development StrictMode effect restart', async () => {
+    render(<StrictMode><MermaidRenderer /></StrictMode>);
+    await advance(600);
+    expect(mermaid.render).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('diagram-output')).toBeInTheDocument();
+    expect(screen.getByTitle('Download SVG')).toBeEnabled();
+  });
+
+  it('waits for ELK registration before the first ELK render and renders it once', async () => {
+    mockLocalStorage.getItem.mockImplementation(key => key === 'mermaid-layout' ? 'elk' : null);
+    render(<MermaidRenderer />);
+    expect(mermaid.render).not.toHaveBeenCalled();
+    await advance(600);
+    expect(mermaid.registerLayoutLoaders).toHaveBeenCalledTimes(1);
+    expect(Array.isArray(elkLayouts)).toBe(true);
+    expect(elkLayouts.some(loader => loader.name === 'elk' && typeof loader.loader === 'function')).toBe(true);
+    expect(mermaid.registerLayoutLoaders).toHaveBeenCalledWith(elkLayouts);
+    expect(mermaid.render).toHaveBeenCalledTimes(1);
+    expect(mermaid.initialize.mock.calls[0][0].layout).toBe('elk');
+  });
+
+  it('debounces source changes and renders only the latest source', async () => {
+    render(<MermaidRenderer />);
+    await advance(600);
+    mermaid.render.mockClear();
+    fireEvent.change(screen.getByRole('textbox', {name:'Diagram source'}), {target:{value:'flowchart TD\n A --> B'}});
+    await advance(200);
+    expect(mermaid.render).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByRole('textbox', {name:'Diagram source'}), {target:{value:'flowchart TD\n A --> C'}});
+    await advance(299);
+    expect(mermaid.render).not.toHaveBeenCalled();
+    await advance(1);
+    expect(mermaid.render).toHaveBeenCalledTimes(1);
+    expect(mermaid.render.mock.calls[0][1]).toBe('flowchart TD\n A --> C');
+  });
+
+  it('renders current edited source on theme change without repeating when the source debounce expires', async () => {
+    render(<MermaidRenderer />);
+    await advance(600);
+    mermaid.render.mockClear();
+    fireEvent.change(screen.getByRole('textbox', {name:'Diagram source'}), {target:{value:'flowchart TD\n A --> C'}});
+    await advance(100);
+    fireEvent.click(screen.getByTitle('Toggle Theme'));
+    await advance(0);
+    expect(mermaid.render).toHaveBeenCalledTimes(1);
+    expect(mermaid.render.mock.calls[0][1]).toBe('flowchart TD\n A --> C');
+    await advance(600);
+    expect(mermaid.render).toHaveBeenCalledTimes(1);
+  });
+
+  it('retains a completed diagram when a source edit is undone before the debounce settles', async () => {
+    render(<MermaidRenderer />);
+    await advance(600);
+    const editor = screen.getByRole('textbox', {name:'Diagram source'});
+    const source = editor.value;
+    const diagram = screen.getByTestId('diagram-output');
+    mermaid.render.mockClear();
+    fireEvent.change(editor, {target:{value:'flowchart TD\n A --> C'}});
+    await advance(100);
+    fireEvent.change(editor, {target:{value:source}});
+    expect(screen.getByTestId('diagram-output')).toBe(diagram);
+    expect(screen.getByTitle('Download SVG')).toBeEnabled();
+    await advance(600);
+    expect(mermaid.render).not.toHaveBeenCalled();
+    expect(screen.getByTestId('diagram-output')).toBe(diagram);
+  });
+
+  it('retries a failed source once after an edit is undone, without looping on failure', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      render(<MermaidRenderer />);
+      await advance(600);
+      mermaid.render.mockRejectedValue(new Error('Temporary render failure'));
+      mermaid.render.mockClear();
+      const source = 'flowchart TD\n A --> B';
+      fireEvent.change(screen.getByRole('textbox', {name:'Diagram source'}), {target:{value:source}});
+      await advance(600);
+      expect(mermaid.render).toHaveBeenCalledTimes(1);
+      expect(screen.getByRole('alert')).toHaveTextContent('Temporary render failure');
+      fireEvent.change(screen.getByRole('textbox', {name:'Diagram source'}), {target:{value:'flowchart TD\n A --> C'}});
+      await advance(100);
+      fireEvent.change(screen.getByRole('textbox', {name:'Diagram source'}), {target:{value:source}});
+      await advance(1200);
+      expect(mermaid.render).toHaveBeenCalledTimes(2);
+      expect(screen.getByRole('alert')).toHaveTextContent('Temporary render failure');
+      expect(screen.getByTitle('Download SVG')).toBeDisabled();
+    } finally {
+      errors.mockRestore();
+    }
+  });
+
+  it('retries a canceled request when source returns to its previous text', async () => {
+    render(<MermaidRenderer />);
+    await advance(600);
+    let finishParse;
+    mermaid.parse.mockImplementationOnce(() => new Promise(resolve => { finishParse = resolve; }));
+    const source = 'flowchart TD\n A --> B';
+    fireEvent.change(screen.getByRole('textbox', {name:'Diagram source'}), {target:{value:source}});
+    await advance(300);
+    expect(finishParse).toBeTypeOf('function');
+    mermaid.render.mockClear();
+    fireEvent.change(screen.getByRole('textbox', {name:'Diagram source'}), {target:{value:'flowchart TD\n A --> C'}});
+    await act(async () => { finishParse({diagramType:'flowchart-v2', config:{}}); });
+    expect(mermaid.render).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByRole('textbox', {name:'Diagram source'}), {target:{value:source}});
+    await advance(600);
+    expect(mermaid.render).toHaveBeenCalledTimes(1);
+    expect(mermaid.render.mock.calls[0][1]).toBe(source);
+    expect(screen.getByTitle('Download SVG')).toBeEnabled();
+  });
+
+  it('keeps manual mode explicit and resumes live updates when enabled', async () => {
+    render(<MermaidRenderer />);
+    await advance(600);
+    fireEvent.click(screen.getByRole('switch'));
+    mermaid.render.mockClear();
+    fireEvent.change(screen.getByRole('textbox', {name:'Diagram source'}), {target:{value:'flowchart TD\n A --> B'}});
+    await advance(600);
+    expect(mermaid.render).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTitle('Render Diagram'));
+    await advance(0);
+    expect(mermaid.render).toHaveBeenCalledTimes(1);
+    fireEvent.change(screen.getByRole('textbox', {name:'Diagram source'}), {target:{value:'flowchart TD\n A --> C'}});
+    await advance(600);
+    fireEvent.click(screen.getByRole('switch'));
+    await advance(600);
+    expect(mermaid.render).toHaveBeenCalledTimes(2);
+    expect(mermaid.render.mock.calls[1][1]).toBe('flowchart TD\n A --> C');
   });
 });

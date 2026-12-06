@@ -26,7 +26,7 @@ Async clipboard write with auto-reset feedback.
 
 ```javascript
 const { copy, copied } = useClipboard();
-// copy(text) — writes to clipboard, sets copied = true
+// await copy(text) — returns true on success and false on write failure
 // copied — auto-resets to false after resetMs
 ```
 
@@ -48,3 +48,11 @@ const debouncedInput = useDebouncedValue(input, 200);
 | [Source Root](../README.md) | Parent directory |
 | [CopyButton](../components/CopyButton.jsx) | Uses useClipboard internally |
 | [Tests](../../tests/hooks/) | Hook test suites |
+
+### `useTheme()`
+
+Owns Light/Ember/Sea/System selection, with Sea as default. The hook and pre-paint
+bootstrap migrate stored Dark/Slate to Ember and mirror the resolved theme into
+`data-theme` and `data-sentinel-theme`. Literal System is persisted and tracks OS
+changes; unavailable storage still permits session selection. `useDensity` and
+`useFontFamily` retain independent density and bundled-font preferences.

@@ -9,6 +9,11 @@
 /**
  * Canonical tool registry. Every tool in the suite is registered here.
  * Routing, directory grid, search, docs, and badges all derive from this.
+ * This module is the build-selectable registry seam for every discovery surface.
+ * processingMode describes where processing happens; offlineCapable declares
+ * disconnected operation separately. Local-only requires local AND offlineCapable.
+ * Filtering is discovery, not network enforcement. Categories own /category/*.
+ * Consumers validate selected entries using the pure toolFilters helpers.
  *
  * To add a new tool:
  * 1. Add an entry to this array
@@ -38,6 +43,18 @@ export const toolRegistry = [
     componentPath: './tools/CidrExpander',
     processingMode: 'local',
     offlineCapable: true,
+    status: 'stable',
+  },
+  {
+    id: 'dns-lookup',
+    name: 'DNS Lookup',
+    description: 'Query DNS records through Cloudflare only when you choose Look up. The entered domain is sent to the provider.',
+    path: 'dns-lookup',
+    category: 'Networking',
+    icon: 'Globe',
+    componentPath: './tools/DnsLookup',
+    processingMode: 'remote',
+    offlineCapable: false,
     status: 'stable',
   },
   {

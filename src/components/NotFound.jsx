@@ -26,7 +26,7 @@ export default function NotFound() {
       </p>
       <Link
         to="/"
-        className="inline-block px-6 py-2 bg-accent text-black rounded-md hover:bg-accent-hover transition-micro mb-8"
+        className="inline-block px-6 py-2 bg-accent text-on-fill rounded-md hover:bg-accent-hover transition-micro mb-8"
       >
         Back to Tool Directory
       </Link>
