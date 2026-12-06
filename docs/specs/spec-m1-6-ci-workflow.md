@@ -3,7 +3,7 @@ title: "1.6 CI workflow"
 description: "Pin the workflow's actions and runner, and build, run and smoke-test the Docker image in CI"
 date: "2026-11-22"
 version: "0.1"
-status: "locally-qualified"
+status: "merged"
 tags:
   - type: specification
   - domain: architecture
@@ -113,12 +113,12 @@ Follow "Executing a Work Spec" in `AGENTS.md`. Commits stay local; the executor 
 
 ## Review and merge acceptance (Claude, after push)
 
-The executor cannot run Docker or GitHub Actions, so these are Claude's checks on the pull request before merging under the batch approval:
+The local executor could not run Docker. These hosted checks were completed by Codex under Don's December 5 publication/merge approval, with independent verification; see the [dated acceptance record](reviews/review-publication-2026-12-05.md).
 
-- [ ] The PR's run passes every job, including `docker_image_job`, and its annotations contain none of the three warnings.
-- [ ] The PR's deploy step reports a preview URL that is not `opstoolbox.dev` or the production Azure host, and the existing verify step passes against it.
-- [ ] After merge, the `main` run passes, `https://opstoolbox.dev/deployment.json` reports the merge commit, the close job for the PR succeeds, and the PR's preview URL no longer serves the PR build.
-- [ ] Spec 1.0's D1 and W1 to W3 are marked closed in the review document.
+- [x] The PR's run passes every job, including `docker_image_job`, and its annotations contain none of the three warnings.
+- [x] The PR's deploy step reports a preview URL that is not `opstoolbox.dev` or the production Azure host, and the existing verify step passes against it.
+- [x] After merge, the `main` run passes, `https://opstoolbox.dev/deployment.json` reports the merge commit, the close job for the PR succeeds, and the PR's preview URL no longer serves the PR build.
+- [x] Spec 1.0's D1 and W1 to W3 are marked closed in the review document.
 
 ## Constraints
 
@@ -139,3 +139,7 @@ Implemented in Codex after Don clarified direct execution. Local source tests/bu
 route/browser checks and all three smoke mutations pass; independent review found
 no blocking issues. Hosted Docker and preview/production acceptance above remain
 unchecked until authorized publication. See work-logs/worklog-2026-12-05-ci-workflow.md.
+
+## December 5 publication acceptance
+
+Merged through PR #23 as `92ecaa5`. The [hosted acceptance record](reviews/review-publication-2026-12-05.md) supersedes the earlier local-only pending note above and closes all four post-publication checks, including Docker, warning removal, preview cleanup and D1/W1–W3. Local gate checklists and the sealed execution worklog remain their original pre-publication records.

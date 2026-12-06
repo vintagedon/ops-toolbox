@@ -46,3 +46,9 @@ Both are corrected here. The index records PR #23 (`92ecaa5`) and PR #24
 palette acceptance. No implementation contract or product scope changed.
 Validation: changed frontmatters parse, local Markdown links resolve and
 `git diff --check` passes; hosted checks/reviews apply to the resulting commit.
+
+## December 5 hosted publication evidence reconciliation
+
+Kilo correctly identified that the index carried newer production claims than the repository-local pre-publication records. Added a portable dated acceptance record with exact source revisions, Actions links, Docker and preview-cleanup proof, annotation audit and independently verified production results. Completed 1.6 post-publication checklist and closed 1.0 D1/W1–W3; appended 1.7 publication acceptance while explicitly retaining the public Cloudflare privacy failure. Original sealed implementation worklogs remain historical evidence. No feature contract or implementation changed.
+
+Validation: all eight changed documents pass frontmatter, local-link and whitespace checks. Independent hosted verifier compared the record against its saved receipts and confirmed no factual overclaims or blocking omissions, including actual cleanup, warning absence and the failed public privacy check.
