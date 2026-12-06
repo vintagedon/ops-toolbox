@@ -42,7 +42,7 @@ public/
 | File | Description | Status |
 |------|-------------|--------|
 | [logo.svg](logo.svg) | Flat toolbox logo, accent teal, no text. Used as favicon and header mark. | Active |
-| [og.png](og.png) | 1200x630 social card for Open Graph / Twitter unfurls. Composed by [`scripts/generate_og_card.py`](../scripts/generate_og_card.py); a repository source copy lives at [`assets/og-banner.png`](../assets/og-banner.png). | Active |
+| [og.png](og.png) | 1200x630 social card for Open Graph / Twitter unfurls. Composed by [`scripts/generate_og_card.py`](../scripts/generate_og_card.py); uses pinned Sea roles, bundled Inter and registry-derived counts. [`assets/og-banner.png`](../assets/og-banner.png) is a retained historical card. | Active |
 | [robots.txt](robots.txt) | `User-agent: *`, `Allow: /`, and `Sitemap: https://opstoolbox.dev/sitemap.xml`. Served at `/robots.txt`. | Active |
 
 ---

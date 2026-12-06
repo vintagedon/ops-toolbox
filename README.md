@@ -17,7 +17,7 @@ tags:
   <img src="assets/logo.svg" width="96" height="96" alt="Ops Toolbox logo" />
   <h1>Ops Toolbox</h1>
   <p><strong>25 client-side developer utilities for IT operations and platform engineering.</strong></p>
-  <p>Paste your data, get your output, keep your privacy. Everything runs in the browser — no servers, no APIs, no data transmission.</p>
+  <p>Paste your data, get your output, keep your privacy. The current tools process your input in the browser. Find tools by task, category or local-only capability.</p>
 
   <p>
     <a href="https://react.dev"><img src="https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white" alt="React 18"></a>
@@ -40,7 +40,7 @@ tags:
     <a href="https://github.com/radioastronomyio/ops-toolbox">GitHub</a>
   </p>
 
-  <img src="assets/directory-hero.png" alt="Ops Toolbox home directory — 24 tools across Networking, Security, Data, and Developer categories" width="840" />
+  <img src="assets/directory-hero.png" alt="Ops Toolbox Sea workspace with persistent navigation, search and a grouped tool index" width="840" />
 </div>
 
 ---
@@ -57,11 +57,14 @@ Or run it yourself: locally for development, or in your own perimeter via the [D
 
 IT professionals reach for web utilities dozens of times a day: subnet math, JWT inspection, diagram rendering, password generation. The catch? Pasting customer network topologies, security tokens, or internal configurations into a third-party website creates compliance and data-sovereignty risk.
 
-Ops Toolbox solves this by being **unconditionally client-side**. There is no code path that transmits input or output anywhere — the toolkit runs identically on a laptop, in a restricted enclave, or on a machine with **no network connection at all**. Verify it yourself in the DevTools Network tab: zero outbound requests during operation.
+The current tools process input locally. The workspace makes capabilities visible:
+**local-only** means both local processing and disconnected operation. Filtering the
+list does not block network access. The registry supplies these declarations so
+future connected tools can be identified without changing existing tool URLs.
 
-- **Runs 100% client-side** — zero data leaves the browser.
-- **Deploy anywhere** — Azure Static Web Apps, any static host, `localhost`, or an air-gapped Docker instance.
-- **Does one thing well** — focused utilities, not a bloated platform.
+- **A workspace that grows** — persistent navigation, task search and category pages.
+- **Local tools** — current utilities work disconnected once their application assets are available.
+- **Deploy anywhere** — a static host, localhost or a self-hosted Docker instance.
 
 ---
 
@@ -70,12 +73,27 @@ Ops Toolbox solves this by being **unconditionally client-side**. There is no co
 | Feature | Detail |
 |---------|--------|
 | **25 focused tools** | Networking, security, data, and developer utilities — see the [Tools](#-tools) table. |
-| **Air-gap friendly** | No external calls at runtime; runs on a disconnected host with identical behavior. |
-| **Privacy by construction** | No backend, no API, no analytics, no telemetry, no third-party scripts. |
-| **Accessible by default** | `data-theme` theming (Light, Dark, High-Contrast Slate, System), visible focus rings, `prefers-reduced-motion` support. |
+| **Local-only filter** | Shows tools declaring local processing and disconnected operation; combines with search and category. |
+| **Explicit capabilities** | Processing mode and offline support are separate registry fields; tool inputs are not persisted by the workspace. |
+| **Accessible by default** | `data-theme` theming (Light, Ember, Sea, System; Sea is the default), visible focus rings, `prefers-reduced-motion` support. |
 | **Testable architecture** | Pure logic extracted into `src/lib/`, covered by Vitest and Testing Library. |
 | **Code-split per tool** | Each tool is lazy-loaded with `React.lazy()` + `Suspense` — you only load what you open. |
 | **Self-hostable** | A multi-stage Docker image serves the prerendered SPA from nginx; `docker compose up` yields a working instance. |
+
+---
+
+## Workspace controls
+
+Use `/` outside an editable field to focus search; from a tool it opens the home
+index. Enter opens the first result, and Escape clears the search without moving
+focus. Search, category and local-only filters combine. Category-page reset keeps
+that category selected. On mobile, Browse tools opens navigation; Escape returns
+focus to its toggle.
+
+Display settings offer Light, Ember, Sea and System plus density and font choices.
+System follows the OS (Ember for dark, Light for light). Stored Dark/Slate choices
+migrate to Ember; missing or invalid preferences become Sea. All palettes use
+qualified rendered contrast pairs, with OS forced-colors support.
 
 ---
 
@@ -154,7 +172,7 @@ npm run build        # Vite build + per-route prerender + sitemap/llms → dist/
 npm run preview      # Preview the production build
 ```
 
-The build emits `dist/` with one prerendered `index.html` per route (home, every tool, and `/about`), each carrying route-specific `<title>`, Open Graph, Twitter, and canonical meta canonical to `opstoolbox.dev`. It also writes `dist/sitemap.xml` (one `<url>` per route) and `dist/llms.txt` (an LLM-agent index derived from the tool registry), and serves `robots.txt` with the sitemap pointer — all keyed to `https://opstoolbox.dev`.
+The build emits `dist/` with one prerendered `index.html` per route (home, every tool, each `/category/<slug>`, and `/about`), each carrying route-specific `<title>`, Open Graph, Twitter, and canonical meta canonical to `opstoolbox.dev`. It also writes `dist/sitemap.xml` (one `<url>` per route) and `dist/llms.txt` (an LLM-agent index derived from the tool registry), and serves `robots.txt` with the sitemap pointer — all keyed to `https://opstoolbox.dev`.
 
 ---
 
@@ -222,21 +240,28 @@ Ops Toolbox is a React 18 SPA with code-split tool routes. Pure computation live
 
 | Decision | Implementation | Rationale |
 |----------|---------------|-----------|
-| Tool Registry | `src/lib/toolRegistry.js`, data-only module, no React imports | Single source of truth for routing, the directory grid, badges, and search |
+| Tool Registry | `src/lib/toolRegistry.js`, data-only module, no React imports | Single source of truth for routing, navigation, grouped index, categories, badges and search |
 | Code Splitting | `React.lazy()` + `Suspense` per tool route | Only load the tool the user navigates to |
 | Logic Extraction | Pure functions in `src/lib/`, components in `src/tools/` | Testable without rendering; lib tests are fast |
 | Shared Primitives | `useClipboard`, `useDebouncedValue`, `CopyButton`, `ErrorBanner` | Eliminate hand-rolled clipboard/debounce across 25 tools |
 | Rejection Sampling | `src/lib/password.js` | Eliminate modulo bias in cryptographic random generation |
-| Semantic Design Tokens | HSL CSS custom properties; raw Tailwind palette disabled | Consistent theming across Light / Dark / High-Contrast Slate / System |
+| Semantic Design Tokens | Pinned Sentinel roles with local semantic aliases; raw Tailwind palette disabled | Consistent theming across Light / Ember / Sea / System |
 | Per-Route Prerender | `scripts/prerender.mjs` | Route-specific title + social cards for SEO and link unfurls, no server needed |
 
 ---
 
 ## 🔒 Security Model
 
-**Data handling:** All processing happens in your browser. There are no outbound requests during operation — open the DevTools Network tab and confirm it for yourself. The privacy claim is **unconditional**: every tool runs locally, there is no network-dependent code path, and the toolkit behaves identically with no network connection at all. Typography is covered too — Inter and JetBrains Mono are bundled via `@fontsource-variable`, so there is no external font CDN to leak the visit.
+**Data handling:** Current tools process input locally. The local-only filter selects
+`processingMode: local` together with `offlineCapable: true`; it is a discovery
+filter, not a network firewall. The workspace does not store tool inputs. Inter,
+JetBrains Mono and ASCII banner fonts are bundled with the application.
 
-**Trust model:** You control the hosting. No analytics, no telemetry, no third-party scripts. The Docker image makes no external calls at runtime, so it runs in a fully air-gapped environment. Read the source, audit it, and run it behind your own perimeter.
+**Trust model:** The application bundle adds no analytics or third-party runtime
+scripts. Hosting layers can inject scripts independently; check the actual
+served deployment or run the static build in your own perimeter. A public-host
+analytics injection was observed during the December 5 closeout and is outside
+this workspace change.
 
 **Cryptography:** Password generation uses the Web Crypto API with rejection sampling to eliminate modulo bias. SSH key generation uses node-forge's RSA implementation. UUID generation is cryptographically secure. No secrets are transmitted or stored.
 
@@ -253,6 +278,8 @@ This project is licensed under the MIT License. See [LICENSE](LICENSE) for detai
 Built by [VintageDon](https://github.com/vintagedon/). The live site is at [opstoolbox.dev](https://opstoolbox.dev/).
 
 Built on the open-source work of:
+
+- [Sentinel](https://github.com/vintagedon/sentinel-website-framework) — pinned Light, Ember and Sea palette roles; [source and license](src/styles/sentinel-attribution.md)
 
 - [Mermaid.js](https://mermaid.js.org/) + [ELK.js](https://github.com/kieler/elkjs) — diagram rendering with superior layout
 - [PapaParse](https://www.papaparse.com/) — CSV parsing
@@ -271,4 +298,4 @@ Part of the [donaldfountain.ai](https://donaldfountain.ai) network.
 
 ---
 
-Last Updated: 2026-06-25 · v4.0 — Open-source readiness (markdownify README, self-host Docker image, OG social card)
+Last Updated: 2026-12-05 · Sentinel workspace

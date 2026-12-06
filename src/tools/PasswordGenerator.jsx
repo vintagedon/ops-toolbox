@@ -168,13 +168,13 @@ export default function PasswordGenerator() {
       <div className="flex gap-2">
         <button
           onClick={() => setMode('password')}
-          className={`px-4 py-2 rounded-md font-medium ${mode === 'password' ? 'bg-accent text-black' : 'bg-surface-2 text-text-secondary'}`}
+          className={`px-4 py-2 rounded-md font-medium ${mode === 'password' ? 'bg-accent text-on-fill' : 'bg-surface-2 text-text-secondary'}`}
         >
           Password
         </button>
         <button
           onClick={() => setMode('passphrase')}
-          className={`px-4 py-2 rounded-md font-medium ${mode === 'passphrase' ? 'bg-accent text-black' : 'bg-surface-2 text-text-secondary'}`}
+          className={`px-4 py-2 rounded-md font-medium ${mode === 'passphrase' ? 'bg-accent text-on-fill' : 'bg-surface-2 text-text-secondary'}`}
         >
           Passphrase
         </button>
@@ -208,25 +208,25 @@ export default function PasswordGenerator() {
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   onClick={() => setUppercase(!uppercase)}
-                  className={`px-4 py-2 rounded-md font-mono ${uppercase ? 'bg-accent border-accent text-black' : 'bg-surface-2 border-border-subtle text-text-secondary'}`}
+                  className={`px-4 py-2 rounded-md font-mono ${uppercase ? 'bg-accent border-accent text-on-fill' : 'bg-surface-2 border-border-subtle text-text-secondary'}`}
                 >
                   Uppercase
                 </button>
                 <button
                   onClick={() => setLowercase(!lowercase)}
-                  className={`px-4 py-2 rounded-md font-mono ${lowercase ? 'bg-accent border-accent text-black' : 'bg-surface-2 border-border-subtle text-text-secondary'}`}
+                  className={`px-4 py-2 rounded-md font-mono ${lowercase ? 'bg-accent border-accent text-on-fill' : 'bg-surface-2 border-border-subtle text-text-secondary'}`}
                 >
                   Lowercase
                 </button>
                 <button
                   onClick={() => setNumeric(!numeric)}
-                  className={`px-4 py-2 rounded-md font-mono ${numeric ? 'bg-accent border-accent text-black' : 'bg-surface-2 border-border-subtle text-text-secondary'}`}
+                  className={`px-4 py-2 rounded-md font-mono ${numeric ? 'bg-accent border-accent text-on-fill' : 'bg-surface-2 border-border-subtle text-text-secondary'}`}
                 >
                   0-9
                 </button>
                 <button
                   onClick={() => setSpecial(!special)}
-                  className={`px-4 py-2 rounded-md font-mono ${special ? 'bg-accent border-accent text-black' : 'bg-surface-2 border-border-subtle text-text-secondary'}`}
+                  className={`px-4 py-2 rounded-md font-mono ${special ? 'bg-accent border-accent text-on-fill' : 'bg-surface-2 border-border-subtle text-text-secondary'}`}
                 >
                   !@#$%^&*()
                 </button>
@@ -295,7 +295,7 @@ export default function PasswordGenerator() {
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => setCapitalize(!capitalize)}
-                  className={`px-4 py-2 rounded-md font-medium ${capitalize ? 'bg-accent text-black' : 'bg-surface-2 text-text-secondary'}`}
+                  className={`px-4 py-2 rounded-md font-medium ${capitalize ? 'bg-accent text-on-fill' : 'bg-surface-2 text-text-secondary'}`}
                 >
                   Capitalize
                 </button>
@@ -368,7 +368,7 @@ export default function PasswordGenerator() {
               <button
                 onClick={() => copy(output)}
                 disabled={!output || copied || isLoadingWordlist}
-                className="px-6 py-3 bg-accent hover:bg-accent-hover border-accent text-black rounded-md font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-6 py-3 bg-accent hover:bg-accent-hover border-accent text-on-fill rounded-md font-medium disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {copied ? 'Copied!' : 'Copy to Clipboard'}
               </button>
@@ -377,7 +377,7 @@ export default function PasswordGenerator() {
                 <button
                   onClick={() => copy(results.map(({ value }) => value).join('\n'))}
                   disabled={isLoadingWordlist || results.length === 0 || copied}
-                  className="px-6 py-3 bg-accent hover:bg-accent-hover border-accent text-black rounded-md font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-6 py-3 bg-accent hover:bg-accent-hover border-accent text-on-fill rounded-md font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {copied ? 'Copied!' : 'Copy All'}
                 </button>
@@ -393,7 +393,7 @@ export default function PasswordGenerator() {
             <button
               onClick={handleRegenerate}
               disabled={isLoadingWordlist}
-              className="px-6 py-3 bg-status-success hover:opacity-90 border-status-success text-black rounded-md font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-6 py-3 bg-status-success hover:opacity-90 border-status-success text-on-fill rounded-md font-medium disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isLoadingWordlist ? 'Loading wordlist…' : 'Regenerate'}
             </button>

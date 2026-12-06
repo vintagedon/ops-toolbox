@@ -12,6 +12,8 @@ import { toolRegistry } from './lib/toolRegistry';
 import ToolLayout from './components/ToolLayout';
 import DirectoryGrid from './components/DirectoryGrid';
 import NotFound from './components/NotFound';
+import Category from './pages/Category';
+import { validateToolEntries } from './lib/toolFilters';
 
 const About = lazy(() => import('./pages/About'));
 
@@ -53,11 +55,13 @@ function Loading() {
 }
 
 export default function App() {
+  validateToolEntries(toolRegistry);
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<ToolLayout />}>
           <Route index element={<DirectoryGrid />} />
+          <Route path="category/:slug" element={<Category />} />
           {/* Non-tool routes */}
           <Route
             path="about"

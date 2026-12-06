@@ -119,7 +119,7 @@ export default function AsciiBanner() {
               onClick={() => setFont(f)}
               className={`px-3 py-1 text-sm rounded transition-micro ${
                 font === f
-                  ? 'bg-accent text-black'
+                  ? 'bg-accent text-on-fill'
                   : 'bg-surface-2 hover:bg-surface-3 text-text-primary'
               }`}
             >

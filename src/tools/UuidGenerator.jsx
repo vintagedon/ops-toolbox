@@ -61,7 +61,7 @@ export default function UuidGenerator() {
                 key={v}
                 onClick={() => setVersion(v)}
                 className={`px-3 py-1.5 rounded text-sm font-mono transition-micro ${
-                  version === v ? 'bg-accent text-black' : 'bg-surface-2 hover:bg-surface-3 text-text-primary'
+                  version === v ? 'bg-accent text-on-fill' : 'bg-surface-2 hover:bg-surface-3 text-text-primary'
                 }`}
               >
                 {v}
@@ -99,7 +99,7 @@ export default function UuidGenerator() {
 
         <button
           onClick={handleGenerate}
-          className="px-4 py-2 bg-accent hover:bg-accent-hover text-black rounded font-medium transition-micro"
+          className="px-4 py-2 bg-accent hover:bg-accent-hover text-on-fill rounded font-medium transition-micro"
         >
           Generate
         </button>

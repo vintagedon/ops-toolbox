@@ -11,9 +11,9 @@ import {
 import * as lucide from 'lucide-react';
 
 describe('toolRegistry', () => {
-  it('exports an array of 25 tools', () => {
+  it('exports a nonempty registry', () => {
     expect(Array.isArray(toolRegistry)).toBe(true);
-    expect(toolRegistry).toHaveLength(25);
+    expect(toolRegistry.length).toBeGreaterThan(0);
   });
 
   it('every tool has required fields: id, name, description, path, category, componentPath', () => {
@@ -107,8 +107,8 @@ describe('getToolByPath', () => {
 });
 
 describe('getToolCount', () => {
-  it('returns 25', () => {
-    expect(getToolCount()).toBe(25);
+  it('counts the selected registry', () => {
+    expect(getToolCount()).toBe(toolRegistry.length);
   });
 });
 
@@ -139,16 +139,12 @@ describe('toolRegistry — metadata fields', () => {
     expect(tool.status).toBe('beta');
   });
 
-  it('all tools have processingMode local', () => {
-    for (const tool of toolRegistry) {
-      expect(tool.processingMode).toBe('local');
-    }
-  });
+
 });
 
 describe('getRemoteTools', () => {
-  it('returns an empty array (no remote or hybrid tools)', () => {
-    expect(getRemoteTools()).toEqual([]);
+  it('returns exactly the selected tools declaring remote or hybrid processing', () => {
+    expect(getRemoteTools()).toEqual(toolRegistry.filter(t => ['remote', 'hybrid'].includes(t.processingMode)));
   });
 });
 
@@ -164,4 +160,138 @@ describe('getToolsByStatus', () => {
   it('returns empty array for unused status values', () => {
     expect(getToolsByStatus('experimental')).toEqual([]);
   });
+});
+
+// Frozen pre-workspace route identities. Additional tools may be admitted later.
+const baselineRoutes = [
+  {
+    "id": "subnet-calculator",
+    "path": "subnet-calculator",
+    "category": "Networking"
+  },
+  {
+    "id": "cidr-expander",
+    "path": "cidr-expander",
+    "category": "Networking"
+  },
+  {
+    "id": "jwt-decoder",
+    "path": "jwt-decoder",
+    "category": "Security"
+  },
+  {
+    "id": "password-generator",
+    "path": "password-generator",
+    "category": "Security"
+  },
+  {
+    "id": "ssh-keygen",
+    "path": "ssh-keygen",
+    "category": "Security"
+  },
+  {
+    "id": "x509-parser",
+    "path": "x509-parser",
+    "category": "Security"
+  },
+  {
+    "id": "file-hash-calculator",
+    "path": "file-hash-calculator",
+    "category": "Security"
+  },
+  {
+    "id": "bcrypt-hash-verifier",
+    "path": "bcrypt-hash-verifier",
+    "category": "Security"
+  },
+  {
+    "id": "json-yaml",
+    "path": "json-yaml",
+    "category": "Data"
+  },
+  {
+    "id": "base64",
+    "path": "base64",
+    "category": "Data"
+  },
+  {
+    "id": "json-diff",
+    "path": "json-diff",
+    "category": "Data"
+  },
+  {
+    "id": "csv-to-json",
+    "path": "csv-to-json",
+    "category": "Data"
+  },
+  {
+    "id": "sql-formatter",
+    "path": "sql-formatter",
+    "category": "Data"
+  },
+  {
+    "id": "text-transformer",
+    "path": "text-transformer",
+    "category": "Data"
+  },
+  {
+    "id": "mermaid-renderer",
+    "path": "mermaid-renderer",
+    "category": "Developer"
+  },
+  {
+    "id": "url-parser",
+    "path": "url-parser",
+    "category": "Developer"
+  },
+  {
+    "id": "useragent-decoder",
+    "path": "useragent-decoder",
+    "category": "Developer"
+  },
+  {
+    "id": "chmod-calculator",
+    "path": "chmod-calculator",
+    "category": "Developer"
+  },
+  {
+    "id": "url-encoder",
+    "path": "url-encoder",
+    "category": "Developer"
+  },
+  {
+    "id": "cron-parser",
+    "path": "cron-parser",
+    "category": "Developer"
+  },
+  {
+    "id": "regex-tester",
+    "path": "regex-tester",
+    "category": "Developer"
+  },
+  {
+    "id": "ascii-banner",
+    "path": "ascii-banner",
+    "category": "Developer"
+  },
+  {
+    "id": "uuid-generator",
+    "path": "uuid-generator",
+    "category": "Developer"
+  },
+  {
+    "id": "epoch-time",
+    "path": "epoch-time",
+    "category": "Developer"
+  },
+  {
+    "id": "markdown-previewer",
+    "path": "markdown-previewer",
+    "category": "Developer"
+  }
+];
+it('preserves every shipped tool ID, URL and category', () => {
+  for (const baseline of baselineRoutes) {
+    expect(toolRegistry.find(tool => tool.id === baseline.id)).toMatchObject(baseline);
+  }
 });

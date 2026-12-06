@@ -293,7 +293,7 @@ function MermaidRenderer() {
         </button>
         <button
           onClick={downloadPNG}
-          className="flex items-center gap-2 px-3 py-1.5 bg-accent hover:bg-accent-hover text-black text-sm font-medium rounded-md transition-micro"
+          className="flex items-center gap-2 px-3 py-1.5 bg-accent hover:bg-accent-hover text-on-fill text-sm font-medium rounded-md transition-micro"
           title="Download PNG"
         >
           <ImageIcon size={16} />
@@ -318,13 +318,13 @@ function MermaidRenderer() {
                 </button>
               )}
               <button
-                className={`relative w-8 h-[18px] rounded-full transition-micro cursor-pointer ${autoUpdate ? 'bg-status-success' : 'bg-surface-3'}`}
+                className={`relative w-8 h-[18px] rounded-full transition-micro cursor-pointer ${autoUpdate ? 'bg-status-success' : 'bg-status-neutral'}`}
                 onClick={() => setAutoUpdate(!autoUpdate)}
                 role="switch"
                 aria-checked={autoUpdate}
                 title="Auto-update on change"
               >
-                <span className={`absolute top-[2px] w-[14px] h-[14px] bg-white rounded-full transition-transform ${autoUpdate ? 'left-[18px]' : 'left-[2px]'}`} />
+                <span className={`absolute top-[2px] w-[14px] h-[14px] bg-on-fill rounded-full transition-transform ${autoUpdate ? 'left-[18px]' : 'left-[2px]'}`} />
               </button>
               <span className="text-text-muted text-[11px] font-semibold min-w-[40px]">{autoUpdate ? 'Live' : 'Manual'}</span>
             </div>

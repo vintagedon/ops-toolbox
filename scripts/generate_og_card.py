@@ -6,10 +6,8 @@
 @license MIT
 @see https://github.com/radioastronomyio/ops-toolbox
 
-Renders the on-brand social card directly to a PNG using Pillow. The site uses a
-`data-theme` dark surface (#0E1013) and an accent teal (#3d8f8f / HSL 180 40% 40%);
-this card matches those tokens so a pasted link unfurls on-brand. The toolbox mark
-mirrors public/logo.svg at a larger scale.
+Renders the social card using the pinned Sentinel Sea tokens and the selected
+registry's counts. The card is a static image; no browser runtime requests.
 
 Run:  python3 scripts/generate_og_card.py
 Out:  public/og.png  (1200x630 PNG)
@@ -20,27 +18,42 @@ this script is the editable, reproducible source of the card.
 """
 
 import sys
+import json
+import re
+import subprocess
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-# --- Canonical on-brand tokens (must match src/styles/design-tokens.css) ----------
-WIDTH, HEIGHT = 1200, 630
-BG = (14, 16, 19)            # #0E1013 — dark theme surface (data-theme="dark")
-ACCENT = (61, 143, 143)      # #3d8f8f — site accent (HSL 180 40% 40%)
-WHITE = (255, 255, 255)      # toolbox body / handle
-TITLE = (244, 247, 248)      # near-white headline
-TAGLINE = (160, 171, 177)    # muted secondary text
-RULE = (61, 143, 143)        # accent rule
-URL = (130, 141, 148)        # faint url text
-
-FONT_DIR = Path("/usr/share/fonts/truetype/lato")
 REPO_ROOT = Path(__file__).resolve().parent.parent
+WIDTH, HEIGHT = 1200, 630
+TOKEN_SOURCE = (REPO_ROOT / "src/styles/sentinel-tokens.css").read_text()
+SEA_BLOCK = re.search(r':root\[data-sentinel-theme="sea"\][^{]*\{([^}]+)\}', TOKEN_SOURCE).group(1)
+PALETTE = dict(re.findall(r'--color-([a-z-]+):\s*(#[0-9a-fA-F]{6})', SEA_BLOCK))
+BG = PALETTE["bg-surface"]
+ACCENT = PALETTE["accent-brand"]
+WHITE = PALETTE["on-fill"]
+TITLE = PALETTE["text-primary"]
+TAGLINE = PALETTE["text-secondary"]
+RULE = ACCENT
+URL = PALETTE["text-muted"]
+FONT_FILE = REPO_ROOT / "node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2"
 OUT = REPO_ROOT / "public" / "og.png"
 
 
+def registry_counts() -> dict:
+    """Read the same selected registry and admission predicate as the app."""
+    code = """import {toolRegistry} from './src/lib/toolRegistry.js';
+import {isLocalOnly,getCategoryRoutes} from './src/lib/toolFilters.js';
+console.log(JSON.stringify({total:toolRegistry.length,
+local:toolRegistry.filter(isLocalOnly).length,categories:getCategoryRoutes(toolRegistry).length}));"""
+    return json.loads(subprocess.check_output(["node", "--input-type=module", "-e", code], cwd=REPO_ROOT, text=True))
+
+
 def font(weight: str, size: int) -> ImageFont.FreeTypeFont:
-    return ImageFont.truetype(str(FONT_DIR / f"Lato-{weight}.ttf"), size)
+    face = ImageFont.truetype(str(FONT_FILE), size)
+    face.set_variation_by_axes([{"Black": 900, "Semibold": 600, "Medium": 500, "Regular": 400}[weight]])
+    return face
 
 
 def draw_toolbox_mark(d: ImageDraw.ImageDraw, mx: int, my: int, s: float) -> None:
@@ -102,12 +115,13 @@ def main() -> int:
     )
     d.text(
         (text_x + 2, block_top + title_h + gap),
-        "Client-side developer utilities for IT operations.",
+        "Utilities for IT operations.",
         font=tagline_font, fill=TAGLINE,
     )
 
     # Badge line, lower-left
-    badge = "24 tools   ·   100% in-browser   ·   air-gap friendly"
+    counts = registry_counts()
+    badge = f"{counts['total']} tools   ·   {counts['local']} local-only   ·   {counts['categories']} categories"
     d.text((text_x + 2, block_top + title_h + gap + tagline_h + 44), badge, font=badge_font, fill=ACCENT)
 
     # URL, lower-right

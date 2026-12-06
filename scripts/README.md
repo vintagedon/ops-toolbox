@@ -75,3 +75,9 @@ origin and preview domains retain exact-byte checks. No crawler settings are cha
 | [Parent](../README.md) | Repository root |
 | [Architecture Overview](../docs/architecture.md) | Section 9 documents the full build pipeline |
 | [`src/lib/toolRegistry.js`](../src/lib/toolRegistry.js) | Canonical metadata both registry-walking scripts consume |
+
+## Workspace discovery output
+
+`prerender.mjs` and `generate-meta.mjs` derive categories and counts from the selected registry. Their exported generators accept temporary output directories and fixture entries for tests; CLI defaults remain the production registry and `dist/`.
+
+The social-card generator reads the selected registry through Node and the copied Sentinel Sea roles. It uses Pillow with FreeType WOFF2 support to render the existing bundled Inter variable font; no system Lato installation or external font service is needed.

@@ -71,7 +71,7 @@ export default function UserAgentDecoder() {
         />
         <button
           onClick={handleMyBrowser}
-          className="px-4 py-2 bg-accent hover:bg-accent-hover text-black text-sm rounded-md transition-micro"
+          className="px-4 py-2 bg-accent hover:bg-accent-hover text-on-fill text-sm rounded-md transition-micro"
         >
           Use My Browser
         </button>

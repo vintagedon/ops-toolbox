@@ -23,8 +23,8 @@ Repository-owned images and visual assets for ops-toolbox. This is the canonical
 ```
 assets/
 ├── logo.svg              # Flat toolbox app-icon (no text); source copy of public/logo.svg
-├── directory-hero.png    # README hero — the colored home directory (dark theme, 2880x1800 @2x)
-├── og-banner.png         # Repository copy of the served social card (source: scripts/generate_og_card.py)
+├── directory-hero.png    # README hero — the Sea workspace (production build, 1440x1000)
+├── og-banner.png         # Historical pre-workspace social card (retained)
 └── README.md             # This file
 ```
 
@@ -35,8 +35,8 @@ assets/
 | File | Description | Status |
 |------|-------------|--------|
 | [logo.svg](logo.svg) | Flat toolbox logo, accent teal, no text. Used as favicon and header mark. | ✅ Active |
-| [directory-hero.png](directory-hero.png) | README hero screenshot of the home directory (dark theme). Captured via Playwright from the dev server. | ✅ Active |
-| [og-banner.png](og-banner.png) | Repository copy of the 1200x630 social card; the served copy is `public/og.png`. Composed by `scripts/generate_og_card.py`. | ✅ Active |
+| [directory-hero.png](directory-hero.png) | README screenshot of the Sea workspace, captured from the production build. | ✅ Active |
+| [og-banner.png](og-banner.png) | Historical pre-workspace card, retained unchanged. The current generated card is `public/og.png`. | Historical |
 
 ---
 

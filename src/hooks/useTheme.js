@@ -1,77 +1,65 @@
 /**
  * @file useTheme.js
- * @description Theme management hook — data-theme attribute with declared theme list, system resolution, localStorage persistence
+ * @description Sentinel palette preference, legacy migration and live System resolution.
  * @author vintagedon
  * @license MIT
- * @see https://github.com/radioastronomyio/ops-toolbox
  */
-
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useLayoutEffect, useCallback } from 'react';
 
 const STORAGE_KEY = 'ops-theme-preference';
-
-/**
- * Declared theme list. Drives the SettingsFlyout menu and bounds every
- * preference value. Concrete themes resolve to a data-theme attribute;
- * "system" resolves against prefers-color-scheme. Add a theme here and
- * define its tokens under [data-theme="<id>"] to make it selectable.
- */
 export const THEMES = [
-  { value: 'system', label: 'System' },
   { value: 'light', label: 'Light' },
-  { value: 'dark', label: 'Dark' },
-  { value: 'slate', label: 'High-Contrast Slate' },
+  { value: 'ember', label: 'Ember' },
+  { value: 'sea', label: 'Sea' },
+  { value: 'system', label: 'System' },
 ];
+export const CONCRETE_THEMES = THEMES.filter(theme => theme.value !== 'system').map(theme => theme.value);
 
-/**
- * Concrete themes a preference can resolve to (excludes "system").
- */
-export const CONCRETE_THEMES = THEMES.filter((t) => t.value !== 'system').map((t) => t.value);
-
-function getSystemPreference() {
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+// Keep this small migration contract in agreement with the pre-paint bootstrap.
+function normalizePreference(value) {
+  if (value === 'dark' || value === 'slate') return 'ember';
+  return THEMES.some(theme => theme.value === value) ? value : 'sea';
 }
-
+function readPreference() {
+  try { return normalizePreference(localStorage.getItem(STORAGE_KEY)); }
+  catch { return 'sea'; }
+}
+function getSystemPalette() {
+  try { return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'ember' : 'light'; }
+  catch { return 'light'; }
+}
 function applyTheme(resolved) {
-  document.documentElement.setAttribute('data-theme', resolved);
-  // Clear the inline backgroundColor set by the FOUC script
-  document.documentElement.style.backgroundColor = '';
+  const root = document.documentElement;
+  root.setAttribute('data-theme', resolved);
+  root.setAttribute('data-sentinel-theme', resolved);
+  root.style.colorScheme = resolved === 'ember' ? 'dark' : 'light';
+  // The stylesheet now owns the same background the bootstrap painted.
+  root.style.backgroundColor = '';
 }
 
 export function useTheme() {
-  const [preference, setPreference] = useState(() => {
-    try {
-      return localStorage.getItem(STORAGE_KEY) || 'system';
-    } catch {
-      return 'system';
-    }
-  });
-
-  const resolved = preference === 'system' ? getSystemPreference() : preference;
-
-  const setTheme = useCallback((value) => {
-    setPreference(value);
-    try {
-      if (value === 'system') {
-        localStorage.removeItem(STORAGE_KEY);
-      } else {
-        localStorage.setItem(STORAGE_KEY, value);
-      }
-    } catch {}
+  const [preference, setPreference] = useState(readPreference);
+  const [systemPalette, setSystemPalette] = useState(getSystemPalette);
+  const resolved = preference === 'system' ? systemPalette : preference;
+  const setTheme = useCallback(value => {
+    const next = normalizePreference(value);
+    if (next === 'system') setSystemPalette(getSystemPalette());
+    setPreference(next);
   }, []);
 
-  // Apply on mount and when preference changes
-  useEffect(() => {
+  useLayoutEffect(() => {
     applyTheme(resolved);
-  }, [resolved]);
+    try { localStorage.setItem(STORAGE_KEY, preference); } catch { /* Session choice still works. */ }
+  }, [preference, resolved]);
 
-  // Listen for system preference changes when in "system" mode
   useEffect(() => {
     if (preference !== 'system') return;
-    const mql = window.matchMedia('(prefers-color-scheme: dark)');
-    const handler = () => applyTheme(getSystemPreference());
-    mql.addEventListener('change', handler);
-    return () => mql.removeEventListener('change', handler);
+    let query;
+    try { query = window.matchMedia('(prefers-color-scheme: dark)'); } catch { return; }
+    const update = () => setSystemPalette(query.matches ? 'ember' : 'light');
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
   }, [preference]);
 
   return { preference, resolved, setTheme, themes: THEMES };

@@ -136,14 +136,14 @@ export default function RegexTester() {
         <div className="bg-surface-1 rounded-md p-4 space-y-3">
           <div className="flex items-center gap-3">
             <h2 className="text-sm font-medium text-text-secondary">Highlighted Matches</h2>
-            <span className="bg-accent text-black text-xs px-2 py-0.5 rounded-full">
+            <span className="bg-accent text-on-fill text-xs px-2 py-0.5 rounded-full">
               {matches.length} match{matches.length !== 1 ? 'es' : ''}
             </span>
           </div>
           <div className="bg-bg rounded px-3 py-2 font-mono text-sm whitespace-pre-wrap break-all">
             {segments.map((seg, i) =>
               seg.isMatch ? (
-                <mark key={i} className="bg-status-warning text-bg rounded">{seg.text}</mark>
+                <mark key={i} className="bg-status-warning text-on-warning rounded">{seg.text}</mark>
               ) : (
                 <span key={i} className="text-text-secondary">{seg.text}</span>
               )

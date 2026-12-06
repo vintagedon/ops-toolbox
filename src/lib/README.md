@@ -22,6 +22,7 @@ Pure utility functions with zero React dependencies. Each module exports functio
 
 | Module | Purpose |
 |--------|---------|
+| `toolFilters.js` | Validated local-only admission, composed search and category route derivation for selected entries |
 | `toolRegistry.js` | Canonical tool metadata and query helpers |
 | `password.js` | Cryptographic password/passphrase generation (rejection sampling) with numeric padding bounded to 0–12 digits |
 | `secretBatch.js` | CSV serialization for generated secret batches |

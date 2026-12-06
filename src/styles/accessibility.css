@@ -1,6 +1,6 @@
 /**
  * @file accessibility.css
- * @description Named accessibility baseline layer — the floor every theme meets. Visible focus rings, reduced-motion suppression routed through the motion tokens, long-token wrapping, and safe-area padding. Adopted (in part) from the Sentinel framework, translated to ops-toolbox's HSL-triplet idiom.
+ * @description Named accessibility baseline layer — the floor every theme meets. Visible focus rings, reduced-motion suppression routed through the motion tokens, long-token wrapping, and safe-area padding. Adopted (in part) from the Sentinel framework, using semantic Sentinel roles.
  * @author vintagedon
  * @license MIT
  * @see https://github.com/radioastronomyio/ops-toolbox
@@ -15,7 +15,7 @@
 @layer base {
   /* Visible focus on every interactive element (WCAG 2.4.7 / 1.4.11). */
   :focus-visible {
-    outline: 2px solid hsl(var(--color-accent-base));
+    outline: 2px solid var(--color-accent-brand);
     outline-offset: 2px;
     border-radius: 2px;
   }
@@ -42,8 +42,8 @@
 @media (prefers-reduced-motion: reduce) {
   :root,
   [data-theme="light"],
-  [data-theme="dark"],
-  [data-theme="slate"] {
+  [data-theme="ember"],
+  [data-theme="sea"] {
     --duration-micro: 0.01ms;
     --duration-enter: 0.01ms;
     --duration-exit: 0.01ms;
@@ -57,4 +57,18 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Native controls stay legible in the OS high-contrast palette. Never suppress
+   forced-color adjustment; use shape/borders when authored fills disappear. */
+@media (forced-colors: active) {
+  :focus-visible { outline: 2px solid Highlight !important; outline-offset: 3px; }
+  button, input, select, textarea, [role="radio"], [role="switch"] {
+    border: 1px solid ButtonText !important;
+  }
+  [aria-checked="true"], [aria-pressed="true"], [aria-current="page"] {
+    outline: 2px solid Highlight;
+    outline-offset: 1px;
+  }
+  mark { border: 1px solid Highlight; }
 }

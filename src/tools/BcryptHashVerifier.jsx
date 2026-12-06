@@ -93,7 +93,7 @@ export default function BcryptHashVerifier() {
         <button
           onClick={handleHash}
           disabled={hashing}
-          className="px-4 py-2 bg-accent hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed text-black rounded font-medium"
+          className="px-4 py-2 bg-accent hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed text-on-fill rounded font-medium"
         >
           {hashing ? 'Hashing…' : 'Hash Password'}
         </button>
@@ -142,7 +142,7 @@ export default function BcryptHashVerifier() {
         <button
           onClick={handleVerify}
           disabled={verifying}
-          className="px-4 py-2 bg-accent hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed text-black rounded font-medium"
+          className="px-4 py-2 bg-accent hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed text-on-fill rounded font-medium"
         >
           {verifying ? 'Verifying…' : 'Verify Password'}
         </button>

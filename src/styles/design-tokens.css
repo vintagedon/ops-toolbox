@@ -1,168 +1,44 @@
 /**
  * @file design-tokens.css
- * @description HSL design tokens for dual-theme (light/dark) token architecture
+ * @description Ops consumer aliases over the pinned, unchanged Sentinel palette roles.
  * @author vintagedon
  * @license MIT
- * @see https://github.com/radioastronomyio/ops-toolbox
  */
-
 @layer base {
+  :root {
+    /* The Sea canvas is reserved for primary-text navigation. Tool content uses
+       light surfaces; the same aliases also work with Light and Ember. */
+    --ops-bg: var(--color-bg-surface);
+    --ops-surface-1: var(--color-bg-elevated);
+    --ops-surface-2: var(--color-bg-surface);
+    --ops-surface-3: var(--color-bg-elevated);
+    --ops-text-primary: var(--color-text-primary);
+    --ops-text-secondary: var(--color-text-secondary);
+    --ops-text-muted: var(--color-text-muted);
+    --ops-accent-text: var(--color-accent-brand);
+    --ops-border-subtle: var(--color-border-default);
+    --ops-status-success-text: var(--color-status-success);
+    --ops-status-error-text: var(--color-status-danger);
+    --ops-status-warning-text: var(--color-status-warning);
+    --ops-status-info-text: var(--color-status-info);
+    --ops-status-neutral-text: var(--color-status-neutral);
 
-  /* ─── Light Theme (default) ─── */
-  :root,
-  [data-theme="light"] {
-    /* Background & Surfaces */
-    --color-bg-base:        220 20% 98%;
-    --color-surface-1:      0 0% 100%;
-    --color-surface-2:      220 15% 95%;
-    --color-surface-3:      220 15% 90%;
-
-    /* Borders */
-    --color-border-subtle:  220 15% 90%;
-    --color-border-default: 220 15% 80%;
-    --color-border-strong:  220 15% 60%;
-
-    /* Text */
-    --color-text-primary:   220 20% 10%;
-    --color-text-secondary: 220 15% 35%;
-    --color-text-muted:     220 15% 55%;
-
-    /* Accent — Desaturated Teal */
-    --color-accent-base:    180 40% 40%;
-    --color-accent-hover:   180 50% 35%;
-    --color-accent-muted:   180 30% 90%;
-    --color-accent-text:    180 70% 25%;
-
-    /* Semantic */
-    --color-success:        150 80% 30%;
-    --color-error:          0 70% 45%;
-    --color-warning:        40 90% 50%;
-    --color-info:           210 70% 50%;
-    --color-neutral:        220 10% 40%;
-
-    /* Category Accents (muted) */
-    --color-cat-networking: 210 70% 45%;
-    --color-cat-security:   350 65% 48%;
-    --color-cat-data:       165 60% 38%;
-    --color-cat-developer:  265 50% 50%;
-
-    /* Typography */
     --font-family-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
     --font-family-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
     --base-font-size: 14px;
-
-    /* Motion */
-    --duration-micro:  150ms;
-    --duration-enter:  250ms;
-    --duration-exit:   200ms;
-    --ease-micro:      cubic-bezier(0.4, 0, 0.2, 1);
-    --ease-enter:      ease-out;
-    --ease-exit:       ease-in;
+    --duration-micro: 150ms;
+    --duration-enter: 250ms;
+    --duration-exit: 200ms;
+    --ease-micro: cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-enter: ease-out;
+    --ease-exit: ease-in;
   }
-
-  /* ─── Dark Theme ─── */
-  [data-theme="dark"] {
-    /* Background & Surfaces */
-    --color-bg-base:        220 10% 6%;
-    --color-surface-1:      220 10% 10%;
-    --color-surface-2:      220 10% 14%;
-    --color-surface-3:      220 10% 18%;
-
-    /* Borders */
-    --color-border-subtle:  220 10% 14%;
-    --color-border-default: 220 10% 20%;
-    --color-border-strong:  220 10% 35%;
-
-    /* Text */
-    --color-text-primary:   220 15% 95%;
-    --color-text-secondary: 220 10% 70%;
-    --color-text-muted:     220 10% 45%;
-
-    /* Accent — Desaturated Teal */
-    --color-accent-base:    180 50% 60%;
-    --color-accent-hover:   180 60% 65%;
-    --color-accent-muted:   180 40% 15%;
-    --color-accent-text:    180 60% 70%;
-
-    /* Semantic */
-    --color-success:        150 60% 45%;
-    --color-error:          0 60% 60%;
-    --color-warning:        40 80% 60%;
-    --color-info:           210 60% 60%;
-    --color-neutral:        215 14% 65%;
-
-    /* Category Accents (muted) */
-    --color-cat-networking: 210 70% 62%;
-    --color-cat-security:   350 65% 66%;
-    --color-cat-data:       165 55% 56%;
-    --color-cat-developer:  265 55% 70%;
-
-    /* Typography (theme-independent, duplicated for clarity) */
-    --font-family-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
-    --font-family-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-    --base-font-size: 14px;
-
-    /* Motion */
-    --duration-micro:  150ms;
-    --duration-enter:  250ms;
-    --duration-exit:   200ms;
-    --ease-micro:      cubic-bezier(0.4, 0, 0.2, 1);
-    --ease-enter:      ease-out;
-    --ease-exit:       ease-in;
+  :root[data-theme="ember"] {
+    /* Fill roles stay original; these existing palette colors qualify text. */
+    --ops-status-error-text: var(--color-chart-5);
+    --ops-status-info-text: var(--color-chart-1);
   }
-
-  /* ─── High-Contrast Slate Theme ───
-     The accessibility-guarantee theme. Values are authored to satisfy WCAG
-     AA by construction under the USWDS luminance-grade standard (grade delta
-     >=50 for body text, >=40 for large text/UI boundaries). See
-     docs/design/contrast-standard.md. */
-  [data-theme="slate"] {
-    /* Background & Surfaces */
-    --color-bg-base:        222 47% 11%;
-    --color-surface-1:      222 44% 14%;
-    --color-surface-2:      220 38% 18%;
-    --color-surface-3:      220 32% 23%;
-
-    /* Borders */
-    --color-border-subtle:  220 28% 30%;
-    --color-border-default: 215 22% 45%;
-    --color-border-strong:  210 25% 68%;
-
-    /* Text */
-    --color-text-primary:   0 0% 100%;
-    --color-text-secondary: 213 30% 86%;
-    --color-text-muted:     210 22% 74%;
-
-    /* Accent — Bright Cyan (high contrast on slate) */
-    --color-accent-base:    192 85% 56%;
-    --color-accent-hover:   190 90% 66%;
-    --color-accent-muted:   190 50% 20%;
-    --color-accent-text:    195 90% 74%;
-
-    /* Semantic */
-    --color-success:        142 70% 55%;
-    --color-error:          0 75% 65%;
-    --color-warning:        43 90% 60%;
-    --color-info:           200 80% 60%;
-    --color-neutral:        215 20% 72%;
-
-    /* Category Accents (muted) */
-    --color-cat-networking: 205 80% 68%;
-    --color-cat-security:   350 72% 70%;
-    --color-cat-data:       160 62% 60%;
-    --color-cat-developer:  270 60% 74%;
-
-    /* Typography (theme-independent, duplicated for clarity) */
-    --font-family-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
-    --font-family-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-    --base-font-size: 14px;
-
-    /* Motion */
-    --duration-micro:  150ms;
-    --duration-enter:  250ms;
-    --duration-exit:   200ms;
-    --ease-micro:      cubic-bezier(0.4, 0, 0.2, 1);
-    --ease-enter:      ease-out;
-    --ease-exit:       ease-in;
+  :root[data-theme="sea"] {
+    --ops-status-warning-text: var(--color-chart-3);
   }
 }

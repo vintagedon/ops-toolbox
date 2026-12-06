@@ -70,7 +70,7 @@ function JsonYamlConverter() {
       <div className="flex items-center justify-center mb-4">
         <button
           onClick={toggleDirection}
-          className="px-6 py-2 bg-accent hover:bg-accent-hover text-black font-medium rounded-md transition-micro"
+          className="px-6 py-2 bg-accent hover:bg-accent-hover text-on-fill font-medium rounded-md transition-micro"
         >
           {direction === 'json-to-yaml' ? 'JSON → YAML' : 'YAML → JSON'}
         </button>
