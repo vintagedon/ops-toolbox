@@ -20,6 +20,9 @@ Per-effort development history for ops-toolbox. Spec-execution worklogs and the 
 
 ## 1. Contents
 
+- [Sentinel workspace execution](worklog-2026-12-05-sentinel-workspace.md): gates, qualification, independent review and prepared PR text.
+
+
 ```
 work-logs/
 ├── worklog-2026-09-20-swa-token-auth.md  # Historical deployment repair

@@ -88,6 +88,7 @@ input::placeholder, textarea::placeholder { color: var(--color-text-muted); opac
 .cm-error-line::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--color-status-danger); }
 
 /* Workspace reflow: preserve tool internals while fitting controls to the work area. */
+#workspace-main p { max-inline-size: 70ch; }
 #workspace-main input, #workspace-main select, #workspace-main textarea { min-width: 0; max-width: 100%; }
 [data-route="/regex-tester"] .flex:has(> input[type="text"]) { flex-wrap: wrap; }
 @media (max-width: 639px) {

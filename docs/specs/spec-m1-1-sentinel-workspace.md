@@ -3,7 +3,7 @@ title: "1.1 Sentinel workspace"
 description: "A scalable workspace shell, useful home page, and coherent accessible themes"
 date: "2026-11-14"
 version: "0.6"
-status: "reviewed"
+status: "locally-qualified"
 tags:
   - type: specification
   - domain: design-system
@@ -231,18 +231,18 @@ tools remain local. Remove fixed-count/all-local assertions that incorrectly tre
 today's inventory as a permanent constraint; retain a baseline ID/path/category
 fixture proving no existing tool disappears or moves.
 
-- [ ] `npm run test -- tests/lib/toolRegistry.test.js tests/lib/toolFilters.test.js`
+- [x] `npm run test -- tests/lib/toolRegistry.test.js tests/lib/toolFilters.test.js`
   passes. Fixtures cover all six `processingMode`/`offlineCapable` combinations;
   only local/true passes local-only. Cover composed filters, empty/whitespace query,
   no matches, stable order and non-mutated input.
-- [ ] Category routes derive from the input entries, with unique nonempty slugs.
+- [x] Category routes derive from the input entries, with unique nonempty slugs.
   Existing categories map to `/category/data`, `/category/developer`,
   `/category/networking` and `/category/security`; unknown categories render NotFound.
   Reject tool paths equal to `category` or starting `category/`, and colliding
   category slugs. Tests use fixtures without adding live tools.
-- [ ] Mutation M1: replace the local-only AND with OR; the six-case fixture fails.
+- [x] Mutation M1: replace the local-only AND with OR; the six-case fixture fails.
   Mutation M2: admit a `category/networking` tool path; the collision test fails.
-- [ ] Record unchanged existing IDs/paths/categories and the public filter helper
+- [x] Record unchanged existing IDs/paths/categories and the public filter helper
   exports in the worklog for 1.4. No hard-coded UI tool totals remain in this gate's
   new contract; counts are derived from the supplied registry entries.
 
@@ -252,21 +252,21 @@ Implement the approved Light/Ember/Sea/System menu, palette mapping and migratio
 First replace raw palette classes with semantic tokens in the listed files. Keep
 all density/font controls and the global accessibility baseline.
 
-- [ ] `npm run test -- tests/hooks/useTheme.test.js tests/components/SettingsFlyout.test.jsx tests/migration/semanticColors.test.js`
+- [x] `npm run test -- tests/hooks/useTheme.test.js tests/components/SettingsFlyout.test.jsx tests/migration/semanticColors.test.js`
   passes. Cover missing/unknown/blocked storage, existing light/ember/sea/system,
   dark/slate migration, explicit System persistence, OS preference changes and
   reload. Both theme attributes agree before React mounts and after interaction;
   first paint uses the resolved background without a Dark/Slate flash.
-- [ ] `rg -n '(text|bg|border|ring)-(black|white)' src` has no matches (exit 1 is
+- [x] `rg -n '(text|bg|border|ring)-(black|white)' src` has no matches (exit 1 is
   expected). The committed pattern test enforces the same absence.
-- [ ] For Light, Ember and Sea, record rendered text/background pairs at 4.5:1
+- [x] For Light, Ember and Sea, record rendered text/background pairs at 4.5:1
   and controls/focus at 3:1, including secondary text and statuses. System is
   checked with both OS preferences. Keep visible keyboard focus, instant theme
   changes, reduced-motion suppression and bundled font requests.
-- [ ] Under `forced-colors: active`, inspect home, Text Transformer, Subnet
+- [x] Under `forced-colors: active`, inspect home, Text Transformer, Subnet
   Calculator and Password Generator: focus rings, control boundaries and status
   shapes remain distinguishable. Evidence includes screenshots and keyboard checks.
-- [ ] Mutation M3: restore `dark` as a resolved legacy preference; migration and
+- [x] Mutation M3: restore `dark` as a resolved legacy preference; migration and
   pre-paint agreement tests fail. Restore the mutation before the gate commit.
 
 ### Gate 1.1.3 — Workspace, home and category pages
@@ -275,24 +275,24 @@ Implement the accepted layout above, preserving meaningful headings, skip naviga
 per-tool lazy imports, error boundaries and every existing standalone URL. New
 category routes participate in prerendering, sitemap and descriptive metadata.
 
-- [ ] Run `npm run build`, then
+- [x] Run `npm run build`, then
   `npm run test -- tests/App.test.jsx tests/components tests/pages/Category.test.jsx tests/build/categoryRoutes.test.js`;
   both pass. Build checks compare generated category HTML and sitemap
   entries with registry-derived routes and assert route-specific titles/canonicals.
-- [ ] Search tests cover `/` from a noneditable target, Enter opening the first
+- [x] Search tests cover `/` from a noneditable target, Enter opening the first
   match, Enter with no matches doing nothing, Escape clearing while retaining
   focus, combined filters and reset. Shortcuts do not steal input from input,
   textarea, select, contenteditable or an IME composition. A category-page reset
   clears query/local-only but preserves its route's category scope.
-- [ ] Mobile navigation has a named toggle, selected-route indication, Escape
+- [x] Mobile navigation has a named toggle, selected-route indication, Escape
   dismissal and focus return; keyboard users can skip navigation, open a tool,
   use settings and return home. Route selection closes the mobile panel and leaves
   focus in a usable place. Test these interactions, not just component presence.
-- [ ] Fresh direct loads and client-side navigation both reach every category,
+- [x] Fresh direct loads and client-side navigation both reach every category,
   every registered tool, home and About. A nonexistent category reaches NotFound.
   At 2560 px, navigator plus main area spans at least 85% of the viewport and the
   index fills the main area; prose stays approximately 70 characters wide.
-- [ ] Mutation M4: omit one category from prerender output; the build-output parity
+- [x] Mutation M4: omit one category from prerender output; the build-output parity
   check fails. No screenshot-only check substitutes for this route proof.
 
 ### Gate 1.1.4 — Qualification and closeout
@@ -301,27 +301,27 @@ Include the independently reviewed 1.7 font repair before this final all-tools
 action qualification. Its absence blocks this gate, not the earlier workspace
 gates; do not inject test-only fonts to conceal a broken shipped tool.
 
-- [ ] From a clean checkout under the recorded parity toolchain, `npm ci`,
+- [x] From a clean checkout under the recorded parity toolchain, `npm ci`,
   `npm run test` and `npm run build` exit 0, with no unhandled test errors. Preserve
   already approved repairs; do not bypass a failing tool to qualify the shell.
-- [ ] Browser matrix: load every registered tool (25 at this baseline), home,
+- [x] Browser matrix: load every registered tool (25 at this baseline), home,
   About and every category at 320, 768, 1440 and 2560 px in Light, Ember and Sea.
   For each, verify visible heading, usable controls, selected route and no page
   overflow; wide data tables may scroll within a labelled region. At 1440 px also
   exercise System under both OS preferences and Mono/Comfortable across these
   pages. Check home and the three gate-2 representative tools at 200% zoom with
   keyboard navigation. Save the route/viewport/theme matrix and failures explicitly.
-- [ ] In a fresh browser context, block/log requests outside the local preview
+- [x] In a fresh browser context, block/log requests outside the local preview
   origin, exercise search/settings/navigation and one representative action in
   every tool. No external request, browser exception or unexpected console error
   is accepted. Font loading, reduced motion and forced-colors checks from gate 2
   remain valid for the final build.
-- [ ] Reshoot `assets/directory-hero.png`, update README alt text, derive the OG
+- [x] Reshoot `assets/directory-hero.png`, update README alt text, derive the OG
   count from registry data in `scripts/generate_og_card.py`, regenerate
   `public/og.png`, and visually inspect both assets. Update architecture, tool
   reference and privacy wording only to describe shipped behavior; make no
   blanket zero-network promise that becomes false when 1.4 adds DNS.
-- [ ] Review the diff against the allowed files and two permitted AGENTS sections.
+- [x] Review the diff against the allowed files and two permitted AGENTS sections.
   The review document records the final base, Sentinel SHA/license, tests,
   mutations, screenshots, contrast results and any unresolved operator decision.
 
@@ -351,3 +351,14 @@ requires green CI and operator review. The release sequence requires the accepte
 modules does not waive this order or the Sentinel prerequisite. Spec 1.2 shipped
 first on the prior shell by the 2026-11-15 decision; this unit restyles it with the
 other tools without altering its behavior.
+
+## Execution closeout — December 5, 2026
+
+Task #29 executed on `task/1-1-sentinel-workspace` from `6edf973`. Sentinel PR #9
+merged as `f6fb656ca8cffb398063f757b658712763b9aa08` after Don accepted all five
+palette questions. This supersedes historical prerequisite holds above; no later
+Sentinel commits were adopted. All four gates are locally qualified, with 704
+tests, clean build, browser qualification and independent review. See the
+[review](reviews/review-m1-1-sentinel-workspace.md) and
+[worklog](../../work-logs/worklog-2026-12-05-sentinel-workspace.md).
+Publication or merge is not inferred from execution approval.

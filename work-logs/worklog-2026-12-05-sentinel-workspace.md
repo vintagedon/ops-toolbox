@@ -1,7 +1,7 @@
 ---
 title: "1.1 Sentinel workspace execution"
 date: "2026-12-05"
-status: "executing"
+status: "locally-qualified"
 tags:
   - type: worklog
   - domain: design-system
@@ -147,3 +147,61 @@ Evidence: `gate3-build.log`, `gate3-focused-final.log`, `M4.log`,
 All25 representative tool actions also passed against the integrated build, with
 zero console/browser errors or off-origin requests (`workspace-actions.json`).
 Final clean-checkout qualification, assets and independent review remain gate4.
+
+## Gate 1.1.4 — qualification and local closeout
+
+Base `1b996ad`. Captured the Sea home at 1440×1000. The social-card generator
+now reads registry counts and pinned Sea roles and renders bundled Inter through
+Pillow/FreeType WOFF2. Initial generation exposed a wrong role name and the old
+unavailable system Lato dependency; both were repaired. The final 1200×630 card
+and home screenshot were visually inspected.
+
+Independent whole-branch review found mobile Escape failed while focus stayed on
+the toggle. Regression first: 1 failed / 2 passed. Handler moved to the enclosing
+aside: 3 passed. Real Enter→Escape and route-focus checks pass on the rebuilt
+artifact. Reviewer accepted the repair and final 70ch paragraph rule with no
+remaining actionable findings. Final reviewed source snapshot:
+`bf9c6c9b8236417445325a25efcbef6996f01554`.
+
+From that clean disposable checkout, using recorded Node/npm parity:
+`npm ci`, `npm run test`, `npm run build` all exit 0; 704 tests / 73 files;
+31 routes / 189 files; `git status --porcelain` empty. Dependencies and lockfile
+are unchanged. The complete 446-case matrix remains valid; after the final
+paragraph-only CSS addition, 93 wide cases verify width, prose and routes.
+Final clean-artifact checks: 25 tool actions and 9 interaction groups pass.
+Native 200% Chromium zoom means 720 CSS pixels within a 1440-pixel window and
+devicePixelRatio 2; it is not a CSS scaling simulation.
+
+The browser harness originally asserted mobile route focus before React's focus
+effect committed. It now waits for that event before the unchanged assertion;
+`final-qualified-interactions-synced/` is the final passing evidence. Earlier
+failed/interrupted runs are retained, not treated as acceptance.
+
+Evidence: `clean-final-{ci,test,build}.log`, `clean-final-status.txt`,
+`final-wide/`, `final-qualified-interactions-synced/`,
+`final-qualified-actions.json`, and the earlier gate proofs. Durable copies and
+SHA256SUMS are at the location in the review. Final closeout documents follow
+qualification; a source manifest binds all runtime files to the clean candidate.
+
+Sealed locally: four gate commits, no Ops push/PR/merge/deployment. Implementation
+is complete; operator review/publication and hosted CI are next. Primary and
+pure-preparation checkouts remain unchanged.
+
+### Prepared PR text — not published
+
+Title: feat: add Sentinel workspace and tool discovery
+
+Ops Toolbox now has persistent navigation, a grouped searchable tool index and
+category pages, giving the existing tools a workspace that can grow. Local-only
+combines with search/category, and Light/Ember/Sea/System use the accepted Sentinel
+source with explicit preference migration and accessible surface roles.
+
+Existing tools and URLs are preserved. Keyboard search, mobile focus/dismissal,
+wide layouts and generated category metadata are covered.
+
+Validation: 704 tests and clean build; 446 browser matrix cases plus 93 final wide
+checks; 25 tool actions; native 200% zoom; independent review clear after repairing
+mobile toggle Escape. See the 1.1 review/worklog for pinned source, mutations,
+contrast, screenshots and the unchanged public-host analytics exception.
+
+Closes #29
