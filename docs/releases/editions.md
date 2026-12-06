@@ -82,7 +82,8 @@ Use a **separate clean checkout at the same commit** for compatibility verificat
 ```bash
 npm ci
 npm run build
-node scripts/verify-deployment.mjs create dist
+GITHUB_SHA=$(git rev-parse HEAD) DEPLOYMENT_RUN_ID=local-edition-check \
+  node scripts/verify-deployment.mjs create dist
 npm run preview
 ```
 

@@ -36,8 +36,16 @@ stopping affected qualification for a separately owned repair. Proposed bounded
 amendment: prevent automatic resource loads from Markdown and Mermaid input before
 rendering; preserve ordinary text, diagrams and explicit navigation links wherever
 safe; add hostile-resource and legitimate-output tests with real browser request
-logs. Exact scratch patches and tradeoffs must be reviewed before application.
+logs. The operator approved this bounded repair amendment during execution. The tested
+Markdown patch may now be applied. Mermaid must preserve ordinary diagrams, styling
+and exports; the broad-restriction prototype is rejected. Any necessary additional
+feature restriction still requires review.
 No change to the admission rule, DNS exception or zero-attempt acceptance is proposed.
+The implemented Mermaid adapter uses the locked parser's actual graph data; its
+version/API contract fails closed on drift. A serialized pipeline protects mutable
+parser state, while source guards prevent stale previews/exports. Markdown uses
+a private sanitizer. Independent source and browser review is clean; final clean
+artifact qualification follows the source checkpoint.
 
 ## R2 — Hosted social-card build prerequisite
 
@@ -47,7 +55,9 @@ install it. Do not rely on unspecified runner packages. Proposed bounded workflo
 change before publishing1.4: create a temporary Python virtual environment, install
 `Pillow==13.0.0`, and add its bin directory to the job PATH before the existing build.
 No trigger, credential, deployment, permission or publication changes are proposed.
-The exact candidate diff is retained with execution evidence; it is not applied.
+The operator approved the exact isolated-environment prerequisite and compose
+comment correction. The workflow step is now applied; hosted execution remains
+pending publication approval.
 The isolated setup and actual card generation were tested locally.
 
 ## R3 — Default Docker source identity
@@ -69,8 +79,9 @@ scope review. Static archives already exist only as dirty development candidates
 
 Additional small documentation amendment: correct docker-compose.yml's stale
 comment that calls the default build air-gapped. Its behavior stays unchanged.
-No workflow or existing-tool amendment, public artifact upload,1.4 push/readiness/
-merge, or new deployment has been authorized by this review document.
+The operator approved the bounded renderer and CI/comment amendments. This review
+document does not authorize public artifact upload, 1.4 push/readiness/merge, or a
+new deployment.
 
 ## Handoff to1.3
 

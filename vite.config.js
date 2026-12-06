@@ -4,6 +4,7 @@
  * @license MIT
  */
 import {defineConfig} from 'vite';
+import {configDefaults} from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import {readFileSync} from 'node:fs';
 import {dirname, isAbsolute, relative, resolve} from 'node:path';
@@ -61,5 +62,5 @@ const editions={
 export default defineConfig({
   plugins:[editions,react()],
   base:'/',
-  test:{environment:'jsdom',globals:true,setupFiles:'./tests/setup.js'},
+  test:{environment:'jsdom',globals:true,setupFiles:'./tests/setup.js',exclude:[...configDefaults.exclude,'tests/editions/releaseEditions.test.js']},
 });

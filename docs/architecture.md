@@ -253,6 +253,25 @@ They do not replace browser qualification with denied/logged external requests.
 Markdown and Mermaid remote-image attempts currently block gate 1.4.4; these candidates are not
 qualified releases.
 
+### Renderer resource admission
+
+Markdown uses a private DOMPurify instance and an inert template so resource
+attributes are removed before anything enters the preview. It does not alter
+Mermaid's sanitizer or global browser APIs.
+
+Mermaid's resource policy is pinned to the installed 12.3.0 parser. It reads the
+actual parsed graph, labels, styles and configuration before rendering; it does
+not reconstruct metadata syntax with a second lexer. The internal parsed-database
+adapter validates required shapes and fails closed if the dependency version or
+API changes. Dependency upgrades must review this adapter and rerun the built
+browser suite, not simply update the version constant. Configuration, admission
+and rendering are serialized for the Mermaid singleton to protect its mutable
+parser state. Source generations guard stale results and exports.
+
+`npm run test:editions` is opt-in; [its prerequisites and commands](../tests/editions/README.md)
+are separate from the default self-contained unit suite. It verifies actual served
+artifact bytes, routes, representative actions and renderer resource probes.
+
 ### Fonts
 
 Inter and JetBrains Mono are bundled, not fetched. They are imported in `src/main.jsx` and register as `'Inter Variable'` / `'JetBrains Mono Variable'`, which lead the `--font-family-sans` / `--font-family-mono` token stack. The build emits the woff2 files directly, so typography needs no external font service. Hosting-layer injections are separate from the application bundle.

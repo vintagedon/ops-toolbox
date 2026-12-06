@@ -14,7 +14,8 @@
         "test:watch": "vitest",
         "build:full": "node scripts/build-editions.mjs full",
         "build:airgap": "node scripts/build-editions.mjs airgap",
-        "package:edition": "node scripts/package-editions.mjs"
+        "package:edition": "node scripts/package-editions.mjs",
+        "test:editions": "node --test tests/editions/releaseEditions.test.js"
     },
     "dependencies": {
         "@codemirror/commands": "^6.10.3",

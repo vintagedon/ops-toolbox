@@ -42,7 +42,8 @@ Utility modules with zero React dependencies. Computation modules transform inpu
 | `fileHash.js` | File hashing: MD5, SHA-1, SHA-256, SHA-512 |
 | `jsonDiff.js` | JSON structural diff (jsondiffpatch) |
 | `mac.js` | MAC address normalization and OUI extraction |
-| `markdownUtils.js` | Markdown rendering with DOMPurify sanitization |
+| `markdownUtils.js` | Inert Markdown sanitization with a private purifier; removes automatic resource loads while retaining ordinary markup and explicit links |
+| `mermaidSourcePolicy.js` | Pre-render resource admission using inert markup/CSS checks and the pinned Mermaid 12.3.0 parsed database; serialized rendering retains ordinary syntax |
 | `regexTester.js` | Regex matching with capture group extraction |
 | `sqlFormat.js` | SQL formatting (sql-formatter) |
 | `uuidUtils.js` | UUID v4 and v7 generation |
@@ -57,8 +58,8 @@ Utility modules with zero React dependencies. Computation modules transform inpu
 
 ## 2. DNS integration contract
 
-This is independent preparation for spec 1.4; no DNS route or edition admission is
-implemented here. `normalizeDnsQuery(domain, type)` accepts ASCII hostname labels
+Spec 1.4 integrates this contract with the full-only DNS route and build-selected
+edition admission. `normalizeDnsQuery(domain, type)` accepts ASCII hostname labels
 (including already encoded punycode), trims surrounding whitespace, lowercases,
 and removes one optional trailing root dot. Labels are at most 63 characters;
 normalized names are at most 253. URLs, IP literals, numeric-only names, wildcard
@@ -84,7 +85,8 @@ completed response separate from pending input. Copy/export must use that
 selected response, and never invoke lookup or export a stale/null result. The
 adapter adds no app URL state, storage or logs; Cloudflare has its own documented
 retention policy. See the [provider receipt and partial-gate worklog](../../work-logs/worklog-2026-12-05-release-editions.md).
-UI actions, rendering, exports and airgap exclusion still require integration tests.
+UI actions, rendering, exports and airgap exclusion are covered by component tests
+and explicit built-artifact qualification; see tests/editions/README.md.
 
 ## 3. Related
 

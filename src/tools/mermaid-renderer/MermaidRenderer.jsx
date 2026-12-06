@@ -21,6 +21,7 @@ import {
 import mermaid from 'mermaid';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getMermaidConfig } from './config';
+import { renderMermaidLocally } from '../../lib/mermaidSourcePolicy';
 import Editor from './Editor';
 
 const DEFAULT_DIAGRAM = `flowchart TB
@@ -110,6 +111,13 @@ function MermaidRenderer() {
   });
   const containerRef = useRef(null);
   const renderTimeout = useRef(null);
+  const renderGeneration = useRef(0);
+  const currentSource = useRef(code);
+  currentSource.current = code;
+  const [renderedSource, setRenderedSource] = useState(null);
+  const canExport = renderedSource === code && !error;
+
+  useEffect(() => () => { renderGeneration.current++; }, []);
 
   // Register ELK layout engine (runs once on module load)
   useEffect(() => {
@@ -134,20 +142,30 @@ function MermaidRenderer() {
   // Memoized render function
   const reRender = useCallback(async () => {
     if (!containerRef.current) return;
+    const generation = ++renderGeneration.current;
+    const isCurrent = () => containerRef.current && generation === renderGeneration.current && currentSource.current === code;
 
     try {
       setError(null);
       setErrorLine(null);
+      setRenderedSource(null);
+      containerRef.current.innerHTML = '';
       const id = 'mermaid-svg-' + Math.random().toString(36).slice(2, 11);
-      const { svg } = await mermaid.render(id, code);
+      const result = await renderMermaidLocally(mermaid, getMermaidConfig(theme, layout), code, id, isCurrent);
+      if (!result || !isCurrent()) return;
+      const { svg } = result;
       containerRef.current.innerHTML = svg;
+      setRenderedSource(code);
     } catch (err) {
+      if (!isCurrent()) return;
+      containerRef.current.innerHTML = '';
+      setRenderedSource(null);
       console.error('Mermaid render error:', err);
       const msg = err.message || 'Syntax Error';
       setError(msg);
       setErrorLine(parseMermaidError(msg, code));
     }
-  }, [code]);
+  }, [code, theme, layout]);
 
   // Persist preferences
   useEffect(() => {
@@ -160,7 +178,6 @@ function MermaidRenderer() {
   // Initialize mermaid and render on theme/layout/elkReady change
   useEffect(() => {
     if (!elkReady && layout === 'elk') return;
-    mermaid.initialize(getMermaidConfig(theme, layout));
     reRender();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [theme, layout, elkReady]);
@@ -186,7 +203,7 @@ function MermaidRenderer() {
   };
 
   const copySVG = () => {
-    if (!containerRef.current) return;
+    if (!containerRef.current || !canExport) return;
     const svg = containerRef.current.innerHTML;
     navigator.clipboard.writeText(svg)
       .then(() => {
@@ -200,7 +217,7 @@ function MermaidRenderer() {
   };
 
   const downloadSVG = () => {
-    if (!containerRef.current) return;
+    if (!containerRef.current || !canExport) return;
     const svg = containerRef.current.innerHTML;
     const blob = new Blob([svg], { type: 'image/svg+xml' });
     const url = URL.createObjectURL(blob);
@@ -214,7 +231,7 @@ function MermaidRenderer() {
   };
 
   const downloadPNG = () => {
-    if (!containerRef.current) return;
+    if (!containerRef.current || !canExport) return;
     const svgElement = containerRef.current.querySelector('svg');
     if (!svgElement) return;
 
@@ -277,6 +294,7 @@ function MermaidRenderer() {
         </button>
         <button
           onClick={copySVG}
+          disabled={!canExport}
           className="flex items-center gap-2 px-3 py-1.5 bg-surface-1 hover:bg-surface-2 text-text-secondary text-sm font-medium rounded-md border border-border transition-micro"
           title="Copy SVG"
         >
@@ -285,6 +303,7 @@ function MermaidRenderer() {
         </button>
         <button
           onClick={downloadSVG}
+          disabled={!canExport}
           className="flex items-center gap-2 px-3 py-1.5 bg-surface-1 hover:bg-surface-2 text-text-secondary text-sm font-medium rounded-md border border-border transition-micro"
           title="Download SVG"
         >
@@ -293,6 +312,7 @@ function MermaidRenderer() {
         </button>
         <button
           onClick={downloadPNG}
+          disabled={!canExport}
           className="flex items-center gap-2 px-3 py-1.5 bg-accent hover:bg-accent-hover text-on-fill text-sm font-medium rounded-md transition-micro"
           title="Download PNG"
         >
@@ -341,6 +361,7 @@ function MermaidRenderer() {
             <span>{code.split('\n').length} lines</span>
             {error && (
               <span
+                role="alert"
                 className="flex items-center gap-1 text-status-error cursor-pointer"
                 onClick={() => {
                   if (errorLine) {

@@ -327,7 +327,7 @@ see [Release editions](../releases/editions.md).
 | **Source** | `src/tools/MarkdownPreviewer.jsx` + `src/lib/markdownUtils.js` |
 | **Library** | `marked`, `dompurify` |
 | **Mode** | Local |
-| **Description** | Live Markdown editor with GFM support. Rendered HTML is sanitized through DOMPurify to prevent XSS. Toggle GFM and line breaks. Copy source markdown or rendered HTML. |
+| **Description** | Live Markdown editor with GFM support. Rendered HTML is sanitized through DOMPurify to prevent XSS. Toggle GFM and line breaks. Copy source markdown or rendered HTML. Automatic resource loads are removed before insertion: remote/relative images, responsive sources, raw CSS and media references do not load. Ordinary Markdown, explicit navigation links and embedded raster data remain supported. |
 
 ---
 

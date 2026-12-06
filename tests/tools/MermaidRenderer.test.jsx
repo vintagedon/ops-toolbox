@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import mermaid from 'mermaid';
 import MermaidRenderer from '../../src/tools/mermaid-renderer/MermaidRenderer.jsx';
 import { getMermaidConfig } from '../../src/tools/mermaid-renderer/config.js';
 
@@ -8,9 +9,15 @@ vi.mock('mermaid', () => ({
   default: {
     initialize: vi.fn(),
     render: vi.fn().mockResolvedValue({ svg: '<svg></svg>' }),
+    parse: vi.fn().mockResolvedValue({diagramType:'flowchart-v2',config:{}}),
+    mermaidAPI: {getDiagramFromText:vi.fn(async source=>{
+      const nodes=source.includes('https://example.invalid/p.png')?[{img:'https://example.invalid/p.png'}]:[];
+      return {type:'flowchart-v2',db:{getVertices:()=>new Map(nodes.map((node,index)=>[index,node])),getEdges:()=>[],getClasses:()=>new Map(),getData:()=>({nodes,edges:[]})}};
+    })},
     registerLayoutLoaders: vi.fn(),
   },
 }));
+vi.mock('../../src/tools/mermaid-renderer/Editor.jsx',()=>({default:({value,onChange})=><textarea aria-label="Diagram source" value={value} onChange={event=>onChange(event.target.value)}/>}));
 
 // Mock localStorage
 const mockLocalStorage = {
@@ -75,6 +82,9 @@ describe('config.js', () => {
 describe('MermaidRenderer component', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockLocalStorage.getItem.mockImplementation(key=>key==='mermaid-layout'?'dagre':null);
+    mermaid.parse.mockResolvedValue({diagramType:'flowchart-v2',config:{}});
+    mermaid.render.mockResolvedValue({svg:'<svg data-testid="diagram-output"></svg>'});
   });
 
   it('renders without crashing (may need to mock mermaid.render and mermaid.registerLayoutLoaders)', () => {
@@ -90,5 +100,57 @@ describe('MermaidRenderer component', () => {
     expect(screen.getByTitle('Copy SVG')).toBeInTheDocument();
     expect(screen.getByTitle('Download SVG')).toBeInTheDocument();
     expect(screen.getByTitle('Download PNG')).toBeInTheDocument();
+  });
+
+  it('rejects resources before render and clears a previously exportable diagram',async()=>{
+    const errors=vi.spyOn(console,'error').mockImplementation(()=>{});
+    render(<MermaidRenderer/>);
+    await screen.findByTestId('diagram-output');
+    mermaid.render.mockClear();
+    fireEvent.change(screen.getByLabelText('Diagram source'),{target:{value:'flowchart TD\n A@{img: "https://example.invalid/p.png"}'}});
+    expect(await screen.findByRole('alert')).toHaveTextContent(/automatic resource request/i);
+    expect(mermaid.render).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('diagram-output')).not.toBeInTheDocument();
+    expect(screen.getByTitle('Download SVG')).toBeDisabled();
+    expect(screen.getByTitle('Download PNG')).toBeDisabled();
+    expect(screen.getByTitle('Copy SVG')).toBeDisabled();
+    errors.mockRestore();
+  });
+
+  it('does not render a stale parse result after newer source is rejected',async()=>{
+    const errors=vi.spyOn(console,'error').mockImplementation(()=>{});
+    render(<MermaidRenderer/>);
+    await screen.findByTestId('diagram-output');
+    let settle;
+    mermaid.parse.mockImplementationOnce(()=>new Promise(resolve=>{settle=resolve;}));
+    fireEvent.change(screen.getByLabelText('Diagram source'),{target:{value:'flowchart TD\n A --> B'}});
+    await waitFor(()=>expect(settle).toBeTypeOf('function'));
+    mermaid.render.mockClear();
+    fireEvent.change(screen.getByLabelText('Diagram source'),{target:{value:'flowchart TD\n A@{img: "https://example.invalid/p.png"}'}});
+    await new Promise(resolve=>setTimeout(resolve,350));
+    settle({diagramType:'flowchart-v2',config:{}});
+    await screen.findByText(/automatic resource request/i);
+    await new Promise(resolve=>setTimeout(resolve,20));
+    expect(mermaid.render).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('diagram-output')).not.toBeInTheDocument();
+    errors.mockRestore();
+  });
+
+  it('does not restore an older SVG after newer source is rejected',async()=>{
+    const errors=vi.spyOn(console,'error').mockImplementation(()=>{});
+    render(<MermaidRenderer/>);
+    await screen.findByTestId('diagram-output');
+    let settle;
+    mermaid.render.mockImplementationOnce(()=>new Promise(resolve=>{settle=resolve;}));
+    fireEvent.change(screen.getByLabelText('Diagram source'),{target:{value:'flowchart TD\n A --> B'}});
+    await waitFor(()=>expect(settle).toBeTypeOf('function'));
+    fireEvent.change(screen.getByLabelText('Diagram source'),{target:{value:'flowchart TD\n A@{img: "https://example.invalid/p.png"}'}});
+    await new Promise(resolve=>setTimeout(resolve,350));
+    settle({svg:'<svg data-testid="stale-output"></svg>'});
+    await screen.findByText(/automatic resource request/i);
+    await new Promise(resolve=>setTimeout(resolve,20));
+    expect(screen.queryByTestId('stale-output')).not.toBeInTheDocument();
+    expect(screen.getByTitle('Download SVG')).toBeDisabled();
+    errors.mockRestore();
   });
 });

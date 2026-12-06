@@ -188,7 +188,7 @@ Don approved publishing/merging1.1 when clean, production verification, then1.4.
 PR30 merged as `d55d422dddaac108e0b599097c9b03f6ba9c63bb` after722tests/build,
 Docker and clean Codex/Kilo reviews. Production run47608962718 verified189files
 onbothhosts; live31pages and25toolactions pass. Existing public analytics injection
-and Mermaid race issue31 are retained exceptions, not new edition capabilities.
+and Mermaid race issue 31 are retained exceptions, not new edition capabilities.
 
 Integrated1.1SHA: `d55d422dddaac108e0b599097c9b03f6ba9c63bb`.
 Accepted Sentinel pin: `f6fb656ca8cffb398063f757b658712763b9aa08`.
@@ -288,7 +288,7 @@ prepared because this spec excludes other tools' business logic. All other 25 no
 tool actions pass in the scratch CSP probe; this does not waive the adversarial gaps.
 
 Build prerequisite review also found that the existing hosted workflow does not
-explicitly provision Pillow. A bounded isolated-venv/Pillow13.0.0 proposal is tested
+explicitly provision Pillow. A bounded isolated-venv/Pillow 13.0.0 proposal is tested
 locally but remains unapplied pending workflow approval. The existing compose header
 still calls its default image air-gapped; compose is outside this spec's file list,
 so its comment correction accompanies that review rather than being applied silently.
@@ -300,3 +300,78 @@ airgap-resource-probe.json,mermaid-resource-probe.json,airgap-csp-probe.json}.
 Scratch probes and archives are review evidence only. Final clean-checkout builds,
 both build orders, archive/image runtime and offline save/load remain open.
 No 1.4 push, PR, workflow edit, deployment or publication has occurred.
+
+
+## Clean checkpoint verification and approved repair amendment
+
+Checkpoint 9bbac6bec323c8cf9e15626d797eebd1b82b2694 was cloned independently for
+qualification. npm ci and all 918 tests / 79 files pass. Both build orders pass;
+selected stale files are removed, the other edition's manifest stays identical,
+and the root compatibility build correctly refuses nested edition outputs.
+Clean full/airgap archives were extracted and their complete checksums verified.
+A separate clean checkout builds the root-dist compatibility output. The deployment
+verifier recorded 321 files after its required GITHUB_SHA/DEPLOYMENT_RUN_ID variables
+were supplied (the first local invocation correctly rejected missing identity).
+Documentation now shows those variables.
+
+Both clean images were built with explicit source identity, saved, checksummed,
+removed by their task-owned tag, loaded again with the same image ID, and run with
+--pull=never. Both became healthy and passed the unchanged five-check smoke suite.
+Every declared route plus excluded/unknown route cases passed on both archives and
+both restored images:132 browser route checks, no external requests or page errors.
+All 25 meaningful local-tool actions pass from the extracted airgap archive. Full's
+real DNS success, blocked-network/local-tool continuation and six theme/viewport
+interaction cases also pass against the restored clean image.
+
+These are partial pre-repair receipts, not a qualified release: the confirmed
+Markdown/Mermaid resource probes still invalidate the airgap gate at 9bbac6b.
+Exact manifests, archive/image checksums, image IDs and test receipts are joined in
+ops14-integration/pre-repair-receipt.json. Final repair artifacts require new source
+identity and fresh qualification; none of these old hashes certify repaired code.
+
+The operator explicitly answered "Approve renderer repairs" and "Approve CI
+prerequisite and comment". Spec 1.4 is amended to v0.6 for these bounded changes.
+The tested Markdown repair is being integrated; an independent review also caught
+SVG image fragments that request the current document, now covered by regressions.
+The Mermaid broad-feature-ban prototype is rejected. Its implementation must retain
+ordinary shapes, styling, frontmatter and exports while preventing automatic
+resource loads before rendering; extra feature restrictions require review.
+
+The exact isolated Python/Pillow 13.0.0 workflow prerequisite and compose comment
+correction are applied. Workflow YAML, ordering and shell syntax checks pass; an
+isolated local environment installed that version and generated a real social card.
+No deployment behavior changed. Hosted CI proof awaits a future authorized push.
+The approved repair integration may use minimal async ownership guards needed to
+prevent older renders overwriting rejected input; this does not dispatch unrelated
+lifecycle work or claim issue 31 closed.
+
+## Gate 1.4.3 — Separate artifacts and approved renderer repairs
+
+The build/package implementation checkpoint is complete with the approved v0.6
+amendments. Full and airgap builds pass after renderer repair; the lockfile remains
+unchanged (acf3b68010c5c8d51811e2bb15c033e035d59c8c496d8e70f6d4689266719fc4).
+Default unit discovery remains self-contained: 1,020 tests in 80 files pass. The
+final accessible Mermaid error announcement also passes all nine component tests.
+The opt-in artifact runner checks served/local file identity, routes, meaningful
+operations and resource attempts separately; final clean runtime receipts are gate4.
+
+Markdown uses a private sanitizer and inert resource removal. Mermaid validates
+actual parsed graph data before rendering, retaining ordinary styles, shapes,
+frontmatter, embedded raster images, and SVG/PNG exports. The adapter deliberately
+pins Mermaid 12.3.0 and fails closed if its private parser contract changes. The
+complete parser/admission/render pipeline is serialized; stale results cannot
+replace rejected input or enable stale exports. No global browser/sanitizer patch
+or dependency change was introduced. Independent source/browser review found no
+remaining findings after the parsed-data repair. Four export combinations (both
+layouts and both internal themes) preserve styled diagrams and valid SVG/PNG.
+
+One implementation worker stopped on an automated content block. Its stopped turn
+is not a passing check; the root completed normal build/browser verification and
+an independent reviewer checked the final parser-based implementation. Saved
+receipts include repair-final-tests.log, repair-full-build.log,
+repair-airgap-build.log, mermaid-alert-tests.log and repair-exports/ under
+ops14-integration, plus ops14-review-resource-policy's final review receipts.
+The approved workflow prerequisite is implemented and locally tested; hosted CI
+and public release remain pending authorization. Gate4 will freeze this source
+commit and qualify its archives and saved/restored images independently of the
+pre-repair 9bbac6b evidence. No1.4 push or publication has occurred.
