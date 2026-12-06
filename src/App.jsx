@@ -19,6 +19,7 @@ const About = lazy(() => import('./pages/About'));
 
 // Map each tool registry id to its lazy-loaded component for code-splitting
 const toolComponents = {
+  'dns-lookup': lazy(() => import('./tools/DnsLookup')),
   'subnet-calculator': lazy(() => import('./tools/SubnetCalculator')),
   'jwt-decoder': lazy(() => import('./tools/JwtDecoder')),
   'password-generator': lazy(() => import('./tools/PasswordGenerator')),

@@ -26,7 +26,7 @@ Utility modules with zero React dependencies. Computation modules transform inpu
 | `toolFilters.js` | Validated local-only admission, composed search and category route derivation for selected entries |
 | `toolRegistry.js` | Canonical tool metadata and query helpers |
 | `dnsLookup.js` | ASCII hostname validation, six DNS record types, text-only response normalization and CSV escaping |
-| `dnsClient.js` | Explicit Cloudflare lookup with a ten-second timeout, cancellation and stale-result suppression; not yet wired into a route |
+| `dnsClient.js` | Explicit Cloudflare lookup with a ten-second timeout, cancellation and stale-result suppression; loaded only by the connected DNS workspace |
 | `password.js` | Cryptographic password/passphrase generation (rejection sampling) with numeric padding bounded to 0–12 digits |
 | `secretBatch.js` | CSV serialization for generated secret batches |
 | `subnet.js` | IPv4 CIDR math, subnet info, and interactive tree model |

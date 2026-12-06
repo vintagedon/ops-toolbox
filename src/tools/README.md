@@ -16,7 +16,7 @@ tags:
 
 One React component per utility tool. Each component manages its own local state, imports pure logic from `src/lib/`, and uses shared primitives from `src/components/` and `src/hooks/`.
 
-Tools are lazy-loaded via `React.lazy()` in `App.jsx` — only the visited tool's bundle is fetched.
+Tools use `React.lazy()` through the edition-selected component map consumed by `App.jsx` — only the visited tool's bundle is fetched. Connected tools are included only in the full edition.
 
 ---
 
@@ -26,6 +26,7 @@ Tools are lazy-loaded via `React.lazy()` in `App.jsx` — only the visited tool'
 |-----------|------|----------|
 | `SubnetCalculator.jsx` | Subnet Calculator | Networking |
 | `CidrExpander.jsx` | CIDR Expander | Networking |
+| `DnsLookup.jsx` | DNS Lookup (full edition; explicit Cloudflare request) | Networking |
 | `JwtDecoder.jsx` | JWT Decoder | Security |
 | `PasswordGenerator.jsx` | Password Generator | Security |
 | `SshKeyGenerator.jsx` | SSH Keypair Generator | Security |
@@ -49,6 +50,8 @@ Tools are lazy-loaded via `React.lazy()` in `App.jsx` — only the visited tool'
 | `UuidGenerator.jsx` | UUID Generator | Developer |
 | `UnixEpochTool.jsx` | Unix Epoch | Developer |
 | `MarkdownPreviewer.jsx` | Markdown Previewer | Developer |
+
+DNS Lookup uses the reviewed `dnsClient.js` lifecycle and `dnsLookup.js` parser. It sends a domain/type to Cloudflare only when Look up is chosen, cancels on navigation, and exports only a completed response. Local tools remain independent of this connected capability.
 
 ---
 

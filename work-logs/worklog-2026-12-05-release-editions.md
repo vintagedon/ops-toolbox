@@ -225,3 +225,24 @@ editionManifest/toolRegistry pass, covering sixcapabilitycombinations,invalidand
 missingmetadata,neutraldescriptors,emptycategories,immutability,startinginventory
 anduniqueDNSaddition. Root reviewed data/wording before generating entrypoints.
 This gate completes data only; UI/build/runtime gates remain open.
+
+## Gate 1.4.2 — DNS adapter and workspace complete
+
+The reviewed parser/adapter now backs a lazy DNS Lookup page. The page discloses
+Cloudflare and the transmitted domain/type before Look up, documents ASCII input
+and the ten-second deadline, and makes no request on load, typing or export.
+A fresh controller per effect setup handles StrictMode and disposes pending work.
+Completed query metadata stays with its copy/export; starting a new query clears it.
+TXT remains text, and CSV cells are escaped/formula-neutralized by the pure module.
+
+Evidence: 28 UI cases pass with the real adapter and deterministic mocked fetch;
+together with parser/adapter and route tests, 146 cases pass in four files. The
+initial UI/route checks failed before implementation. An isolated mutation removing
+the stale-null guard fails the newer-request-pending case. Real Chromium against
+the integrated page sent exactly one normalized example.com/A request on Look up,
+returned two answers, and reported no page errors. Provider receipt:
+ops14-integration/dns-live.json; UI evidence: ops14-dns-ui/receipt.md.
+Production build passes with 32 routes. No dependency/workflow changes.
+
+Edition entry-point generation, packaging and final clean-artifact/runtime checks
+remain open. The parallel script lane's files are not part of this gate commit.
