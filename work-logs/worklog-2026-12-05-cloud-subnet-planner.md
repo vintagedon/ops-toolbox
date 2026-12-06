@@ -211,3 +211,10 @@ split must respect root-wide private scope, malformed UTF-8 must not silently
 replace the current plan, and wide characters must wrap in standalone SVG.
 Also preserved the original usable-IP detail for the selected leaf as its
 profile-specific assignable range. Focused regressions were added before fixes.
+
+Follow-up review confirmed the state fixes and found that two-/three-em
+punctuation could still exceed heuristic wrapping in SVG. The serializer
+now fits note lines using local browser font measurements when available
+and emits explicit text lengths for standalone viewers. The new pure test
+failed before the fix; 57 focused tests pass. The artifact runner checks
+the actual SVG text bounds in a separate document with wide glyphs.

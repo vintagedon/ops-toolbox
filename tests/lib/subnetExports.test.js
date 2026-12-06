@@ -156,6 +156,21 @@ describe('portable safe leaf exports', () => {
     expect(lines.some(line=>line.includes('👨‍👩‍👧‍👦'))).toBe(true);
     expect(lines.join('')).toBe(note.replaceAll('\t','    '));
   });
+  it('keeps measured wide punctuation inside the standalone canvas', () => {
+    const note = '⸺'.repeat(45) + '⸻'.repeat(50);
+    const grammar = { '⸺': 28, '⸻': 42 };
+    const measureText = text => [...text].reduce((width,char)=>width + (grammar[char] ?? 9),0);
+    const state = act(createPlan('10.0.0.0/24'), { type:'note', id:'10.0.0.0/24', note });
+    const doc = new DOMParser().parseFromString(exportPlanSVG(state,{measureText}), 'image/svg+xml');
+    const lines = [...doc.querySelectorAll('text.note')];
+    expect(lines.map(line=>line.textContent).join('')).toBe(note);
+    for(const line of lines){
+      const width = measureText(line.textContent);
+      expect(width).toBeLessThanOrEqual(920);
+      expect(Number(line.getAttribute('textLength'))).toBe(width);
+      expect(line.getAttribute('lengthAdjust')).toBe('spacingAndGlyphs');
+    }
+  });
   it('keeps tiny map areas proportional instead of inventing a minimum width', () => {
     const root = node(0, 0, [node(0, 1), node(2147483648, 1)]);
     let current = root.children[0];

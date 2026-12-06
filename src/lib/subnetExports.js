@@ -81,18 +81,22 @@ function xml(text) {
   return String(text).replace(/[^\u0009\u000A\u000D\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, '\uFFFD')
     .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&apos;');
 }
-// Reserve more room for fallback/CJK/emoji glyphs than for Latin monospace.
 const lineBudget = 920;
 const graphemes = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
-const glyphWidth = char => /^[ -~]$/.test(char) ? 9 : 20;
+const glyphWidth = char => char === '⸻' ? 42 : char === '⸺' ? 28 : /^[ -~]$/.test(char) ? 9 : 20;
+function estimateWidth(text) {
+  let width = 0;
+  for (const char of text) width += glyphWidth(char);
+  return width;
+}
 
-function wrapNote(note) {
+function wrapNote(note, measure) {
   const lines = [];
   for (const original of note.split(/\r\n|\r|\n/)) {
     const text = original.replaceAll('\t', '    ');
     let line = '', width = 0;
     function append(segment, cost) {
-      if (width + cost > lineBudget) {
+      if (line && width + cost > lineBudget) {
         lines.push(line);
         line = '';
         width = 0;
@@ -101,12 +105,12 @@ function wrapNote(note) {
       width += cost;
     }
     if (!graphemes || /^[ -~]*$/.test(text)) {
-      for (const char of text) append(char, glyphWidth(char));
+      for (const char of text) append(char, measure(char));
     } else {
       for (const { segment } of graphemes.segment(text)) {
-        const cost = [...segment].reduce((total, char) => total + glyphWidth(char), 0);
+        const cost = measure(segment);
         if (cost <= lineBudget) append(segment, cost);
-        else for (const char of segment) append(char, glyphWidth(char));
+        else for (const char of segment) append(char, measure(char));
       }
     }
     lines.push(line);
@@ -119,7 +123,17 @@ function wrapNote(note) {
  * Export-local semantic tokens use the current light palette; no external fonts/resources.
  * This serializer is prepared independently of the future accessible in-app map/print UI.
  */
-export function exportPlanSVG(state) {
+export function exportPlanSVG(state, { measureText = estimateWidth } = {}) {
+  // The browser can supply its local font metrics. The SVG fixes each note's
+  // fitted length so a different viewer's font fallback cannot clip it.
+  const widths = new Map();
+  function measure(segment) {
+    if (widths.has(segment)) return widths.get(segment);
+    const width = measureText(segment);
+    const measured = Number.isFinite(width) && width >= 0 ? width : estimateWidth(segment);
+    if (widths.size < 1024) widths.set(segment, measured);
+    return measured;
+  }
   const summary = validSummary(state);
   const profile = getProfile(state.profile);
   const mapWidth = 960;
@@ -134,8 +148,10 @@ export function exportPlanSVG(state) {
     ledger.push(`<text x="20" y="${y}">${index + 1}. ${leaf.id} — total ${leaf.total}; reserved ${leaf.reserved}; assignable ${leaf.assignable}</text>`);
     y += 20;
     if (leaf.note) {
-      for (const line of wrapNote(leaf.note)) {
-        ledger.push(`<text class="note" xml:space="preserve" x="40" y="${y}">${xml(line)}</text>`);
+      for (const line of wrapNote(leaf.note, measure)) {
+        const length = Math.min(lineBudget, measure(line));
+        const fit = length > 0 ? ` textLength="${length.toFixed(3)}" lengthAdjust="spacingAndGlyphs"` : '';
+        ledger.push(`<text class="note" xml:space="preserve" x="40" y="${y}"${fit}>${xml(line)}</text>`);
         y += 18;
       }
     }

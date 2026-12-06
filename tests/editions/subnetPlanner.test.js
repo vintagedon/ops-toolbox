@@ -11,7 +11,7 @@ const profilePicker = page => page.getByLabel('Planning profile');
 const note = page => page.getByLabel('Subnet note');
 const revision = '2026-12-05.1';
 const sizeLimit = 2 * 1024 * 1024;
-const wideNote = '😀'.repeat(110)+'👨‍👩‍👧‍👦'+'中'.repeat(110)+'\t'+'final';
+const wideNote = '😀'.repeat(110)+'👨‍👩‍👧‍👦'+'中'.repeat(110)+'⸺'.repeat(45)+'⸻'.repeat(50)+'\t'+'final';
 const testNote = ' \t=1+2, "quoted"\n<script>not markup</script> & data';
 
 function fixture(root, profile = 'generic') {
@@ -39,6 +39,31 @@ async function download(page, label, filename) {
   assert.equal(result.suggestedFilename(), filename);
   assert.equal(await result.failure(), null);
   return readFile(await result.path(), 'utf8');
+}
+
+async function verifySvgBounds(page, svg, origin) {
+  const svgPage = await page.context().newPage();
+  const url = origin + '/qualification-subnet-plan.svg';
+  const errors = [];
+  svgPage.on('pageerror', error=>errors.push(error.message));
+  try {
+    await svgPage.route(url, route=>route.fulfill({ contentType:'image/svg+xml', body:svg }));
+    await svgPage.goto(url);
+    await svgPage.evaluate(()=>document.fonts.ready);
+    const bounds = await svgPage.evaluate(()=>{
+      const svg = document.documentElement;
+      const lines = [...svg.querySelectorAll('text.note')];
+      return {
+        text: lines.map(line=>line.textContent).join(''),
+        width: svg.viewBox.baseVal.width,
+        right: Math.max(...lines.map(line=>{const box=line.getBBox();return box.x+box.width;})),
+      };
+    });
+    assert(bounds.text.includes(wideNote.replaceAll('\t','    ')));
+    assert(bounds.right < bounds.width - 10, 'Note text clips in a standalone SVG');
+    assert.deepEqual(errors,[]);
+    return { width:bounds.width, right:bounds.right };
+  } finally { await svgPage.close(); }
 }
 
 async function localPlan(page) {
@@ -89,6 +114,7 @@ export async function qualifySubnetPlanner({ surface, run, visit }) {
     assert(svg.includes('&lt;script&gt;not markup&lt;/script&gt; &amp; data'));
     assert(!svg.includes('<script>'));
     assert(svg.includes('Rule revision '+revision));
+    result.standaloneSvgBounds = await verifySvgBounds(page,svg,surface.url);
     assert.equal(await page.getByRole('heading',{name:'Subnet Calculator'}).count(),1);
 
     // Load the saved bytes after deliberately changing the current profile/note.

@@ -20,7 +20,15 @@ const formats = {
 
 function downloadPlan(plan, extension) {
   const { serialize, type } = formats[extension];
-  const url = URL.createObjectURL(new Blob([serialize(plan)], { type }));
+  let options;
+  if (extension === 'svg' && typeof CanvasRenderingContext2D !== 'undefined') {
+    const context = document.createElement('canvas').getContext('2d');
+    if (context) {
+      context.font = '14px monospace';
+      options = { measureText: text => context.measureText(text).width };
+    }
+  }
+  const url = URL.createObjectURL(new Blob([serialize(plan, options)], { type }));
   const link = document.createElement('a');
   link.href = url;
   link.download = `subnet-plan-${nodeId(plan.root).replace('/', '-')}.${extension}`;
