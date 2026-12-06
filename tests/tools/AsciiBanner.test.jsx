@@ -39,6 +39,14 @@ describe('AsciiBanner', () => {
     expect(screen.getByPlaceholderText('Hello World')).toBeInTheDocument();
   });
 
+  it('font menu and presets offer exactly the six bundled fonts', () => {
+    render(<AsciiBanner />);
+    const fonts = ['Standard', 'Big', 'Slant', 'Banner', 'Block', 'Doom'];
+    const menu = screen.getAllByRole('combobox')[0];
+    expect(Array.from(menu.options, option => option.value)).toEqual(fonts);
+    fonts.forEach(font => expect(screen.getByRole('button', { name: font, exact: true })).toBeInTheDocument());
+  });
+
   it('font selector dropdown is present', () => {
     render(<AsciiBanner />);
     const selects = screen.getAllByRole('combobox');

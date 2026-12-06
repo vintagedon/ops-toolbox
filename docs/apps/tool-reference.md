@@ -270,7 +270,7 @@ Users, contributors, and AI coding assistants working in this repository.
 | **Source** | `src/tools/AsciiBanner.jsx` + `src/lib/asciiBanner.js` |
 | **Library** | `figlet` |
 | **Mode** | Local |
-| **Description** | Type text to generate terminal-style ASCII art banners. Multiple figlet fonts available. Configurable output width and horizontal layout. |
+| **Description** | Type text to generate terminal-style ASCII art banners. Six bundled figlet fonts (Standard, Big, Slant, Banner, Block, Doom), loaded locally on demand. Configurable output width and horizontal layout. |
 
 ### UUID Generator
 
