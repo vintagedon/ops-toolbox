@@ -3,7 +3,7 @@ title: "1.7 ASCII Banner bundled fonts"
 description: "Repair browser banner generation with six lazy bundled figlet fonts and browser proof"
 date: "2026-12-05"
 version: "0.1"
-status: "completed-locally"
+status: "merged"
 tags:
   - type: specification
   - domain: [developer, testing]
@@ -121,3 +121,7 @@ mutations failed as required. See the [review record](reviews/review-m1-7-ascii-
 and [sealed worklog](../../work-logs/worklog-2026-12-05-ascii-banner-fonts.md).
 Commits remain local for operator review; issue #20 and deployment/live privacy
 acceptance remain pending separately authorized integration.
+
+## December 5 publication acceptance
+
+PR #24 merged as `4d5b703`; issue #20 is closed. See the [dated hosted acceptance](reviews/review-publication-2026-12-05.md) for six-font production proof and the outstanding public Cloudflare privacy exception. Earlier local-only statements describe the original execution boundary.

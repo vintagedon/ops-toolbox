@@ -281,3 +281,7 @@ move back to an image this workflow no longer runs on. For both jobs (lines 15 a
 ### December 5 implementation handoff: D1 and W1–W3
 
 The approved [spec1.6](../spec-m1-6-ci-workflow.md) implements the corrected SHA/runner pins and an independent image build/start/browser-smoke job. Local route/browser checks and failure mutations pass. D1 and W1–W3 remain pending hosted CI/deployment acceptance; this implementation note does not claim a Docker image was run on ml01a or that the hosted warnings have disappeared. Close these findings only after spec1.6's PR and post-merge acceptance evidence is recorded.
+
+### December 5 hosted acceptance: D1 and W1–W3 closed
+
+PR #23 merged as `92ecaa5`. The [publication acceptance record](review-publication-2026-12-05.md) records real hosted Docker build/start/health and five smoke checks, successful preview and production deployment, zero annotations and none of the old three warning patterns, plus successful cleanup and a subsequent 404 from the exact preview. D1 and W1–W3 are closed. This supersedes the pending implementation handoff immediately above; it does not claim an air-gapped edition has been qualified.

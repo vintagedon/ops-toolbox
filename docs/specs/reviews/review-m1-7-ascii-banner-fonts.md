@@ -141,3 +141,7 @@ Proposed PR body:
 > mutations fail as expected. Production/privacy acceptance remains separate.
 >
 > Closes #20
+
+## December 5 publication addendum
+
+The earlier sections and sealed worklog describe pre-publication qualification. PR #24 subsequently merged as `4d5b703` and issue #20 closed. The [publication acceptance record](review-publication-2026-12-05.md) records both production manifests, 184-file verification on each host, all 19 browser checks passing at the Azure origin and all 18 functional checks passing on opstoolbox.dev. The public domain still fails the strict final privacy check because of the edge-injected Cloudflare beacon; settings were not changed. Functional production acceptance is complete; public privacy and edition air-gap acceptance are not claimed.
