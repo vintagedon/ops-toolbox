@@ -3,7 +3,7 @@ title: "1.6 CI workflow"
 description: "Pin the workflow's actions and runner, and build, run and smoke-test the Docker image in CI"
 date: "2026-11-22"
 version: "0.1"
-status: "under-review"
+status: "locally-qualified"
 tags:
   - type: specification
   - domain: architecture
@@ -132,3 +132,10 @@ The executor cannot run Docker or GitHub Actions, so these are Claude's checks o
 The smoke script's structure and output, how the job waits for health, how Playwright is installed without saving it, and worklog wording.
 
 Frozen: the pins, the runner, the job's triggers and permissions, the smoke checks' coverage, and the do-not-touch list.
+
+## December 5 local execution
+
+Implemented in Codex after Don clarified direct execution. Local source tests/build,
+route/browser checks and all three smoke mutations pass; independent review found
+no blocking issues. Hosted Docker and preview/production acceptance above remain
+unchecked until authorized publication. See work-logs/worklog-2026-12-05-ci-workflow.md.
