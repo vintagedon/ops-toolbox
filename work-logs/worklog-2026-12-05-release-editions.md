@@ -1,0 +1,99 @@
+---
+title: "Release editions: independent DNS preparation"
+description: "Partial provider and pure DNS preparation; integration gates remain open"
+date: "2026-12-05"
+version: "1.0"
+status: "In Progress"
+tags:
+  - type: worklog
+  - domain: networking
+---
+
+# Release editions: independent DNS preparation
+
+## Dispatch and authority
+
+- Issue: [#28](https://github.com/vintagedon/ops-toolbox/issues/28).
+- Approved specification: `docs/specs/spec-m1-4-release-editions.md` v0.5,
+  SHA-256 `60e1d170a87614073caf1ace94eca199b97bd3da0a2a0359772f56cdedf02c3d`.
+- Contract: `docs/specs/release-package-contract.md` v0.2,
+  SHA-256 `1f7aac4867966b1a2c72fb17766c494d9488f009c391512b022b48cd797f24a9`.
+- Startup/package merge: `6edf9735de248606fe09b26c08db220af8228c65` (PR #26).
+- Branch: `task/1-4-release-editions`; worktree: `ops-editions-prep/ops-toolbox`.
+- Authority: Don's December 5, 2026 approval `recibdzmYPD7JKRMP`, followed by
+  integration-owner go after PR #26 merged. Isolated DNS exception to historical
+  local-only instructions applies only to this approved adapter. No other API,
+  publishing, push, PR, merge or UI/build/registry authority is exercised here.
+- Node `v22.23.5`, npm `12.0.2` via
+  `PATH=/home/crainbramp/.npm/_npx/473ac71a44ac062e/node_modules/.bin:$PATH`.
+- `npm ci` succeeded using the committed lockfile; SHA-256
+  `acf3b68010c5c8d51811e2bb15c033e035d59c8c496d8e70f6d4689266719fc4`.
+  npm reported two existing audit findings (one low, one high); dependency
+  remediation is outside this preparation's scope.
+- Integrated 1.1 SHA: **pending**. Merged Sentinel pin: **pending**.
+  Neither is waived; both precede UI integration and final qualification.
+
+## 1.4.1-prep — Provider and domain rules (partial)
+
+Verified December 5, 2026 America/New_York (browser receipt UTC December 6).
+Provider: Cloudflare public resolver, `https://cloudflare-dns.com/dns-query`.
+Official sources reviewed:
+
+- [API](https://developers.cloudflare.com/1.1.1.1/encryption/dns-over-https/make-api-requests/):
+  documented endpoint, no authentication, JSON GET support.
+- [JSON format](https://developers.cloudflare.com/1.1.1.1/encryption/dns-over-https/make-api-requests/dns-json/):
+  `Accept: application/dns-json`, `name` and `type`, response fields; schema is not
+  an RFC and may change. Parser must fail clearly on malformed responses.
+- [Resolver terms](https://developers.cloudflare.com/1.1.1.1/terms-of-use/) and
+  [Website/Online Services terms](https://www.cloudflare.com/website-terms/)
+  (effective August 1, 2025): public resolver is covered without account or
+  subscription; disruption, overburdening and bypassing limits are prohibited.
+  Service may change or stop. No conflicting condition was identified for a
+  single explicit lookup; this is not a provider availability guarantee.
+- [Resolver privacy](https://developers.cloudflare.com/1.1.1.1/privacy/public-dns-resolver/):
+  limited query/debug logs and truncated IPs may be retained for up to 25 hours;
+  sampled troubleshooting packets and retained aggregates are documented.
+  Future UI must disclose the provider; it must not promise the provider retains
+  nothing. The application itself adds no query logs, history or storage.
+
+No explicit CORS promise was found in current official API documentation. Actual
+browser observation supplies the CORS evidence instead:
+
+```json
+{"verifiedAt":"2026-12-06T01:53:49.703Z","origin":"http://127.0.0.1:38227","browser":"Chromium 156.0.8078.4","url":"https://cloudflare-dns.com/dns-query?name=example.com&type=A","method":"GET","accept":"application/dns-json","credentials":"omit","referrerPolicy":"no-referrer","redirect":"error","cache":"no-store","httpStatus":200,"responseType":"cors","contentType":"application/dns-json","access-control-allow-origin":"*","dnsStatus":0,"answerCount":2}
+```
+
+Receipt command: `PLAYWRIGHT_BROWSERS_PATH=/opt/agents/data-storage-write/playwright-browsers node /tmp/ops-dns-cors.mjs`.
+The temporary harness used the existing Playwright module at
+`/opt/agents/venv/lib/python3.14/site-packages/playwright/driver/package/index.mjs`,
+served a minimal page on a real loopback HTTP server, and evaluated native fetch
+in a fresh Chromium context. Response headers came from Playwright's response
+observer; JSON was read by page JavaScript with normal CORS enforcement. No proxy,
+CORS override or disabled browser security was used. The lookup was `example.com`
+only. Unit tests never depend on this external response.
+
+Input contract: ASCII hostname labels, including already encoded `xn--` labels;
+no Unicode-to-IDNA conversion. Trim surrounding whitespace, lowercase, strip one
+optional final root dot. Each label is 1–63 ASCII letters/digits/hyphens with no
+leading/trailing hyphen; total normalized length at most 253. Require at least
+one ASCII letter (reject numeric-only names/IP literals). Single-label names are
+accepted. Reject URLs, credentials, ports, paths, queries, fragments, wildcard and
+underscore labels. Six record types only: A, AAAA, CNAME, MX, NS, TXT; case is
+normalized. Future UI must explain the ASCII-only scope.
+
+Adapter contract: fixed provider; only normalized name/type query parameters;
+10,000 ms timeout covering fetch and response-body parsing; no credentials,
+referrer, cache persistence, redirects, automatic retries or query history.
+Cancellation/disposal and request sequencing suppress stale results.
+
+Validation: `npm test -- tests/lib/dnsLookup.test.js` initially failed 11 positive
+normalization cases with the missing implementation, then passed 41 tests after
+implementation. No edition admission/helper fixtures are claimed. **Gate 1.4.1
+is not complete.** Edition data and shared-helper integration await 1.1.
+
+## Remaining gates
+
+1.4.2-prep parser/adapter work is next. UI, registry, edition admission, packaging,
+actual full/airgap artifacts, browser UI behavior, CSV/download interaction,
+accessibility and offline qualification all remain pending. No release is prepared
+or published by these pure-module checkpoints.
