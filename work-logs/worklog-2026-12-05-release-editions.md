@@ -136,3 +136,29 @@ Both checkpoints are partial preparation, not completed gates. UI, registry, edi
 actual full/airgap artifacts, browser UI behavior, CSV/download interaction,
 accessibility and offline qualification all remain pending. No release is prepared
 or published by these pure-module checkpoints.
+
+## Independent review disposition — 1.4.2-prep
+
+Independent review of `de52d35` identified a real ASCII-validation bypass:
+Unicode Kelvin sign U+212A lowercases to `k`, so `K.example` was accepted before
+its original characters were checked. The analogous type input `Nſ` (U+017F,
+long s) uppercases to `NS`. Both now return `invalid-input` before case conversion
+and make zero fetch calls. Validation runs on the trimmed raw domain and record
+type; surrounding Unicode whitespace still trims as previously documented.
+
+Regression evidence (same recorded Node/npm toolchain):
+
+- `npm test -- tests/lib/dnsLookup.test.js tests/lib/dnsClient.test.js` before fix:
+  four new regressions failed, 107 tests passed; whitespace behavior already passed.
+  Receipt: `/tmp/ops-dns-ascii-red.log`.
+- Same focused command after fix: **111 tests in 2 files passed**, exit 0.
+  Receipt: `/tmp/ops-dns-ascii-green.log`.
+- `npm test`: **769 tests in 69 files passed**, exit 0.
+  Receipt: `/tmp/ops-dns-ascii-full-tests.log`.
+- `npm run build`: passed, exit 0; 27 route HTML files and metadata, with the
+  previously noted large-chunk warning. Receipt: `/tmp/ops-dns-ascii-build.log`.
+- `git diff --check`: passed. Fix scope is the normalizer, its tests, adapter
+  regressions and this disposition only. No gate completion or integration status
+  changes; code is frozen again for exact-head re-review.
+
+The integration owner will retain the scratch receipts with central evidence.

@@ -21,8 +21,14 @@ export class DnsLookupError extends Error {
  * Reject IP literals, numeric-only names, URLs and DNS service/wildcard labels.
  */
 export function normalizeDnsQuery(domain, recordType) {
-  const name = typeof domain === 'string' ? domain.trim().toLowerCase().replace(/\.$/, '') : '';
-  const type = typeof recordType === 'string' ? recordType.trim().toUpperCase() : '';
+  const rawName = typeof domain === 'string' ? domain.trim() : '';
+  const rawType = typeof recordType === 'string' ? recordType.trim() : '';
+  // Check before case conversion: Unicode Kelvin sign and long s fold to ASCII.
+  if (/[^\x00-\x7f]/.test(rawName) || /[^\x00-\x7f]/.test(rawType)) {
+    throw new DnsLookupError('invalid-input', 'Enter an ASCII hostname and choose A, AAAA, CNAME, MX, NS or TXT.');
+  }
+  const name = rawName.toLowerCase().replace(/\.$/, '');
+  const type = rawType.toUpperCase();
   if (!name || name.length > 253 || !/[a-z]/.test(name)
     || !name.split('.').every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label))
     || !Object.hasOwn(DNS_RECORD_TYPES, type)) {

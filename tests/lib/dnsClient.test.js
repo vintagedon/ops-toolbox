@@ -7,6 +7,11 @@ const deferred = () => { let resolve, reject; const promise = new Promise((yes,n
 afterEach(() => vi.useRealTimers());
 
 describe('lookupDns', () => {
+  it.each([['\u212A.example', 'A'], ['example.com', 'N\u017F']])('never transmits non-ASCII input that case-folds to ASCII: %s / %s', async (domain, type) => {
+    const fetchImpl=vi.fn(async () => response());
+    expect(await dns.lookupDns(domain,type,{fetchImpl})).toMatchObject({status:'invalid-input'});
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
   it.each([['A',1],['AAAA',28],['CNAME',5],['MX',15],['NS',2],['TXT',16]])('sends only normalized name/type for %s to the approved endpoint', async (type,typeCode) => {
     const fetchImpl = vi.fn(async () => response({...packet,Question:[{name:'example.com',type:typeCode}],Answer:[]}));
     expect(await dns.lookupDns(' EXAMPLE.COM. ',type,{fetchImpl})).toMatchObject({status:'empty',query:{name:'example.com',type},provider:'Cloudflare'});

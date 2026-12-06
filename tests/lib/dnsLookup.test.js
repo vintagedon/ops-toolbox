@@ -3,6 +3,12 @@ import { describe, expect, it } from 'vitest';
 import * as dns from '../../src/lib/dnsLookup.js';
 
 describe('normalizeDnsQuery', () => {
+  it.each([['\u212A.example', 'A'], ['example.com', 'N\u017F']])('rejects non-ASCII before case conversion: %s / %s', (domain, type) => {
+    expect(() => dns.normalizeDnsQuery(domain, type)).toThrow(expect.objectContaining({code:'invalid-input'}));
+  });
+  it('preserves surrounding Unicode whitespace trimming before ASCII validation', () => {
+    expect(dns.normalizeDnsQuery('\u00a0EXAMPLE.COM.\u2003', '\u00a0 a \u2003')).toEqual({name:'example.com',type:'A'});
+  });
   it.each(['A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT'])('normalizes the hostname and %s type', type => {
     expect(dns.normalizeDnsQuery(' Example.COM. ', type.toLowerCase())).toEqual({name:'example.com', type});
   });
