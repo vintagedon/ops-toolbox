@@ -297,7 +297,7 @@ function MermaidRenderer() {
       </div>
 
       {/* Editor + Preview */}
-      <div className="workbench-grid workbench-diagram">
+      <div className="workbench-grid">
         {/* Editor pane */}
         <ToolPanel title="Diagram source" flush>
           <div className="flex items-center justify-between px-3 py-2 bg-surface-1 border-b border-border text-xs text-text-secondary micro-label">

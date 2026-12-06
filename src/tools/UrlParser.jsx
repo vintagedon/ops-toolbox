@@ -102,7 +102,7 @@ export default function UrlParser() {
               )}
             </div>
           )}
-          {!result && <ToolResultPlaceholder>Enter a URL to inspect its components.</ToolResultPlaceholder>}
+          {!result && <ToolResultPlaceholder>{error ? 'Enter a valid URL to see its components.' : 'Enter a URL to inspect its components.'}</ToolResultPlaceholder>}
         </ToolPanel>
       </div>
     </ToolWorkbench>
