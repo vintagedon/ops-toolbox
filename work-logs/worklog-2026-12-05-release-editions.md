@@ -1,17 +1,27 @@
 ---
-title: "Release editions: independent DNS preparation"
-description: "Partial provider and pure DNS preparation; integration gates remain open"
+title: "Release editions: sealed local delivery"
+description: "Qualified full/airgap candidates and DNS; publication pending"
 date: "2026-12-05"
 version: "1.0"
-status: "Partial local preparation complete"
+status: "Sealed local delivery; publication pending"
 tags:
   - type: worklog
   - domain: networking
 ---
 
-# Release editions: independent DNS preparation
+# Release editions: sealed local delivery
 
-## Dispatch and authority
+## Current delivery
+
+All six local gates are complete. The qualified application source is
+`fc110ff9ce42908c6a59ff1c83b79e05e2298b1c`; later closeout commits change only
+Markdown documentation. Publication, hosted review/CI and production 1.4 remain
+pending. The sections below are chronological: early pending dependencies and
+failed probes describe their historical checkpoints, not current blockers.
+The final seal commit is the commit containing gate 1.4.6 below; its exact SHA is
+recorded in the durable `closeout.json` alongside the source-qualified receipt.
+
+## Dispatch and authority (historical startup)
 
 - Issue: [#28](https://github.com/vintagedon/ops-toolbox/issues/28).
 - Approved specification: `docs/specs/spec-m1-4-release-editions.md` v0.5,
@@ -432,3 +442,78 @@ Closes#28, hosted CI/preview and Codex/Kilo review. Ready/merge/full production 
 requires explicit operator authority; public archive/image uploads are separate.
 The earlier1.1 approval is not reused. No implementation/qualification blocker
 remains locally, but no hosted1.4 result or publication is claimed.
+
+
+## Gate 1.4.6 — Local closeout and planner handoff
+
+Local gate commits:
+
+| Gate | Commit | Outcome |
+|---|---|---|
+| Integrated baseline | ea6a455 | Verified 1.1 d55d422 integrated |
+| 1.4.1 | cc09a63 | Validated admission and DNS provider/data |
+| 1.4.2 | 67fa1f8 | Explicit DNS workspace and lifecycle |
+| 1.4.3 prep | 9bbac6b | Build/package checkpoint; renderer blockers still open then |
+| 1.4.3 | fc110ff | Complete build/package/approved renderer and CI repairs |
+| 1.4.4 | c7a4de3 | Clean archive/image runtime qualification |
+| 1.4.5 | 52647d3 | Publication review and exact artifact identities |
+| 1.4.6 | This seal commit | Draft PR body and handoff; exact SHA in closeout.json |
+
+Startup was6edf9735de248606fe09b26c08db220af8228c65; the independent DNS prep
+closed at9cf915e before integrated execution. 1.1 baseline and accepted Sentinel pin
+are recorded above and in the final review. Spec v0.6 contains both explicit repair
+approvals. Scope review covers all53 changed files versus d55d422, including the
+unchanged lockfile and narrowly approved workflow/compose changes. The final
+post-fc110ff diff contains only documentation. Primary main remains clean at
+`d55d422dddaac108e0b599097c9b03f6ba9c63bb`. No 1.4 push/readiness/merge occurred.
+
+Runnable verification is preserved as `builds.sh`, `compat.sh`, `images.sh`,
+`runtime.sh`, `image-runtime.sh`, `default-smoke.sh` plus browser probes in the
+final evidence directory. Their absolute paths describe the execution environment;
+release-portable commands are in docs/releases/editions.md and
+ tests/editions/README.md. The receipt records the qualified source, all artifact
+checksums and test/report paths. Public artifact uploads remain outside approval.
+
+For 1.3, integrate after 1.4 merges. Preserve the existing subnet-calculator registry
+identity and local/offline admission. Reconcile the reviewed pure planner work with
+current source; let this edition layer own App selection, registry replacement,
+metadata and packaging. Add substantive planner result/import/export assertions to
+the browser action check when selectors change. Regenerate and qualify both editions,
+archives and images with fresh source/hash receipts. Earlier 1.4 artifacts cannot
+certify new planner code. No new 1.3 UI implementation is dispatched by this handoff.
+
+### Prepared draft PR
+
+Title: feat: add full and airgap editions with explicit DNS lookup
+
+Closes #28
+
+Ops Toolbox can now build separate full and airgap distributions. Full includes
+DNS Lookup with an explicit provider disclosure and Look up action; airgap contains
+only the 25 admitted local/offline tools and omits connected code and discovery.
+The existing root-dist full build remains compatible with production deployment.
+
+Both archives and Docker images include source/lockfile manifests, complete assets,
+checksums, licenses and offline installation instructions. Approved Markdown and
+Mermaid repairs prevent input-triggered resource loads while retaining ordinary
+rendering, styling and exports. The only workflow change installs Pillow 13.0.0 in
+an isolated environment before social-card generation.
+
+Validation: 1,020 tests; both build orders and root-dist compatibility; 113 browser
+checks on archives and 113 on restored images; all 25 local tool actions; wordlists,
+fonts, file byte fidelity, Mermaid exports, real DNS and six theme/viewport cases.
+Both qualified images survive save/load with identical IDs and run healthy with
+--pull=never. Default-image smoke behavior also passes. Independent local reviews
+are clean. Hosted CI, preview and Codex/Kilo reviews remain to run after publication.
+
+Artifact source: fc110ff9ce42908c6a59ff1c83b79e05e2298b1c; later commits close out
+only documentation. See docs/specs/reviews/review-m1-4-release-editions.md for exact
+hashes and limitations. Mermaid's private parser adapter is pinned to12.3.0 and
+fails closed on drift; existing public Cloudflare injection remains a hosting
+exception. Public release uploads are separate from this proposed PR.
+
+### Seal
+
+Local execution and evidence preservation are complete. No unavailable qualification
+is marked passed. The remaining operator decision is publication of the reviewed
+branch and conditional merge/deployment after hosted checks and reviews are clean.
