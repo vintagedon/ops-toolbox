@@ -2,7 +2,7 @@
 title: "1.4 release editions — publication review"
 description: "Qualified local artifacts, approved repairs, evidence and proposed publication"
 date: "2026-12-05"
-status: "publication approved; review repairs in verification"
+status: "publication approved; repairs locally qualified; hosted re-review pending"
 tags:
   - type: reference
   - domain: architecture
@@ -166,3 +166,11 @@ clean review. Merge remains held while this follow-up is verified and re-reviewe
 Fresh qualification and review receipts will be appended before merge. Prior
 `fc110ff` artifacts above remain historical proof of that source, not certification
 of these follow-up changes. Public release uploads are still outside this action.
+
+
+Follow-up local qualification is now complete at `aa3f62f`: 1,043 tests;
+119 browser checks on fresh archives and 119 on restored images; all local-tool,
+font/file-fidelity, Mermaid export and DNS checks pass. The worklog records exact
+artifact hashes and durable evidence. Only fresh hosted CI/preview/reviews remain
+before the already-approved conditional merge. The original fc110ff receipts above
+are retained as history and superseded for current artifact qualification.

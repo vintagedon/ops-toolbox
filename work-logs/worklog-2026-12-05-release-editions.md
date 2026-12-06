@@ -539,3 +539,32 @@ archive pair, including all three literal Markdown image examples in each editio
 Clean rebuilt archives/images and hosted checks remain pending for the repaired
 source. Root evidence: `/opt/agents/scratch/tmp/ops14-kilo/` (to be preserved with
 source-bound qualification receipts before merge).
+
+
+### Requalification complete — source aa3f62f
+
+Clean source `aa3f62f9d33f42fdaf88e639a084a5fd990b6cb8` passes 1,043 tests,
+both edition build orders, stale-output removal, untouched-edition preservation,
+production root-dist compatibility and archive packaging. Fresh unpacked archives
+pass 119 browser checks; freshly built, saved, reloaded Docker images pass the same
+119 checks. Full/airgap payloads contain 319/317 verified files. All 25 local tool
+actions, wordlists/fonts/file fidelity, six banner fonts, four Mermaid SVG/PNG
+layout/theme export combinations and real DNS/blocked-network continuation pass.
+The scratch harness's missing synthetic certificate was restored before these
+successful runs; the earlier aborted harness run is not counted as qualification.
+
+Durable evidence (1,400 hash-indexed files):
+`/opt/agents/repos/work-logs/evidence/2026-12-06-opstoolbox-publication/pr32/review-aa3f62f/`.
+See `receipt.json`, `EVIDENCE-SHA256SUMS`, `archive-browser.json`,
+`image-browser.json`, and `images/*-id.txt`. Image IDs:
+- Full: `sha256:16175adbd7fe78c8390a68cca6012cb044e1aec5deec505b1787c28323056f69`
+- Airgap: `sha256:bfae402bec27255c9c286cab00bc40f5778071578de254cb0ca9ac0f929c4008`
+
+Archive SHA-256 values:
+- `6b3341bc91ac7bd959544f36be2e5948cb4170c739f1cd70c3945b02efa355eb  ops-toolbox-airgap-aa3f62f9d33f42fdaf88e639a084a5fd990b6cb8.tar.gz`
+- `118844149a717177e5baa5ec5b0cf0adba35711e8f7746fbe46db380440f44a0  ops-toolbox-full-aa3f62f9d33f42fdaf88e639a084a5fd990b6cb8.tar.gz`
+
+This follow-up commit only records receipts; application/build code remains the
+qualified aa3f62f source. Publish the follow-up under existing authority; await
+fresh hosted CI, preview and Codex/Kilo review before conditional merge. Production
+and ML01a refresh remain subsequent actions, then 1.3 integration.
