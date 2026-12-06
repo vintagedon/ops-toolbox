@@ -35,3 +35,14 @@ Six changed specification/review frontmatters parse, relative links resolve and
 `git diff --check` passes. Hosted reviews and CI must qualify the new committed
 head before merge; no feature implementation or runtime claim follows from this
 specification-only review.
+
+## Hosted review correction
+
+Kilo's final review at integrated head `be43803` found one warning and one
+suggestion: CI/font index states had become stale after their merges, and the
+planner v0.4 history omitted its self-contained test-fixture clarification.
+Both are corrected here. The index records PR #23 (`92ecaa5`) and PR #24
+(`4d5b703`) as merged and distinguishes Sentinel's published repair from pending
+palette acceptance. No implementation contract or product scope changed.
+Validation: changed frontmatters parse, local Markdown links resolve and
+`git diff --check` passes; hosted checks/reviews apply to the resulting commit.

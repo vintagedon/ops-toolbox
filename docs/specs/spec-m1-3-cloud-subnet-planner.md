@@ -15,8 +15,9 @@ v0.2 (Claude, 2026-11-22, batch approval `recqF2TzzUDjAc4su`) placed final
 qualification after 1.4. v0.3 (2026-12-05) hardens that accepted scope for the
 December package with bounded ownership, gates and release evidence. This is
 specification preparation; it does not itself authorize feature dispatch.
-v0.4 (2026-12-05) clarifies partial pure-preparation checkpoints without changing
-UI prerequisites, final integration order or product scope.
+v0.4 (2026-12-05) clarifies partial pure-preparation checkpoints and self-contained
+unit-test fixtures without changing UI prerequisites, final integration order or
+product scope.
 
 ## Outcome and boundary
 
