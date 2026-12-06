@@ -1,8 +1,8 @@
 ---
-title: "1.4 release editions — execution review"
-description: "Local implementation evidence, qualification blockers and bounded decisions"
+title: "1.4 release editions — publication review"
+description: "Qualified local artifacts, approved repairs, evidence and proposed publication"
 date: "2026-12-05"
-status: "open; no publication authorized"
+status: "local qualification passed; publication approval pending"
 tags:
   - type: reference
   - domain: architecture
@@ -10,82 +10,121 @@ tags:
 
 # 1.4 release editions review
 
-The user authorized execution after 1.1 production verification. 1.1 merged through
-[PR30](https://github.com/vintagedon/ops-toolbox/pull/30) as
-`d55d422dddaac108e0b599097c9b03f6ba9c63bb`; production passed all 189-file checks on
-both hosts, 31-page browser checks and all 25 meaningful tool actions. Existing
-public Cloudflare injection and pre-existing Mermaid unmount issue31 are separate
-recorded exceptions, not newly qualified release behavior.
+Full and airgap candidates are locally qualified from clean source
+`fc110ff9ce42908c6a59ff1c83b79e05e2298b1c`. Full has 26 tools including explicit
+Cloudflare DNS Lookup; airgap has 25 local/offline tools and excludes DNS code,
+endpoint and discovery entries. Both retain 1.1's approved workspace and themes.
+No1.4 branch, PR, release artifact or image has been published or deployed.
 
-1.4 gates1 and2 are complete locally (`cc09a63`, `67fa1f8`). Gate3 implementation
-and preliminary evidence are available, but gates3–6 are not marked complete.
+1.1 is delivered: [PR30](https://github.com/vintagedon/ops-toolbox/pull/30) merged
+`d55d422dddaac108e0b599097c9b03f6ba9c63bb`, with 189-file verification on both
+production hosts and31pages/25toolactions. That is the integrated baseline, with
+Sentinel pin `f6fb656ca8cffb398063f757b658712763b9aa08`.
+
+## Evidence and source identity
+
 The [worklog](../../../work-logs/worklog-2026-12-05-release-editions.md) records
-commands, exact receipts and pending clean-source qualification. Nothing for1.4
-has been published or merged.
+startup, commits, failed intermediate checks, repairs and final qualification.
+Durable local evidence is
+`/opt/agents/repos/work-logs/evidence/2026-12-05-opstoolbox-release-editions/final-fc110ff/`.
+`receipt.json` joins manifests, actual image IDs, export hashes, test/browser reports
+and limits. `EVIDENCE-SHA256SUMS` covers the saved evidence files. The static archives
+are in `artifacts/`; Docker exports are in `images/`.
 
-## R1 — Existing renderer requests block airgap qualification
+All four artifacts record the same clean source above and lockfile SHA-256
+`acf3b68010c5c8d51811e2bb15c033e035d59c8c496d8e70f6d4689266719fc4`.
+Node22.23.5/npm12.0.2/Pillow13.0.0 were used; host Python3.14.4 and container
+Python3.14.10 are recorded in their respective manifests. Source identity in Docker
+is explicitly asserted from the frozen clean checkout because.git is excluded.
+Docs-only closeout commits after fc110ff are not the source embedded in these
+artifacts. The clean pre-repair9bbac6b and dirty development receipts do not qualify
+the repaired artifacts.
 
-Markdown image syntax and Mermaid image-node metadata each cause a browser request
-to a URL supplied in pasted input. Interception aborted both probes before a
-connection. Mermaid strict security prevents other unsafe behavior but does not
-promise network isolation. A scratch CSP blocks transport while request events
-still occur; that is not a passing zero-attempt test.
+| Artifact | SHA-256 of transfer bytes |
+|---|---|
+| full archive | `5ee9d12161b5348a14968c2588ef03e3b27ff44234c1568e8e14a2e9e0ff45ba` |
+| full image | `fdb1df7126e168158978fa8b29ee85628f210b69e5dd99f28045de87aeea52a7` |
+| airgap archive | `3bc50abb359929a6fada371376cee64111f09a05d8d948edb7e2916f6eadfe28` |
+| airgap image | `e3fdb5d0cb84270c3f735506d99f700e9922216ad6cdf449969f7044dcbd64d7` |
 
-The specification excludes other tools' business logic and explicitly requires
-stopping affected qualification for a separately owned repair. Proposed bounded
-amendment: prevent automatic resource loads from Markdown and Mermaid input before
-rendering; preserve ordinary text, diagrams and explicit navigation links wherever
-safe; add hostile-resource and legitimate-output tests with real browser request
-logs. The operator approved this bounded repair amendment during execution. The tested
-Markdown patch may now be applied. Mermaid must preserve ordinary diagrams, styling
-and exports; the broad-restriction prototype is rejected. Any necessary additional
-feature restriction still requires review.
-No change to the admission rule, DNS exception or zero-attempt acceptance is proposed.
-The implemented Mermaid adapter uses the locked parser's actual graph data; its
-version/API contract fails closed on drift. A serialized pipeline protects mutable
-parser state, while source guards prevent stale previews/exports. Markdown uses
-a private sanitizer. Independent source and browser review is clean; final clean
-artifact qualification follows the source checkpoint.
+The image IDs are separately recorded in the receipt and image inspection files;
+image IDs and tar-file hashes are different identities. Restored images retained
+their IDs and started with `--pull=never`. See [release instructions](../../releases/editions.md)
+for checksum verification, local HTTP serving, offline save/load, source-based
+version naming and rollback to retained verified artifacts.
 
-## R2 — Hosted social-card build prerequisite
+## Qualification
 
-Edition-specific social cards use the existing Python generator and require Pillow.
-Local and Docker builds have it; the existing hosted workflow does not explicitly
-install it. Do not rely on unspecified runner packages. Proposed bounded workflow
-change before publishing1.4: create a temporary Python virtual environment, install
-`Pillow==13.0.0`, and add its bin directory to the job PATH before the existing build.
-No trigger, credential, deployment, permission or publication changes are proposed.
-The operator approved the exact isolated-environment prerequisite and compose
-comment correction. The workflow step is now applied; hosted execution remains
-pending publication approval.
-The isolated setup and actual card generation were tested locally.
+- Clean npm ci and1,020 tests / 80 files pass. Both build orders pass; selected stale
+  output is removed and the other edition remains unchanged.
+- A separate clean root-dist compatibility build passes deployment-manifest
+  creation. Default/no-argument Docker and both qualified images each pass the
+  unchanged five-check1.6 smoke suite. All three containers become healthy.
+- 113 browser checks pass on the extracted archive pair and 113 on restored images.
+  Each run verifies every served/local payload hash first, then routes, selected
+  actions, neutral excluded/unknown states and automatic-resource probes. There
+  are zero unexpected external request attempts or page errors.
+- All 25 local tool actions pass on the airgap archive. Three wordlists, bundled
+  fonts, BOM/CRLF file import/download, six banner fonts/19 checks,36 Mermaid cases
+  and four layout/theme SVG/PNG export combinations pass.
+- Explicit real Cloudflare DNS succeeds; blocked DNS reports failure and local
+  tools continue. Light/Ember/Sea at320/1440 pass keyboard/focus, overflow,
+  cancel/error, and completed-query copy/CSV checks. Both social cards were
+  inspected for correct counts and edition-qualified privacy wording.
+- Independent renderer review is clean. Independent final implementation/scope
+  review at fc110ff is clean;54 focused build/edition/provenance tests pass.
 
-## R3 — Default Docker source identity
+## Approved repairs and remaining limits
 
-Existing1.6 smoke CI builds with no source arguments and excludes.git from context.
-Default images explicitly record `{sha:null,dirty:true,unverified:true}`; packaging
-rejects that mode, even with allow-dirty. Qualified candidate images require actual
-source SHA and clean-state arguments from a frozen checkout. These assertions are
-recorded as assertions because the container cannot validate a.git-free context.
-This preserves smoke compatibility without falsely claiming a qualified release.
+**Renderer repair — approved and resolved.** Existing Markdown/Mermaid input could
+load images automatically. Markdown now removes automatic resource loads with a
+private sanitizer. Mermaid checks the actual parsed graph before live rendering,
+serializes parser/render ownership, and prevents stale previews/exports. Ordinary
+Markdown, explicit links, diagrams, styling, embedded raster images and exports
+remain. The private parsed-data adapter is deliberately pinned to Mermaid12.3.0;
+a version/API change fails closed and needs review, tests and requalification.
+No global browser/sanitizer patch or dependency change was added. Issue31 remains
+separate; no lifecycle-issue closure is claimed.
 
-## R4 — Remaining qualification and publication
+**CI prerequisite — approved and implemented.** The only workflow edit creates an
+isolated Python environment and installs Pillow13.0.0 before the existing build.
+The exact local setup/card generation passed; hosted execution awaits publication.
+The compose change corrects only its stale default-airgap comment.
 
-Required after renderer repair: clean checkout install/test/both edition builds;
-separate compatibility build/deployment-manifest check; both build orders; archive
-runtime; two actual image IDs and offline save/load; all airgap routes/actions with
-zero external attempts; final full DNS/theme/export checks; final checksums and
-scope review. Static archives already exist only as dirty development candidates.
+**Default Docker provenance — explicit development mode.** No-argument images
+record unknown/dirty/unverified source and cannot be packaged as release archives.
+Qualified images use the actual clean-source assertion and recorded IDs/hashes.
 
-Additional small documentation amendment: correct docker-compose.yml's stale
-comment that calls the default build air-gapped. Its behavior stays unchanged.
-The operator approved the bounded renderer and CI/comment amendments. This review
-document does not authorize public artifact upload, 1.4 push/readiness/merge, or a
-new deployment.
+**Hosting exception.** Existing public Cloudflare analytics injection remains
+separate from these local artifacts. Neither zero-attempt local qualification nor
+an Azure-origin result certifies an edge-injected public deployment. Keep that
+exception explicit during production verification. No hosting setting was changed.
+
+## Proposed publication action
+
+Approve pushing `task/1-4-release-editions` to the existing Ops Toolbox repository
+and opening a draft PR with `Closes #28`. Run hosted CI, preview verification and
+Codex/Kilo reviews against the actual proposed head; resolve findings and rerun
+relevant checks. Approval may additionally authorize marking ready and merging
+only once those checks/reviews are clean, followed by production verification.
+Merging triggers the existing full-edition deployment. The local airgap and image
+exports remain review artifacts; public release uploads/image-registry publication
+need an explicitly selected destination and artifact approval.
+
+No1.4 publication authority is inferred from the earlier1.1 approval or these
+renderer/CI approvals. Repository push posture reserves the operator review before
+publishing. Local implementation/qualification are complete, so this is the final
+publication decision rather than a request to authorize unfinished preparation.
 
 ## Handoff to1.3
 
-The selected registry, virtual lazy map and edition manifest are the integration
-seam.1.3 must retain subnet-calculator's existing identity in both editions and rerun
-exclusion, route parity, runtime and artifact hashes after replacing its internals.
-Current receipts cannot certify a later planner implementation.
+Retain `subnet-calculator` identity/category/local+offline metadata. Consume the
+selected registry, virtual component map and edition manifest contract. Existing
+planner pure preparation can be reconciled after1.4 integrates; do not copy old
+registry/App/build maps over the qualified edition layer. Rebuild both editions
+and rerun the opt-in browser runner on archive and image pairs, meaningful planner
+math/import/export cases, complete local actions, exclusions and hashes. Update
+subnet UI selectors with substantive assertions; these receipts cannot certify a
+later planner implementation. Detailed runnable commands are in
+[edition browser qualification](../../../tests/editions/README.md) and
+[release instructions](../../releases/editions.md).

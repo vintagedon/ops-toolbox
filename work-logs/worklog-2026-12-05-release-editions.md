@@ -419,3 +419,16 @@ The independent closeout review found no implementation/scope blocker at fc110ff
 qualification, while historical failed/pre-repair checkpoints remain intact.
 Hosted CI, public deployment and publication are not claimed. These docs-only
 closeout commits do not change the qualified artifact source SHA.
+
+## Gate 1.4.5 — Publication review prepared
+
+The review surface now identifies the exact qualified source, four transfer hashes,
+local evidence location, verification/rollback instructions, resolved approvals and
+remaining hosting/private-parser limits. Durable evidence copies were checked
+against receipt artifact/report hashes;1,424files are covered by the evidence index.
+Artifact names use edition+source SHA; exported image tar hashes and image IDs are
+recorded separately. The proposed action is a draft PR to vintagedon/ops-toolbox,
+Closes#28, hosted CI/preview and Codex/Kilo review. Ready/merge/full production deploy
+requires explicit operator authority; public archive/image uploads are separate.
+The earlier1.1 approval is not reused. No implementation/qualification blocker
+remains locally, but no hosted1.4 result or publication is claimed.
