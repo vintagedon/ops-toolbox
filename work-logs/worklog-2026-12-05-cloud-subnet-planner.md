@@ -218,3 +218,11 @@ now fits note lines using local browser font measurements when available
 and emits explicit text lengths for standalone viewers. The new pure test
 failed before the fix; 57 focused tests pass. The artifact runner checks
 the actual SVG text bounds in a separate document with wide glyphs.
+
+## Gate 1.3.2 — Workspace accepted for local review
+
+Full and airgap each passed keyboard selection and visible focus in Light,
+Ember and Sea at 320, 768 and 1440 CSS pixels. The narrow table scrolls by
+keyboard and can select the /32 in a /0 plan without exaggerating its area on
+the map. Both loaded and edited the last leaf of a 1,024-leaf plan while
+refusing the 1,025th. Invalid-profile output controls were disabled.
