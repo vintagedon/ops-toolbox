@@ -249,3 +249,16 @@ map selection in both editions, and the viewport/theme matrix showed no
 page errors or unexpected requests. Both the planner and CIDR Expander
 regressions are in the default suite. The independent reviewer confirmed
 all findings fixed and cleared the exact candidate.
+
+## Gate 1.3.5 — Both edition archives verified
+
+The 1.4 harness passed 143 cases against the unpacked nginx-served archives.
+That includes the original route/renderer/identity/admission checks plus 22
+planner cases. Planner interactions made no off-origin requests. Full retains
+26 tools and airgap retains 25, without connected DNS code in airgap.
+`verify-editions.mjs`, `npm run package:edition` and `sha256sum -c` passed.
+
+- Full archive SHA-256 `2d0dcdc1c1c5a874725ad4a5a8ae29314419825b7cadcae2bd1fa28118ecf89b`.
+- Airgap archive SHA-256 `0a6ba10c2e423bd399fe9b669e216ee04536bb6e3731b2b41017636e9628c9f3`.
+- Exact receipts, browser logs, archives and print proof:
+  `/opt/agents/repos/work-logs/evidence/2026-12-06-opstoolbox-publication/planner-1-3-qualified/`.
