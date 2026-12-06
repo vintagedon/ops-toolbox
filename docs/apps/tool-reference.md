@@ -42,6 +42,17 @@ Users, contributors, and AI coding assistants working in this repository.
 
 ---
 
+## Workspace discovery
+
+The left navigator keeps every tool reachable. Home groups tools by category;
+`/category/networking`, `/category/security`, `/category/data` and
+`/category/developer` provide scoped indexes. Search matches name, purpose and
+category. Local-only means local processing plus offline capability; the filter
+combines with category/search and does not itself prevent requests.
+
+Light, Ember, Sea and System share the same tool behavior. Sea is the default;
+font and density settings remain available. No tool URLs changed.
+
 ## 4. Networking Tools
 
 ### Subnet Calculator

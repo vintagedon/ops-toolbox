@@ -98,3 +98,52 @@ Evidence: `theme/` tests, M3, pair calculations and owned-file manifest;
 The first browser color reader mishandled modern CSS `color(srgb)`; its invalid
 results were retained, corrected by reading actual canvas pixel RGBA, and rerun.
 Gate2 locally verified. Final combined workspace qualification remains open.
+
+## Gate 1.1.3 — workspace and category pages
+
+Base: `6c2d800`. Persistent grouped navigation, mobile toggle/dismissal/focus
+return, skip link, full-width grouped tool index, scoped category routes and
+AND-composed search/category/local-only filters are implemented. Slash outside
+editable controls opens/focuses home discovery; Enter opens the first match;
+Escape clears search without moving focus. Category reset preserves its scope.
+Counts derive from selected registry entries. No tool inventory or business logic
+changed. The generated category pages have individual title/canonical/social
+metadata and sitemap/llms entries. Fixture generators require no prior dist.
+
+Parallel preparation was bounded to new workspace components and category build
+scripts after the data gate; theme files remained owned by the theme worker
+until handoff. The theme completion commit preceded this completion commit.
+
+Validation:
+
+- Workspace tests first failed for missing components/filters; real App tests
+  first failed for absent category/global-search routes. Build tests first failed
+  because the prior scripts required dist at import; the fixture test explicitly
+  uses Node environment for Node filesystem/URL APIs.
+- `npm run build`: exit0,31routes (25tools,4categories,home,About).
+- `npm run test -- tests/App.test.jsx tests/components tests/pages/Category.test.jsx tests/build/categoryRoutes.test.js`: exit0,59tests.
+- M4 removes the first category from prerendering in a disposable copy: exactly
+  two output-parity tests fail. Production source is unchanged by mutations.
+- Browser372 route/theme/viewport cases pass: all31pages at320/768/1440/2560
+  in Light/Ember/Sea. No page overflow, missing heading or selected-route failure;
+  workspace spans90% at2560. Rendered text pairs at1440 pass.
+- Additional74 cases pass: all31pages with System under each OS preference and
+  Mono/Comfortable, plus forced-colors/reduced-motion on4representative pages in
+  all3palettes.
+- Real client navigation reaches all31routes. Search/editable-input protection,
+  settings, mobile focus and unknown-category checks pass. Native Chromium200%
+  zoom (innerWidth720/outerWidth1440/devicePixelRatio2) passes keyboard/reflow
+  on home, TextTransformer, Subnet and Password; screenshots retained.
+- Initial matrix exposed Regex pattern controls overflowing at320. Repaired via
+  scoped workspace CSS, without tool behavior edits. Mobile table descriptions
+  now flow beneath names. The long first matrix was interrupted before writing
+  completion; replaced with persistent, incremental per-theme runs, each exit0.
+- Interaction harness initially read route state before React completed navigation
+  and used the wrong TextTransformer label. Corrected synchronization and label;
+  assertions unchanged, then all9interaction groups pass.
+
+Evidence: `gate3-build.log`, `gate3-focused-final.log`, `M4.log`,
+`matrix-{light,ember,sea}/`, `matrix-extras/`, `interactions-corrected/`.
+All25 representative tool actions also passed against the integrated build, with
+zero console/browser errors or off-origin requests (`workspace-actions.json`).
+Final clean-checkout qualification, assets and independent review remain gate4.
