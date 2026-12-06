@@ -6,6 +6,7 @@
  * @see https://github.com/radioastronomyio/ops-toolbox
  */
 
+import { ToolWorkbench, ToolPanel } from '../components/ToolWorkbench';
 import { useState, useMemo } from 'react';
 import { jwtDecode } from 'jwt-decode';
 
@@ -45,15 +46,9 @@ export default function JwtDecoder() {
   }, [token]);
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-text-primary mb-2">JWT Decoder</h1>
-        <p className="text-text-secondary">Decode and inspect JSON Web Tokens. Display header and payload as formatted JSON.</p>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Left panel: Token input */}
-        <div className="space-y-4">
+    <ToolWorkbench toolId="jwt-decoder" title="JWT Decoder" description="Decode and inspect JSON Web Tokens. Display header and payload as formatted JSON.">
+      <div className="workbench-grid">
+        <ToolPanel title="Input">
           <label htmlFor="jwt-input" className="block text-sm font-medium text-text-secondary mb-2">
             JWT Token
           </label>
@@ -67,10 +62,8 @@ export default function JwtDecoder() {
           <p className="text-xs text-text-muted mt-2">
             Signature is not validated client-side. This tool only decodes the token structure.
           </p>
-        </div>
-
-        {/* Right panel: Decoded output */}
-        <div className="space-y-4">
+        </ToolPanel>
+        <ToolPanel title="Result" kind="result">
           {result.state === 'empty' && (
             <div className="p-6 bg-surface-1 border border-border-subtle rounded-md text-text-secondary">
               <p>Paste a JWT to inspect</p>
@@ -125,8 +118,8 @@ export default function JwtDecoder() {
               )}
             </div>
           )}
-        </div>
+        </ToolPanel>
       </div>
-    </div>
+    </ToolWorkbench>
   );
 }

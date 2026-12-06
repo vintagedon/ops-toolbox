@@ -6,6 +6,7 @@
  * @see https://github.com/radioastronomyio/ops-toolbox
  */
 
+import { ToolWorkbench, ToolPanel } from '../../components/ToolWorkbench';
 import {
   AlertCircle,
   Check,
@@ -249,14 +250,8 @@ function MermaidRenderer() {
   };
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold text-text-primary mb-2">Mermaid Renderer</h1>
-        <p className="text-text-secondary">
-          Paste mermaid diagram code and get rendered SVG with ELK layout engine.
-        </p>
-      </div>
-
+    <ToolWorkbench toolId="mermaid-renderer" title="Mermaid Renderer"
+      description="Paste Mermaid diagram code and export the rendered diagram as SVG or PNG.">
       {/* Toolbar */}
       <div className="flex flex-wrap items-center gap-2">
         <button
@@ -302,9 +297,9 @@ function MermaidRenderer() {
       </div>
 
       {/* Editor + Preview */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4" style={{ minHeight: '500px' }}>
+      <div className="workbench-grid">
         {/* Editor pane */}
-        <div className="flex flex-col border border-border rounded-md overflow-hidden">
+        <ToolPanel title="Diagram source" flush>
           <div className="flex items-center justify-between px-3 py-2 bg-surface-1 border-b border-border text-xs text-text-secondary micro-label">
             <span>Editor</span>
             <div className="flex items-center gap-3">
@@ -329,7 +324,7 @@ function MermaidRenderer() {
               <span className="text-text-muted text-[11px] font-semibold min-w-[40px]">{autoUpdate ? 'Live' : 'Manual'}</span>
             </div>
           </div>
-          <div className="flex-1 overflow-hidden bg-bg">
+          <div className="workbench-diagram-editor overflow-hidden bg-bg">
             <Editor
               value={code}
               onChange={setCode}
@@ -355,14 +350,13 @@ function MermaidRenderer() {
               </span>
             )}
           </div>
-        </div>
+        </ToolPanel>
 
-        {/* Preview pane */}
-        <div className="flex items-center justify-center border border-border rounded-md bg-bg overflow-auto p-4">
-          <div ref={containerRef} className="w-full h-full flex items-center justify-center [&_svg]:max-w-full [&_svg]:h-auto" />
-        </div>
+        <ToolPanel title="Preview" kind="result">
+          <div ref={containerRef} className="workbench-diagram-output flex items-center justify-center [&_svg]:max-w-full [&_svg]:h-auto" />
+        </ToolPanel>
       </div>
-    </div>
+    </ToolWorkbench>
   );
 }
 

@@ -6,6 +6,7 @@
  * @see https://github.com/radioastronomyio/ops-toolbox
  */
 
+import { ToolWorkbench, ToolPanel, ToolResultPlaceholder } from '../components/ToolWorkbench';
 import { useState, useRef, useCallback } from 'react';
 import { hashFile } from '../lib/fileHash.js';
 
@@ -97,121 +98,124 @@ export default function FileHashCalculator() {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-text-primary mb-2">File Hash Calculator</h1>
-        <p className="text-text-secondary">Compute MD5, SHA-1, SHA-256, SHA-512 digests for any file. All processing in-browser.</p>
-      </div>
-
-      {/* Drop zone */}
-      <div
-        ref={dropRef}
-        onDrop={handleDrop}
-        onDragOver={handleDragOver}
-        onClick={() => fileInputRef.current?.click()}
-        className="border-2 border-dashed border-border-subtle hover:border-accent rounded-md p-10 text-center cursor-pointer transition-micro"
-      >
-        <p className="text-text-secondary text-sm">Drop a file here or click to browse</p>
-        <input
-          ref={fileInputRef}
-          type="file"
-          onChange={handleFileInput}
-          className="hidden"
-        />
-      </div>
-
-      {/* Algorithm checkboxes */}
-      <div className="flex flex-wrap gap-4">
-        {ALGORITHMS.map(algo => (
-          <label key={algo} className="flex items-center gap-2 cursor-pointer">
+    <ToolWorkbench toolId="file-hash-calculator" title="File Hash Calculator" description="Compute MD5, SHA-1, SHA-256, SHA-512 digests for any file. All processing in-browser.">
+      <div className="workbench-stack">
+        <ToolPanel title="Configure">
+          {/* Drop zone */}
+          <div
+            ref={dropRef}
+            onDrop={handleDrop}
+            onDragOver={handleDragOver}
+            onClick={() => fileInputRef.current?.click()}
+            className="border-2 border-dashed border-border-subtle hover:border-accent rounded-md p-10 text-center cursor-pointer transition-micro"
+          >
+            <p className="text-text-secondary text-sm">Drop a file here or click to browse</p>
             <input
-              type="checkbox"
-              checked={selectedAlgos[algo]}
-              onChange={() => toggleAlgo(algo)}
-              className="w-4 h-4 accent-accent"
+              ref={fileInputRef}
+              type="file"
+              onChange={handleFileInput}
+              className="hidden"
             />
-            <span className="text-text-secondary text-sm font-mono">{algo}</span>
-          </label>
-        ))}
-      </div>
-
-      {/* Expected hash input */}
-      <div>
-        <label className="block text-text-secondary text-sm mb-1">Expected Hash (optional)</label>
-        <input
-          type="text"
-          value={expectedHash}
-          onChange={e => setExpectedHash(e.target.value)}
-          placeholder="Paste expected hash to verify"
-          className="w-full bg-surface-1 border border-border-subtle text-text-primary rounded-md px-4 py-2 font-mono text-sm focus:outline-none focus:border-accent"
-        />
-      </div>
-
-      {/* File metadata */}
-      {file && (
-        <div className="bg-surface-1 border border-border rounded-md p-4 space-y-1">
-          <div className="flex gap-4 text-sm flex-wrap">
-            <span className="text-text-secondary">Name: <span className="text-text-primary font-mono">{file.name}</span></span>
-            <span className="text-text-secondary">Size: <span className="text-text-primary">{formatSize(file.size)}</span></span>
-            <span className="text-text-secondary">Type: <span className="text-text-primary font-mono">{file.type || 'unknown'}</span></span>
           </div>
-        </div>
-      )}
 
-      {/* Hashing spinner */}
-      {hashing && (
-        <div className="flex items-center gap-3 text-text-secondary text-sm">
-          <svg className="animate-spin h-4 w-4 text-accent" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-          </svg>
-          Computing hashes...
-        </div>
-      )}
+          {/* Algorithm checkboxes */}
+          <div className="flex flex-wrap gap-4">
+            {ALGORITHMS.map(algo => (
+              <label key={algo} className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={selectedAlgos[algo]}
+                  onChange={() => toggleAlgo(algo)}
+                  className="w-4 h-4 accent-accent"
+                />
+                <span className="text-text-secondary text-sm font-mono">{algo}</span>
+              </label>
+            ))}
+          </div>
 
-      {/* Results table */}
-      {hasResults && !hashing && (
-        <div className="bg-surface-1 border border-border rounded-md overflow-hidden">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-border bg-surface-2/50">
-                <th className="px-4 py-2 text-left text-text-secondary font-medium w-24">Algorithm</th>
-                <th className="px-4 py-2 text-left text-text-secondary font-medium">Hash</th>
-                <th className="px-4 py-2 text-text-secondary font-medium w-24 text-center">Status</th>
-                <th className="px-4 py-2 w-16"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {ALGORITHMS.filter(a => hashes[a] !== undefined).map(algo => {
-                const hash = hashes[algo];
-                const status = getVerificationStatus(algo, hash);
-                return (
-                  <tr key={algo} className="border-b border-border last:border-0">
-                    <td className="px-4 py-2 text-text-secondary font-mono">{algo}</td>
-                    <td className="px-4 py-2 text-text-primary font-mono text-xs break-all">{hash}</td>
-                    <td className="px-4 py-2 text-center">
-                      {status === 'match' && (
-                        <span className="text-status-success text-xs font-semibold">Match</span>
-                      )}
-                      {status === 'nomatch' && (
-                        <span className="text-status-error text-xs font-semibold">No Match</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-2 text-center">
-                      <button
-                        onClick={() => copyHash(algo, hash)}
-                        className="px-2 py-1 bg-surface-2 hover:bg-surface-3 text-text-primary text-xs rounded transition-micro"
-                      >
-                        {copied[algo] ? 'Copied!' : 'Copy'}
-                      </button>
-                    </td>
+          {/* Expected hash input */}
+          <div>
+            <label className="block text-text-secondary text-sm mb-1">Expected Hash (optional)</label>
+            <input
+              type="text"
+              value={expectedHash}
+              onChange={e => setExpectedHash(e.target.value)}
+              placeholder="Paste expected hash to verify"
+              className="w-full bg-surface-1 border border-border-subtle text-text-primary rounded-md px-4 py-2 font-mono text-sm focus:outline-none focus:border-accent"
+            />
+          </div>
+
+          {/* File metadata */}
+          {file && (
+            <div className="bg-surface-1 border border-border rounded-md p-4 space-y-1">
+              <div className="flex gap-4 text-sm flex-wrap">
+                <span className="text-text-secondary">Name: <span className="text-text-primary font-mono">{file.name}</span></span>
+                <span className="text-text-secondary">Size: <span className="text-text-primary">{formatSize(file.size)}</span></span>
+                <span className="text-text-secondary">Type: <span className="text-text-primary font-mono">{file.type || 'unknown'}</span></span>
+              </div>
+            </div>
+          )}
+        </ToolPanel>
+        <ToolPanel title="Digests" kind="result">
+          {/* Hashing spinner */}
+          {hashing && (
+            <div className="flex items-center gap-3 text-text-secondary text-sm">
+              <svg className="animate-spin h-4 w-4 text-accent" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+              </svg>
+              Computing hashes...
+            </div>
+          )}
+
+          {/* Results table */}
+          {hasResults && !hashing && (
+            <div className="bg-surface-1 border border-border rounded-md overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-border bg-surface-2/50">
+                    <th className="px-4 py-2 text-left text-text-secondary font-medium w-24">Algorithm</th>
+                    <th className="px-4 py-2 text-left text-text-secondary font-medium">Hash</th>
+                    <th className="px-4 py-2 text-text-secondary font-medium w-24 text-center">Status</th>
+                    <th className="px-4 py-2 w-16"></th>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
+                </thead>
+                <tbody>
+                  {ALGORITHMS.filter(a => hashes[a] !== undefined).map(algo => {
+                    const hash = hashes[algo];
+                    const status = getVerificationStatus(algo, hash);
+                    return (
+                      <tr key={algo} className="border-b border-border last:border-0">
+                        <td className="px-4 py-2 text-text-secondary font-mono">{algo}</td>
+                        <td className="px-4 py-2 text-text-primary font-mono text-xs break-all">{hash}</td>
+                        <td className="px-4 py-2 text-center">
+                          {status === 'match' && (
+                            <span className="text-status-success text-xs font-semibold">Match</span>
+                          )}
+                          {status === 'nomatch' && (
+                            <span className="text-status-error text-xs font-semibold">No Match</span>
+                          )}
+                        </td>
+                        <td className="px-4 py-2 text-center">
+                          <button
+                            onClick={() => copyHash(algo, hash)}
+                            className="px-2 py-1 bg-surface-2 hover:bg-surface-3 text-text-primary text-xs rounded transition-micro"
+                          >
+                            {copied[algo] ? 'Copied!' : 'Copy'}
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {!hashing && !hasResults && <ToolResultPlaceholder>
+            {file ? 'Select at least one algorithm to calculate a digest.' : 'Choose a file to calculate its digests.'}
+          </ToolResultPlaceholder>}
+        </ToolPanel>
+      </div>
+    </ToolWorkbench>
   );
 }

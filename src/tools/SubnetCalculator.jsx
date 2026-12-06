@@ -6,6 +6,7 @@
  * @see https://github.com/radioastronomyio/ops-toolbox
  */
 
+import { ToolWorkbench, ToolPanel } from '../components/ToolWorkbench';
 import { useState, useCallback } from 'react';
 import {
   createRootNode, splitSubnet, joinSubnet, flattenTree,
@@ -106,122 +107,120 @@ export default function SubnetCalculator() {
   const leaves = tree ? flattenTree(tree) : [];
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold text-text-primary mb-2">Subnet Calculator</h1>
-        <p className="text-text-secondary">Visual IPv4 subnet designer — split and join subnets interactively.</p>
-      </div>
-
-      {/* Network input */}
-      <div className="flex flex-wrap items-end gap-3">
-        <div>
-          <label className="block text-xs text-text-secondary mb-1">Network Address</label>
-          <input
-            type="text"
-            value={networkInput}
-            onChange={e => setNetworkInput(e.target.value)}
-            className="bg-surface-1 border border-border-subtle text-text-primary rounded-md px-3 py-2 font-mono w-40"
-            placeholder="10.0.0.0"
-          />
-        </div>
-        <div>
-          <label className="block text-xs text-text-secondary mb-1">/ Prefix</label>
-          <input
-            type="number"
-            min="0" max="32"
-            value={prefixInput}
-            onChange={e => setPrefixInput(e.target.value)}
-            className="bg-surface-1 border border-border-subtle text-text-primary rounded-md px-3 py-2 w-20"
-          />
-        </div>
-        <button
-          onClick={handleGo}
-          className="px-4 py-2 bg-accent hover:bg-accent-hover text-on-fill rounded-md font-medium"
-        >
-          Go
-        </button>
-        {inputError && <span className="text-status-error text-sm">{inputError}</span>}
-      </div>
-
-      {/* Subnet table */}
-      {tree && (
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm text-text-secondary border-collapse">
-            <thead>
-              <tr className="bg-surface-1 text-xs text-text-secondary uppercase">
-                <th className="px-2 py-2 text-left w-6"></th>
-                <th className="px-3 py-2 text-left">Subnet Address</th>
-                <th className="px-3 py-2 text-left">Range of Addresses</th>
-                <th className="px-3 py-2 text-left">Usable IPs</th>
-                <th className="px-3 py-2 text-right">Hosts</th>
-                <th className="px-3 py-2 text-left">Note</th>
-                <th className="px-3 py-2 text-center">Split/Join</th>
-              </tr>
-            </thead>
-            <tbody>
-              {leaves.map((node) => {
-                const info = getSubnetInfo(node.network, node.prefix);
-                const parent = getJoinableParent(node);
-                return (
-                  <tr
-                    key={`${node.network}-${node.prefix}`}
-                    className="border-b border-border hover:bg-surface-1/50"
-                    style={node.color ? { borderLeft: `4px solid ${node.color}` } : {}}
-                  >
-                    <td className="px-2 py-2">
-                      <button
-                        onClick={() => handleColorCycle(node)}
-                        title="Cycle color"
-                        className="w-4 h-4 rounded-full border border-border-subtle"
-                        style={{ backgroundColor: node.color || 'var(--color-status-neutral)' }}
-                      />
-                    </td>
-                    <td className="px-3 py-2 font-mono whitespace-nowrap">
-                      {info.networkStr}/{node.prefix}
-                    </td>
-                    <td className="px-3 py-2 font-mono whitespace-nowrap text-xs">
-                      {info.networkStr} – {info.broadcastStr}
-                    </td>
-                    <td className="px-3 py-2 font-mono whitespace-nowrap text-xs">
-                      {node.prefix <= 30
-                        ? `${info.firstHostStr} – ${info.lastHostStr}`
-                        : info.firstHostStr}
-                    </td>
-                    <td className="px-3 py-2 text-right font-mono">{info.hosts.toLocaleString()}</td>
-                    <td className="px-3 py-2">
-                      <input
-                        type="text"
-                        value={node.note}
-                        onChange={e => handleNoteChange(node, e.target.value)}
-                        placeholder="Add note…"
-                        className="bg-transparent border-b border-border-subtle text-text-secondary text-xs px-1 py-0.5 w-full focus:outline-none focus:border-accent"
-                      />
-                    </td>
-                    <td className="px-3 py-2 text-center whitespace-nowrap">
-                      {node.prefix < 32 && (
-                        <button
-                          onClick={() => handleSplit(node)}
-                          className="px-2 py-1 text-xs bg-surface-2 hover:bg-surface-3 text-text-secondary rounded mr-1"
-                        >
-                          Split
-                        </button>
-                      )}
-                      {parent && (
-                        <button
-                          onClick={() => handleJoin(parent)}
-                          className="px-2 py-1 text-xs bg-surface-2 hover:bg-surface-3 text-text-secondary rounded"
-                        >
-                          Join
-                        </button>
-                      )}
-                    </td>
+    <ToolWorkbench toolId="subnet-calculator" title="Subnet Calculator" description="Visual IPv4 subnet designer — split and join subnets interactively.">
+      <div className="workbench-stack">
+        <ToolPanel title="Network">
+          <div className="flex flex-wrap items-end gap-3">
+            <div>
+              <label className="block text-xs text-text-secondary mb-1">Network Address</label>
+              <input
+                type="text"
+                value={networkInput}
+                onChange={e => setNetworkInput(e.target.value)}
+                className="bg-surface-1 border border-border-subtle text-text-primary rounded-md px-3 py-2 font-mono w-40"
+                placeholder="10.0.0.0"
+              />
+            </div>
+            <div>
+              <label className="block text-xs text-text-secondary mb-1">/ Prefix</label>
+              <input
+                type="number"
+                min="0" max="32"
+                value={prefixInput}
+                onChange={e => setPrefixInput(e.target.value)}
+                className="bg-surface-1 border border-border-subtle text-text-primary rounded-md px-3 py-2 w-20"
+              />
+            </div>
+            <button
+              onClick={handleGo}
+              className="px-4 py-2 bg-accent hover:bg-accent-hover text-on-fill rounded-md font-medium"
+            >
+              Go
+            </button>
+            {inputError && <span className="text-status-error text-sm">{inputError}</span>}
+          </div>
+        </ToolPanel>
+        <ToolPanel title="Subnet plan" kind="result">
+          {tree && (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-text-secondary border-collapse">
+                <thead>
+                  <tr className="bg-surface-1 text-xs text-text-secondary uppercase">
+                    <th className="px-2 py-2 text-left w-6"></th>
+                    <th className="px-3 py-2 text-left">Subnet Address</th>
+                    <th className="px-3 py-2 text-left">Range of Addresses</th>
+                    <th className="px-3 py-2 text-left">Usable IPs</th>
+                    <th className="px-3 py-2 text-right">Hosts</th>
+                    <th className="px-3 py-2 text-left">Note</th>
+                    <th className="px-3 py-2 text-center">Split/Join</th>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
+                </thead>
+                <tbody>
+                  {leaves.map((node) => {
+                    const info = getSubnetInfo(node.network, node.prefix);
+                    const parent = getJoinableParent(node);
+                    return (
+                      <tr
+                        key={`${node.network}-${node.prefix}`}
+                        className="border-b border-border hover:bg-surface-1/50"
+                        style={node.color ? { borderLeft: `4px solid ${node.color}` } : {}}
+                      >
+                        <td className="px-2 py-2">
+                          <button
+                            onClick={() => handleColorCycle(node)}
+                            title="Cycle color"
+                            className="w-4 h-4 rounded-full border border-border-subtle"
+                            style={{ backgroundColor: node.color || 'var(--color-status-neutral)' }}
+                          />
+                        </td>
+                        <td className="px-3 py-2 font-mono whitespace-nowrap">
+                          {info.networkStr}/{node.prefix}
+                        </td>
+                        <td className="px-3 py-2 font-mono whitespace-nowrap text-xs">
+                          {info.networkStr} – {info.broadcastStr}
+                        </td>
+                        <td className="px-3 py-2 font-mono whitespace-nowrap text-xs">
+                          {node.prefix <= 30
+                            ? `${info.firstHostStr} – ${info.lastHostStr}`
+                            : info.firstHostStr}
+                        </td>
+                        <td className="px-3 py-2 text-right font-mono">{info.hosts.toLocaleString()}</td>
+                        <td className="px-3 py-2">
+                          <input
+                            type="text"
+                            value={node.note}
+                            onChange={e => handleNoteChange(node, e.target.value)}
+                            placeholder="Add note…"
+                            className="bg-transparent border-b border-border-subtle text-text-secondary text-xs px-1 py-0.5 w-full focus:outline-none focus:border-accent"
+                          />
+                        </td>
+                        <td className="px-3 py-2 text-center whitespace-nowrap">
+                          {node.prefix < 32 && (
+                            <button
+                              onClick={() => handleSplit(node)}
+                              className="px-2 py-1 text-xs bg-surface-2 hover:bg-surface-3 text-text-secondary rounded mr-1"
+                            >
+                              Split
+                            </button>
+                          )}
+                          {parent && (
+                            <button
+                              onClick={() => handleJoin(parent)}
+                              className="px-2 py-1 text-xs bg-surface-2 hover:bg-surface-3 text-text-secondary rounded"
+                            >
+                              Join
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </ToolPanel>
+      </div>
+    </ToolWorkbench>
   );
 }
