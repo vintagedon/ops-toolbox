@@ -25,7 +25,9 @@ Pure utility functions with zero React dependencies. Each module exports functio
 | `toolRegistry.js` | Canonical tool metadata and query helpers |
 | `password.js` | Cryptographic password/passphrase generation (rejection sampling) with numeric padding bounded to 0–12 digits |
 | `secretBatch.js` | CSV serialization for generated secret batches |
-| `subnet.js` | IPv4 CIDR math, subnet info, and interactive tree model |
+| `subnet.js` | Strict decimal IPv4 parsing, canonical CIDR math, subnet info and legacy tree helpers |
+| `subnetProfiles.js` | Bundled dated generic/AWS/Azure/GCP-primary rules with separate private scope checks |
+| `subnetPlan.js` | Bounded immutable plan actions, leaf accounting, structural validation and one-step undo |
 | `epochUtils.js` | Unix epoch ↔ human date conversion with timezone support |
 | `csvToJson.js` | CSV parsing wrapper (PapaParse) with delimiter detection |
 | `url-parser.js` | URL component extraction via native URL API |

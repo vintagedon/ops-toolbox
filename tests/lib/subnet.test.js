@@ -151,3 +151,30 @@ describe('expandCIDR', () => {
     expect(expandCIDR('invalid')).toBeNull();
   });
 });
+
+describe('strict decimal parsing and canonical storage regressions', () => {
+  it.each(['10x.0.0.1/24', '10..0.1/24', '10.0.0.1/24x', '10.0.0.1/-1', '10.0.0.1/33', '10.0.0.1/+24', '10.0.0.1/2.4', '10.0.0.1/2e1', '+10.0.0.1/24', '1e1.0.0.1/24', '10.0.0.1/', '10.0.0.1 /24', '10.0. 0.1/24'])('rejects %s', value => {
+    expect(parseCIDR(value)).toBeNull();
+  });
+  it('trims only surrounding CIDR whitespace and interprets leading zeros as decimal', () => {
+    expect(parseCIDR(' \t192.168.001.129/025\n')).toEqual({ network: 3232235904, prefix: 25 });
+  });
+  it('stores and splits the canonical network', () => {
+    const root = createRootNode('192.168.1.129/25');
+    expect(root.network).toBe(3232235904);
+    expect(splitSubnet(root).children.map(n => n.network)).toEqual([3232235904, 3232235968]);
+  });
+  it('enumerates from the network instead of overflowing host bits', () => {
+    expect(expandCIDR('255.255.255.255/30').ips).toEqual(['255.255.255.252', '255.255.255.253', '255.255.255.254', '255.255.255.255']);
+  });
+  it('preserves /0 totals and unsigned half boundaries without enumeration', () => {
+    expect(expandCIDR('255.255.255.255/0')).toMatchObject({ network: 0, totalIPs: 4294967296, hosts: 4294967294, ips: null });
+    expect(splitSubnet(createRootNode('0.0.0.0/0')).children.map(n => n.network)).toEqual([0, 2147483648]);
+  });
+  it('keeps the exact enumeration threshold and /31-/32 semantics', () => {
+    expect(expandCIDR('10.0.3.255/22').ips).toHaveLength(1024);
+    expect(expandCIDR('10.0.0.0/21').ips).toBeNull();
+    expect(expandCIDR('255.255.255.255/31')).toMatchObject({ hosts: 2, ips: ['255.255.255.254', '255.255.255.255'] });
+    expect(expandCIDR('255.255.255.255/32')).toMatchObject({ hosts: 1, ips: ['255.255.255.255'] });
+  });
+});

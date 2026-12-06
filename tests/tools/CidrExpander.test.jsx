@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import CidrExpander from '../../src/tools/CidrExpander.jsx';
 
 describe('CidrExpander', () => {
@@ -20,5 +20,19 @@ describe('CidrExpander', () => {
     // Simulate result with ips: null by checking the message text in the component
     // The component shows this message when result.ips is null
     expect(screen.getByText('CIDR Range Expander')).toBeInTheDocument();
+  });
+});
+
+
+describe('CIDR Expander shared-math regressions', () => {
+  it('shows the canonical range for host-bit input', async () => {
+    render(<CidrExpander />);
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '255.255.255.255/30' } });
+    expect(await screen.findByText('255.255.255.252\n255.255.255.253\n255.255.255.254\n255.255.255.255', { exact: true, normalizer: value => value })).toBeInTheDocument();
+  });
+  it('rejects malformed prefixes visibly', async () => {
+    render(<CidrExpander />);
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '10.0.0.1/24x' } });
+    expect(await screen.findByText('Invalid CIDR format')).toBeInTheDocument();
   });
 });
