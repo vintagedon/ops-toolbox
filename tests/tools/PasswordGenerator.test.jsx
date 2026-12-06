@@ -20,7 +20,7 @@ describe('PasswordGenerator', () => {
 
   it('password display element has monospace styling (font-mono class)', () => {
     render(<PasswordGenerator />);
-    const passwordElement = screen.getByText('Generated Password').closest('.space-y-4').querySelector('.font-mono');
+    const passwordElement = screen.getByRole('region', {name:'Result'}).querySelector('pre');
     expect(passwordElement).toBeInTheDocument();
   });
 

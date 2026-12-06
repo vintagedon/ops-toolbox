@@ -84,5 +84,6 @@ try {
 } finally {
  await watcher?.close();await server?.close();
  if(child&&child.exitCode===null&&child.signalCode===null)await new Promise(resolve=>{child.once('exit',resolve);child.kill('SIGTERM');});
- rmSync(root,{recursive:true,force:true});
+ // A watcher restart can finish a cache write during teardown.
+ rmSync(root,{recursive:true,force:true,maxRetries:3,retryDelay:50});
 }

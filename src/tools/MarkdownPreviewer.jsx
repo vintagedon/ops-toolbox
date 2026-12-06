@@ -6,6 +6,7 @@
  * @see https://github.com/radioastronomyio/ops-toolbox
  */
 
+import { ToolWorkbench, ToolPanel } from '../components/ToolWorkbench';
 import React, { useState, useEffect } from 'react';
 import { renderMarkdown, countWords, estimateReadTime } from '../lib/markdownUtils.js';
 import { useClipboard } from '../hooks/useClipboard';
@@ -75,41 +76,35 @@ export default function MarkdownPreviewer() {
   const showPreview = viewMode === 'split' || viewMode === 'preview';
 
   return (
-    <div className="max-w-6xl mx-auto p-6 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-text-primary">Markdown Previewer</h1>
-
-        {/* Options bar */}
-        <div className="flex flex-wrap items-center gap-4">
-          <label className="flex items-center gap-1.5 cursor-pointer">
-            <input
-              type="checkbox"
-              id="gfm-toggle"
-              checked={gfm}
-              onChange={e => setGfm(e.target.checked)}
-              className="accent-accent"
-            />
-            <span className="text-sm text-text-secondary">GFM</span>
-          </label>
-          <label className="flex items-center gap-1.5 cursor-pointer">
-            <input
-              type="checkbox"
-              id="breaks-toggle"
-              checked={breaks}
-              onChange={e => setBreaks(e.target.checked)}
-              className="accent-accent"
-            />
-            <span className="text-sm text-text-secondary">Line Breaks</span>
-          </label>
-          <button
-            onClick={() => setMarkdown('')}
-            className="px-3 py-1 bg-surface-2 hover:bg-surface-3 text-text-secondary text-sm rounded"
-          >
-            Clear
-          </button>
-        </div>
+    <ToolWorkbench toolId="markdown-previewer" title="Markdown Previewer">
+      <div className="flex flex-wrap items-center gap-4">
+        <label className="flex items-center gap-1.5 cursor-pointer">
+          <input
+            type="checkbox"
+            id="gfm-toggle"
+            checked={gfm}
+            onChange={e => setGfm(e.target.checked)}
+            className="accent-accent"
+          />
+          <span className="text-sm text-text-secondary">GFM</span>
+        </label>
+        <label className="flex items-center gap-1.5 cursor-pointer">
+          <input
+            type="checkbox"
+            id="breaks-toggle"
+            checked={breaks}
+            onChange={e => setBreaks(e.target.checked)}
+            className="accent-accent"
+          />
+          <span className="text-sm text-text-secondary">Line Breaks</span>
+        </label>
+        <button
+          onClick={() => setMarkdown('')}
+          className="px-3 py-1 bg-surface-2 hover:bg-surface-3 text-text-secondary text-sm rounded"
+        >
+          Clear
+        </button>
       </div>
-
       {/* Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         {/* View mode */}
@@ -130,7 +125,7 @@ export default function MarkdownPreviewer() {
         </div>
 
         {/* Action buttons */}
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             onClick={() => mdCb.copy(markdown)}
             className="px-3 py-1.5 bg-surface-2 hover:bg-surface-3 text-text-primary text-sm rounded"
@@ -156,33 +151,30 @@ export default function MarkdownPreviewer() {
       <div className="text-sm text-text-muted">
         {words} words · {readTime} · {lines} lines
       </div>
-
-      {/* Panes */}
-      <div className={`grid gap-4 ${viewMode === 'split' ? 'grid-cols-2' : 'grid-cols-1'}`}>
+      <div className={viewMode === 'split' ? 'workbench-grid' : 'workbench-stack'}>
         {showEditor && (
-          <div className="bg-surface-1 rounded-md overflow-hidden">
-            <div className="px-3 py-2 text-xs text-text-muted border-b border-border">Markdown input</div>
+          <ToolPanel title="Markdown input">
             <textarea
+              aria-label="Markdown source"
               value={markdown}
               onChange={e => setMarkdown(e.target.value)}
-              className="w-full bg-bg text-text-secondary font-mono text-sm p-4 focus:outline-none resize-none"
+              className="w-full bg-bg text-text-primary font-mono text-sm p-3 border border-border rounded resize-y"
               style={{ minHeight: '480px' }}
               spellCheck={false}
             />
-          </div>
+          </ToolPanel>
         )}
         {showPreview && (
-          <div className="bg-surface-1 rounded-md overflow-hidden">
-            <div className="px-3 py-2 text-xs text-text-muted border-b border-border">Rendered output</div>
+          <ToolPanel title="Rendered output" kind="result">
             <div
               data-testid="preview-pane"
               className="p-4 prose max-w-none overflow-auto"
               style={{ minHeight: '480px' }}
               dangerouslySetInnerHTML={{ __html: html }}
             />
-          </div>
+          </ToolPanel>
         )}
       </div>
-    </div>
+    </ToolWorkbench>
   );
 }

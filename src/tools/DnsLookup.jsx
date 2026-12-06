@@ -5,6 +5,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
+import { ToolWorkbench, ToolPanel } from '../components/ToolWorkbench';
 import CopyButton from '../components/CopyButton';
 import ErrorBanner from '../components/ErrorBanner';
 import ResultPanel from '../components/ResultPanel';
@@ -82,59 +83,60 @@ export default function DnsLookup() {
   }
 
   return (
-    <section aria-labelledby="dns-title" className="space-y-5 min-w-0">
-      <header className="space-y-2">
-        <h1 id="dns-title" className="text-2xl font-semibold text-text-primary">DNS Lookup</h1>
-        <p className="text-text-secondary text-sm">Inspect DNS records using the {DNS_PROVIDER.name} public resolver. This does not test reachability or validate a domain's security.</p>
+    <ToolWorkbench toolId="dns-lookup" title="DNS Lookup"
+      description={`Inspect DNS records using the ${DNS_PROVIDER.name} public resolver. This does not test reachability or validate a domain's security.`}>
+      <ToolPanel title="Lookup request">
         <p id="dns-disclosure" className="text-text-primary text-sm border border-border bg-surface-1 rounded-md p-3">
           When you choose Look up, the domain and record type are sent to Cloudflare. The app does not save query history. Your other local tools process data in your browser.
         </p>
-      </header>
+        <form onSubmit={lookUp} aria-describedby="dns-disclosure dns-domain-help" className="space-y-3">
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="flex-1 min-w-0 basis-64 block text-sm text-text-primary">
+              Domain
+              <input value={domain} onChange={event => setDomain(event.target.value)} type="text" autoComplete="off" autoCapitalize="none" spellCheck={false}
+                placeholder="example.com" aria-describedby="dns-domain-help" className="mt-1 block w-full rounded border border-border bg-surface-1 px-3 py-2 font-mono text-text-primary placeholder:text-text-muted" />
+            </label>
+            <label className="block text-sm text-text-primary">
+              Record type
+              <select value={type} onChange={event => setType(event.target.value)} className="mt-1 block rounded border border-border bg-surface-1 px-3 py-2 text-text-primary">
+                {Object.keys(DNS_RECORD_TYPES).map(recordType => <option key={recordType} value={recordType}>{recordType}</option>)}
+              </select>
+            </label>
+            <button type="submit" className="rounded bg-accent px-4 py-2 text-sm font-medium text-on-fill hover:bg-accent-hover">Look up</button>
+            {pending && <button type="button" onClick={() => clientRef.current?.cancel()} className="rounded border border-border bg-surface-1 px-4 py-2 text-sm text-text-primary hover:bg-surface-2">Cancel lookup</button>}
+          </div>
+          <p id="dns-domain-help" className="text-xs text-text-secondary">Use an ASCII hostname, including already encoded xn-- names, without a URL, port or path. Surrounding spaces and a final dot are normalized. Requests stop after {DNS_TIMEOUT_MS / 1000} seconds.</p>
+        </form>
+      </ToolPanel>
 
-      <form onSubmit={lookUp} aria-describedby="dns-disclosure dns-domain-help" className="space-y-3">
-        <div className="flex flex-wrap items-end gap-3">
-          <label className="flex-1 min-w-0 basis-64 block text-sm text-text-primary">
-            Domain
-            <input value={domain} onChange={event => setDomain(event.target.value)} type="text" autoComplete="off" autoCapitalize="none" spellCheck={false}
-              placeholder="example.com" aria-describedby="dns-domain-help" className="mt-1 block w-full rounded border border-border bg-surface-1 px-3 py-2 font-mono text-text-primary placeholder:text-text-muted" />
-          </label>
-          <label className="block text-sm text-text-primary">
-            Record type
-            <select value={type} onChange={event => setType(event.target.value)} className="mt-1 block rounded border border-border bg-surface-1 px-3 py-2 text-text-primary">
-              {Object.keys(DNS_RECORD_TYPES).map(recordType => <option key={recordType} value={recordType}>{recordType}</option>)}
-            </select>
-          </label>
-          <button type="submit" className="rounded bg-accent px-4 py-2 text-sm font-medium text-on-fill hover:bg-accent-hover">Look up</button>
-          {pending && <button type="button" onClick={() => clientRef.current?.cancel()} className="rounded border border-border bg-surface-1 px-4 py-2 text-sm text-text-primary hover:bg-surface-2">Cancel lookup</button>}
-        </div>
-        <p id="dns-domain-help" className="text-xs text-text-secondary">Use an ASCII hostname, including already encoded xn-- names, without a URL, port or path. Surrounding spaces and a final dot are normalized. Requests stop after {DNS_TIMEOUT_MS / 1000} seconds.</p>
-      </form>
+      <ToolPanel title="DNS result" kind="result">
 
-      <p role="status" aria-live="polite" aria-atomic="true" className="text-sm text-text-primary">{pending ? 'Looking up… You can cancel or start another lookup.' : resultStatus(result)}</p>
-      {error && <div role="alert"><ErrorBanner message={error} /></div>}
+        <p role="status" aria-live="polite" aria-atomic="true" className="text-sm text-text-primary">{pending ? 'Looking up… You can cancel or start another lookup.' : resultStatus(result)}</p>
+        {error && <div role="alert"><ErrorBanner message={error} /></div>}
 
-      {completed && <section aria-label="Completed DNS result" className="space-y-4 min-w-0">
-        <ResultPanel label="Completed query" copyable={false} value={`Domain: ${completed.query.name}\nRecord type: ${completed.query.type}\nProvider: ${completed.provider}\nStatus: ${completed.status}`} />
-        {completed.truncated && <p className="text-sm text-text-primary">The provider marked this response as truncated; some answers may be missing.</p>}
-        {completed.answers.length > 0 && <div className="overflow-x-auto rounded border border-border" tabIndex={0} role="region" aria-label="DNS answer table, scroll horizontally if needed">
-          <table className="w-full min-w-[40rem] text-left text-sm">
-            <caption className="sr-only">DNS answers</caption>
-            <thead className="bg-surface-2 text-text-primary"><tr>
-              <th scope="col" className="p-3">Name</th><th scope="col" className="p-3">Type</th><th scope="col" className="p-3">TTL (seconds)</th><th scope="col" className="p-3">Data</th>
-            </tr></thead>
-            <tbody>{completed.answers.map((answer, index) => <tr key={index} className="border-t border-border bg-surface-1 text-text-primary">
-              <th scope="row" className="p-3 font-mono font-normal align-top break-all">{answer.name}</th>
-              <td className="p-3 align-top">{answer.type}</td><td className="p-3 font-mono align-top">{answer.ttl}</td>
-              <td className="p-3 font-mono align-top whitespace-pre-wrap break-all">{answer.data}</td>
-            </tr>)}</tbody>
-          </table>
-        </div>}
-        <div className="flex flex-wrap gap-3">
-          <CopyButton text={csv} label="Copy results" />
-          <button type="button" onClick={downloadCsv} className="rounded border border-border bg-surface-1 px-3 py-1 text-xs text-text-primary hover:bg-surface-2">Download CSV</button>
-        </div>
-        <p className="text-xs text-text-secondary">Copy and download use this completed query, including its provider and status. Changing the form does not change these results until you choose Look up.</p>
-      </section>}
-    </section>
+        {completed && <section aria-label="Completed DNS result" className="space-y-4 min-w-0">
+          <ResultPanel label="Completed query" copyable={false} value={`Domain: ${completed.query.name}\nRecord type: ${completed.query.type}\nProvider: ${completed.provider}\nStatus: ${completed.status}`} />
+          {completed.truncated && <p className="text-sm text-text-primary">The provider marked this response as truncated; some answers may be missing.</p>}
+          {completed.answers.length > 0 && <div className="overflow-x-auto rounded border border-border" tabIndex={0} role="region" aria-label="DNS answer table, scroll horizontally if needed">
+            <table className="w-full min-w-[40rem] text-left text-sm">
+              <caption className="sr-only">DNS answers</caption>
+              <thead className="bg-surface-2 text-text-primary"><tr>
+                <th scope="col" className="p-3">Name</th><th scope="col" className="p-3">Type</th><th scope="col" className="p-3">TTL (seconds)</th><th scope="col" className="p-3">Data</th>
+              </tr></thead>
+              <tbody>{completed.answers.map((answer, index) => <tr key={index} className="border-t border-border bg-surface-1 text-text-primary">
+                <th scope="row" className="p-3 font-mono font-normal align-top break-all">{answer.name}</th>
+                <td className="p-3 align-top">{answer.type}</td><td className="p-3 font-mono align-top">{answer.ttl}</td>
+                <td className="p-3 font-mono align-top whitespace-pre-wrap break-all">{answer.data}</td>
+              </tr>)}</tbody>
+            </table>
+          </div>}
+          <div className="flex flex-wrap gap-3">
+            <CopyButton text={csv} label="Copy results" />
+            <button type="button" onClick={downloadCsv} className="rounded border border-border bg-surface-1 px-3 py-1 text-xs text-text-primary hover:bg-surface-2">Download CSV</button>
+          </div>
+          <p className="text-xs text-text-secondary">Copy and download use this completed query, including its provider and status. Changing the form does not change these results until you choose Look up.</p>
+        </section>}
+      </ToolPanel>
+    </ToolWorkbench>
   );
 }

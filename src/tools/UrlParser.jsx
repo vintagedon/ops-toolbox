@@ -6,6 +6,7 @@
  * @see https://github.com/radioastronomyio/ops-toolbox
  */
 
+import { ToolWorkbench, ToolPanel, ToolResultPlaceholder } from '../components/ToolWorkbench';
 import { useState, useEffect } from 'react';
 import { parseURL } from '../lib/url-parser.js';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
@@ -46,63 +47,64 @@ export default function UrlParser() {
   }, [debouncedInput]);
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-text-primary mb-2">URL Parser</h1>
-        <p className="text-text-secondary">Inspect URL components — protocol, host, path, query params, and hash.</p>
-      </div>
-
-      <div>
-        <input
-          type="text"
-          value={input}
-          onChange={e => setInput(e.target.value)}
-          placeholder="https://example.com/path?key=value#hash"
-          className="w-full bg-surface-1 border border-border-subtle text-text-primary rounded-md px-4 py-3 font-mono text-sm focus:outline-none focus:border-accent"
-        />
-        {error && <p className="text-status-error text-sm mt-2">{error}</p>}
-      </div>
-
-      {result && (
-        <div className="space-y-4">
-          {/* Core fields */}
-          <div className="bg-surface-1 border border-border rounded-md overflow-hidden">
-            <table className="w-full text-sm">
-              <tbody>
-                {FIELDS.map(([label, key]) => (
-                  result[key] !== undefined && (
-                    <tr key={key} className="border-b border-border last:border-0">
-                      <td className="px-4 py-2 text-text-secondary w-36 font-medium">{label}</td>
-                      <td className="px-4 py-2 text-text-primary font-mono break-all">
-                        {result[key] || <span className="text-text-muted">(empty)</span>}
-                      </td>
-                    </tr>
-                  )
-                ))}
-              </tbody>
-            </table>
+    <ToolWorkbench toolId="url-parser" title="URL Parser" description="Inspect URL components — protocol, host, path, query params, and hash.">
+      <div className="workbench-grid">
+        <ToolPanel title="Input">
+          <div>
+            <input
+              type="text"
+              value={input}
+              onChange={e => setInput(e.target.value)}
+              placeholder="https://example.com/path?key=value#hash"
+              className="w-full bg-surface-1 border border-border-subtle text-text-primary rounded-md px-4 py-3 font-mono text-sm focus:outline-none focus:border-accent"
+            />
+            {error && <p className="text-status-error text-sm mt-2">{error}</p>}
           </div>
-
-          {/* Search params */}
-          {Object.keys(result.searchParams).length > 0 && (
-            <div className="bg-surface-1 border border-border rounded-md overflow-hidden">
-              <div className="px-4 py-2 bg-surface-2/50 text-xs text-text-secondary uppercase font-medium">
-                Search Parameters
+        </ToolPanel>
+        <ToolPanel title="Result" kind="result">
+          {result && (
+            <div className="space-y-4">
+              {/* Core fields */}
+              <div className="bg-surface-1 border border-border rounded-md overflow-hidden">
+                <table className="w-full text-sm">
+                  <tbody>
+                    {FIELDS.map(([label, key]) => (
+                      result[key] !== undefined && (
+                        <tr key={key} className="border-b border-border last:border-0">
+                          <td className="px-4 py-2 text-text-secondary w-36 font-medium">{label}</td>
+                          <td className="px-4 py-2 text-text-primary font-mono break-all">
+                            {result[key] || <span className="text-text-muted">(empty)</span>}
+                          </td>
+                        </tr>
+                      )
+                    ))}
+                  </tbody>
+                </table>
               </div>
-              <table className="w-full text-sm">
-                <tbody>
-                  {Object.entries(result.searchParams).map(([k, v]) => (
-                    <tr key={k} className="border-b border-border last:border-0">
-                      <td className="px-4 py-2 text-accent font-mono w-1/3">{k}</td>
-                      <td className="px-4 py-2 text-text-primary font-mono break-all">{v}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+
+              {/* Search params */}
+              {Object.keys(result.searchParams).length > 0 && (
+                <div className="bg-surface-1 border border-border rounded-md overflow-hidden">
+                  <div className="px-4 py-2 bg-surface-2/50 text-xs text-text-secondary uppercase font-medium">
+                    Search Parameters
+                  </div>
+                  <table className="w-full text-sm">
+                    <tbody>
+                      {Object.entries(result.searchParams).map(([k, v]) => (
+                        <tr key={k} className="border-b border-border last:border-0">
+                          <td className="px-4 py-2 text-accent font-mono w-1/3">{k}</td>
+                          <td className="px-4 py-2 text-text-primary font-mono break-all">{v}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           )}
-        </div>
-      )}
-    </div>
+          {!result && <ToolResultPlaceholder>Enter a URL to inspect its components.</ToolResultPlaceholder>}
+        </ToolPanel>
+      </div>
+    </ToolWorkbench>
   );
 }

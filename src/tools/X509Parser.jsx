@@ -6,6 +6,7 @@
  * @see https://github.com/radioastronomyio/ops-toolbox
  */
 
+import { ToolWorkbench, ToolPanel, ToolResultPlaceholder } from '../components/ToolWorkbench';
 import { useState, useRef } from 'react';
 import { parseCertificate } from '../lib/x509.js';
 
@@ -76,66 +77,67 @@ export default function X509Parser() {
   const status = result ? getCertStatus(result.validFrom, result.validTo) : null;
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-text-primary mb-2">X.509 Certificate Parser</h1>
-        <p className="text-text-secondary">Parse PEM certificates: subject, issuer, validity, key info, and extensions.</p>
+    <ToolWorkbench toolId="x509-parser" title="X.509 Certificate Parser" description="Parse PEM certificates: subject, issuer, validity, key info, and extensions.">
+      <div className="workbench-grid">
+        <ToolPanel title="Input">
+          <div className="space-y-2">
+            <div className="flex items-center gap-3">
+              <label className="text-text-secondary text-sm font-medium">PEM Certificate</label>
+              <button
+                onClick={() => fileInputRef.current?.click()}
+                className="px-3 py-1 bg-surface-2 hover:bg-surface-3 text-text-primary text-xs rounded transition-micro"
+              >
+                Upload (.pem, .crt, .cer)
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".pem,.crt,.cer"
+                onChange={handleUpload}
+                className="hidden"
+              />
+            </div>
+            <textarea
+              value={input}
+              onChange={e => handleChange(e.target.value)}
+              rows={8}
+              placeholder={SAMPLE_PLACEHOLDER}
+              className="w-full bg-surface-1 border border-border-subtle text-text-primary rounded-md px-4 py-3 font-mono text-sm focus:outline-none focus:border-accent resize-none"
+            />
+          </div>
+        </ToolPanel>
+        <ToolPanel title="Result" kind="result">
+          {error && (
+            <div className="bg-status-error/10 border border-status-error/50 rounded-md p-3 text-status-error text-sm">
+              {error}
+            </div>
+          )}
+
+          {result && (
+            <div className="bg-surface-1 border border-border rounded-md overflow-hidden">
+              <table className="w-full">
+                <tbody>
+                  <Row label="Subject" value={result.subject} />
+                  <Row label="Issuer" value={result.issuer} />
+                  <Row label="Serial Number" value={result.serialNumber} />
+                  <Row label="Valid From" value={formatDate(result.validFrom)} />
+                  <Row label="Valid To" value={formatDate(result.validTo)} />
+                  {status && (
+                    <tr className="border-b border-border last:border-0">
+                      <td className="px-4 py-2 text-text-secondary text-sm w-40 font-medium">Status</td>
+                      <td className={`px-4 py-2 text-sm font-semibold ${status.color}`}>{status.label}</td>
+                    </tr>
+                  )}
+                  <Row label="Signature Alg." value={result.signatureAlgorithm} />
+                  <Row label="Public Key Alg." value={result.publicKeyAlgorithm} />
+                  {result.publicKeySize && <Row label="Public Key Size" value={result.publicKeySize + ' bits'} />}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {!result && !error && <ToolResultPlaceholder>Paste or import a PEM certificate to inspect it.</ToolResultPlaceholder>}
+        </ToolPanel>
       </div>
-
-      <div className="space-y-2">
-        <div className="flex items-center gap-3">
-          <label className="text-text-secondary text-sm font-medium">PEM Certificate</label>
-          <button
-            onClick={() => fileInputRef.current?.click()}
-            className="px-3 py-1 bg-surface-2 hover:bg-surface-3 text-text-primary text-xs rounded transition-micro"
-          >
-            Upload (.pem, .crt, .cer)
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".pem,.crt,.cer"
-            onChange={handleUpload}
-            className="hidden"
-          />
-        </div>
-        <textarea
-          value={input}
-          onChange={e => handleChange(e.target.value)}
-          rows={8}
-          placeholder={SAMPLE_PLACEHOLDER}
-          className="w-full bg-surface-1 border border-border-subtle text-text-primary rounded-md px-4 py-3 font-mono text-sm focus:outline-none focus:border-accent resize-none"
-        />
-      </div>
-
-      {error && (
-        <div className="bg-status-error/10 border border-status-error/50 rounded-md p-3 text-status-error text-sm">
-          {error}
-        </div>
-      )}
-
-      {result && (
-        <div className="bg-surface-1 border border-border rounded-md overflow-hidden">
-          <table className="w-full">
-            <tbody>
-              <Row label="Subject" value={result.subject} />
-              <Row label="Issuer" value={result.issuer} />
-              <Row label="Serial Number" value={result.serialNumber} />
-              <Row label="Valid From" value={formatDate(result.validFrom)} />
-              <Row label="Valid To" value={formatDate(result.validTo)} />
-              {status && (
-                <tr className="border-b border-border last:border-0">
-                  <td className="px-4 py-2 text-text-secondary text-sm w-40 font-medium">Status</td>
-                  <td className={`px-4 py-2 text-sm font-semibold ${status.color}`}>{status.label}</td>
-                </tr>
-              )}
-              <Row label="Signature Alg." value={result.signatureAlgorithm} />
-              <Row label="Public Key Alg." value={result.publicKeyAlgorithm} />
-              {result.publicKeySize && <Row label="Public Key Size" value={result.publicKeySize + ' bits'} />}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
+    </ToolWorkbench>
   );
 }

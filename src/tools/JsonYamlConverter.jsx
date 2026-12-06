@@ -6,6 +6,7 @@
  * @see https://github.com/radioastronomyio/ops-toolbox
  */
 
+import { ToolWorkbench, ToolPanel } from '../components/ToolWorkbench';
 import { useState, useMemo } from 'react';
 import yaml from 'js-yaml';
 
@@ -59,15 +60,8 @@ function JsonYamlConverter() {
   const outputFormat = direction === 'json-to-yaml' ? 'YAML' : 'JSON';
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-text-primary mb-2">JSON ↔ YAML Converter</h1>
-        <p className="text-text-secondary">
-          Bidirectional conversion between JSON and YAML with real-time parsing.
-        </p>
-      </div>
-
-      <div className="flex items-center justify-center mb-4">
+    <ToolWorkbench toolId="json-yaml" title="JSON ↔ YAML Converter" description="Bidirectional conversion between JSON and YAML with real-time parsing.">
+      <div className="flex items-center justify-start">
         <button
           onClick={toggleDirection}
           className="px-6 py-2 bg-accent hover:bg-accent-hover text-on-fill font-medium rounded-md transition-micro"
@@ -75,9 +69,8 @@ function JsonYamlConverter() {
           {direction === 'json-to-yaml' ? 'JSON → YAML' : 'YAML → JSON'}
         </button>
       </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="space-y-4">
+      <div className="workbench-grid">
+        <ToolPanel title="Input">
           <label htmlFor="json-yaml-input" className="block text-sm font-medium text-text-secondary mb-2">
             Input ({inputFormat})
           </label>
@@ -88,9 +81,8 @@ function JsonYamlConverter() {
             className="w-full h-96 px-4 py-3 bg-surface-1 border border-border-subtle rounded-md text-text-primary font-mono text-sm focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent resize-none"
             spellCheck={false}
           />
-        </div>
-
-        <div className="space-y-4">
+        </ToolPanel>
+        <ToolPanel title="Result" kind="result">
           <label htmlFor="json-yaml-output" className="block text-sm font-medium text-text-secondary mb-2">
             Output ({outputFormat})
           </label>
@@ -108,9 +100,9 @@ function JsonYamlConverter() {
               <pre className="whitespace-pre-wrap">{output}</pre>
             )}
           </div>
-        </div>
+        </ToolPanel>
       </div>
-    </div>
+    </ToolWorkbench>
   );
 }
 

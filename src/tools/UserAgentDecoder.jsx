@@ -6,6 +6,7 @@
  * @see https://github.com/radioastronomyio/ops-toolbox
  */
 
+import { ToolWorkbench, ToolPanel } from '../components/ToolWorkbench';
 import { useState, useEffect } from 'react';
 import { UAParser } from 'ua-parser-js';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
@@ -55,72 +56,72 @@ export default function UserAgentDecoder() {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-text-primary mb-2">User-Agent Decoder</h1>
-        <p className="text-text-secondary">Parse browser User-Agent strings into browser, OS, device, and engine components.</p>
+    <ToolWorkbench toolId="useragent-decoder" title="User-Agent Decoder" description="Parse browser User-Agent strings into browser, OS, device, and engine components.">
+      <div className="workbench-grid">
+        <ToolPanel title="Input">
+          <div className="space-y-2">
+            <textarea
+              value={input}
+              onChange={e => setInput(e.target.value)}
+              rows={3}
+              placeholder="Paste a User-Agent string here..."
+              className="w-full bg-surface-1 border border-border-subtle text-text-primary rounded-md px-4 py-3 font-mono text-sm focus:outline-none focus:border-accent resize-none"
+            />
+            <button
+              onClick={handleMyBrowser}
+              className="px-4 py-2 bg-accent hover:bg-accent-hover text-on-fill text-sm rounded-md transition-micro"
+            >
+              Use My Browser
+            </button>
+          </div>
+        </ToolPanel>
+        <ToolPanel title="Result" kind="result">
+          {!input.trim() && (
+            <p className="text-text-muted text-sm">Enter a User-Agent string to decode</p>
+          )}
+
+          {result && input.trim() && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Section
+                title="Browser"
+                fields={[
+                  ['Name', result.browser?.name],
+                  ['Version', result.browser?.version],
+                  ['Major', result.browser?.major],
+                ]}
+              />
+              <Section
+                title="Engine"
+                fields={[
+                  ['Name', result.engine?.name],
+                  ['Version', result.engine?.version],
+                ]}
+              />
+              <Section
+                title="OS"
+                fields={[
+                  ['Name', result.os?.name],
+                  ['Version', result.os?.version],
+                ]}
+              />
+              <Section
+                title="Device"
+                fields={[
+                  ['Type', result.device?.type],
+                  ['Vendor', result.device?.vendor],
+                  ['Model', result.device?.model],
+                ]}
+              />
+              <Section
+                title="CPU"
+                fields={[
+                  ['Architecture', result.cpu?.architecture],
+                ]}
+              />
+            </div>
+          )}
+        </ToolPanel>
       </div>
-
-      <div className="space-y-2">
-        <textarea
-          value={input}
-          onChange={e => setInput(e.target.value)}
-          rows={3}
-          placeholder="Paste a User-Agent string here..."
-          className="w-full bg-surface-1 border border-border-subtle text-text-primary rounded-md px-4 py-3 font-mono text-sm focus:outline-none focus:border-accent resize-none"
-        />
-        <button
-          onClick={handleMyBrowser}
-          className="px-4 py-2 bg-accent hover:bg-accent-hover text-on-fill text-sm rounded-md transition-micro"
-        >
-          Use My Browser
-        </button>
-      </div>
-
-      {!input.trim() && (
-        <p className="text-text-muted text-sm">Enter a User-Agent string to decode</p>
-      )}
-
-      {result && input.trim() && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Section
-            title="Browser"
-            fields={[
-              ['Name', result.browser?.name],
-              ['Version', result.browser?.version],
-              ['Major', result.browser?.major],
-            ]}
-          />
-          <Section
-            title="Engine"
-            fields={[
-              ['Name', result.engine?.name],
-              ['Version', result.engine?.version],
-            ]}
-          />
-          <Section
-            title="OS"
-            fields={[
-              ['Name', result.os?.name],
-              ['Version', result.os?.version],
-            ]}
-          />
-          <Section
-            title="Device"
-            fields={[
-              ['Type', result.device?.type],
-              ['Vendor', result.device?.vendor],
-              ['Model', result.device?.model],
-            ]}
-          />
-          <Section
-            title="CPU"
-            fields={[
-              ['Architecture', result.cpu?.architecture],
-            ]}
-          />
-        </div>
-      )}
-    </div>
+    </ToolWorkbench>
   );
 }

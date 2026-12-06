@@ -1,22 +1,99 @@
-/** @file WorkspaceNav.jsx — Persistent desktop navigation and dismissible mobile panel. @license MIT */
-import { useState, useRef } from 'react';
-import { NavLink } from 'react-router-dom';
+/** @file WorkspaceNav.jsx — Searchable, collapsible tool navigation. @license MIT */
+import { useEffect, useRef, useState } from 'react';
+import { ChevronRight, LayoutGrid, Search, Menu, X, Info } from 'lucide-react';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { toolRegistry } from '../lib/toolRegistry';
-import { getCategoryRoutes } from '../lib/toolFilters';
-const linkClass=({isActive})=>`block rounded px-3 py-2 text-sm ${isActive?'bg-accent text-on-fill font-semibold':'text-text-primary hover:bg-surface-1'}`;
-export default function WorkspaceNav(){
-  const [open,setOpen]=useState(false);
-  const toggle=useRef(null);
-  const choose=()=>{if(open){setOpen(false);requestAnimationFrame(()=>document.getElementById('workspace-main')?.focus());}};
-  return <aside className="min-w-0 md:w-56 lg:w-60 md:shrink-0" onKeyDown={e=>{if(e.key==='Escape'&&open){e.preventDefault();e.stopPropagation();setOpen(false);toggle.current?.focus();}}}>
-    <button ref={toggle} type="button" aria-label="Tool navigation" aria-controls="workspace-nav" aria-expanded={open} onClick={()=>setOpen(value=>!value)} className="md:hidden w-full mb-3 px-3 py-2 text-left bg-surface-1 border border-border rounded text-text-primary">{open?'Close navigation':'Browse tools'} <span aria-hidden="true" className="float-right">{open?'−':'+'}</span></button>
-    <nav id="workspace-nav" aria-label="Tool navigation" className={`${open?'block':'hidden'} md:block md:sticky md:top-20 md:max-h-[calc(100vh-6rem)] md:overflow-y-auto pb-4`}>
-      <NavLink to="/" end onClick={choose} className={linkClass}>All tools</NavLink>
-      {getCategoryRoutes(toolRegistry).map(({category,slug,path})=><section key={slug} className="mt-5">
-        <NavLink to={path} end onClick={choose} className={({isActive})=>`${linkClass({isActive})} font-semibold`}>{category}</NavLink>
-        <ul className="mt-1">{toolRegistry.filter(tool=>tool.category===category).map(tool=><li key={tool.id}><NavLink to={`/${tool.path}`} end onClick={choose} className={linkClass}>{tool.name}</NavLink></li>)}</ul>
-      </section>)}
-      <NavLink to="/about" onClick={choose} className={linkClass}>About Ops Toolbox</NavLink>
+import { filterTools, getCategoryRoutes } from '../lib/toolFilters';
+import { shouldIgnoreSearchShortcut } from './ToolSearch';
+
+const routes = getCategoryRoutes(toolRegistry);
+
+export default function WorkspaceNav() {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [expanded, setExpanded] = useState({});
+  const toggle = useRef(null);
+  const search = useRef(null);
+  const filtering = Boolean(query.trim());
+  const matches = filterTools(toolRegistry, { query });
+  const current = toolRegistry.find(tool => pathname === '/' + tool.path);
+  const activeCategory = current?.category ?? routes.find(route => route.path === pathname)?.category;
+
+  useEffect(() => {
+    const shortcut = event => {
+      if (shouldIgnoreSearchShortcut(event) || document.querySelector('[data-tool-search]')) return;
+      event.preventDefault();
+      if (search.current?.getClientRects().length) search.current.focus();
+      else {
+        setOpen(true);
+        requestAnimationFrame(() => search.current?.focus());
+      }
+    };
+    document.addEventListener('keydown', shortcut);
+    return () => document.removeEventListener('keydown', shortcut);
+  }, []);
+
+  const choose = () => {
+    setQuery('');
+    // When changing category, reveal the destination's tool automatically.
+    setExpanded({});
+    if (open) setOpen(false);
+    requestAnimationFrame(() => document.getElementById('workspace-main')?.focus());
+  };
+
+  return <aside className="workspace-rail" onKeyDown={event => {
+    if (event.key === 'Escape' && open) {
+      event.preventDefault();
+      event.stopPropagation();
+      setOpen(false);
+      toggle.current?.focus();
+    }
+  }}>
+    <button ref={toggle} type="button" aria-label="Tool navigation" aria-controls="workspace-nav" aria-expanded={open}
+      onClick={() => setOpen(value => !value)} className="rail-mobile-toggle">
+      {open ? <X size={17} aria-hidden="true"/> : <Menu size={17} aria-hidden="true"/>}
+      {open ? 'Close navigation' : 'Choose a tool'}
+    </button>
+    <nav id="workspace-nav" aria-label="Tool navigation" data-open={open} className="rail-nav">
+      <div className="rail-search">
+        <Search size={16} aria-hidden="true"/>
+        <input type="search" aria-label="Find a tool" placeholder="Find a tool" ref={search} value={query}
+          onChange={event => setQuery(event.target.value)}
+          onKeyDown={event => {
+            if (event.nativeEvent.isComposing) return;
+            if (event.key === 'Escape' && query) { event.stopPropagation(); setQuery(''); }
+            if (event.key === 'Enter' && matches[0]) {
+              event.preventDefault();
+              navigate('/' + matches[0].path);
+              choose();
+            }
+          }}/>
+      </div>
+      <NavLink to="/" end onClick={choose} className="rail-library">
+        <LayoutGrid size={16} aria-hidden="true"/> Tool library <span className="rail-count">{toolRegistry.length}</span>
+      </NavLink>
+      <p className="rail-label">Categories</p>
+      {routes.map(({ category, slug }) => {
+        const tools = matches.filter(tool => tool.category === category);
+        const show = filtering || (expanded[slug] ?? activeCategory === category);
+        if (!tools.length) return null;
+        const listId = `rail-category-${slug}`;
+        return <section key={slug} className="rail-group">
+          {filtering ? <div className="rail-category">{category}<span className="rail-count">{tools.length}</span></div>
+            : <button type="button" className="rail-category" aria-expanded={show} aria-controls={listId}
+                onClick={() => setExpanded(previous => ({ ...previous, [slug]: !show }))}>
+                <ChevronRight className={show ? 'rotate-90' : ''} size={14} aria-hidden="true"/>{category}
+                <span className="rail-count">{tools.length}</span>
+              </button>}
+          <ul id={listId} className="rail-tools" hidden={!show}>
+            {tools.map(tool => <li key={tool.id}><NavLink to={`/${tool.path}`} end onClick={choose}>{tool.name}</NavLink></li>)}
+          </ul>
+        </section>;
+      })}
+      {filtering && !matches.length && <p className="rail-empty" role="status">No tools found.</p>}
+      <NavLink to="/about" onClick={choose} className="rail-about"><Info size={15} aria-hidden="true"/> About &amp; privacy</NavLink>
     </nav>
   </aside>;
 }
