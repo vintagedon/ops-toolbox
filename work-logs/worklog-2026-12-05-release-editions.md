@@ -200,3 +200,28 @@ Native Codex executes; no additional GLM implementation instances. Local gate
 commits/artifacts only: no1.4push, PRreadiness, merge, artifactpublication or new
 workflow authority is inferred. The in-repo gate worklog remains the execution
 ledger, preserving repository conventions rather than a second competing queue.
+
+## Gate 1.4.1 — Provider and edition data complete
+
+Integrated baseline: npmci,833tests/75files and build pass at ea6a455 with the
+recorded Node22/npm12 toolchain and unchanged lockfile. Browser provider recheck
+at2026-12-06T03:55:51Z confirms native example.com/A JSON GET returns200,CORS*,
+DNSstatus0 andtwoanswers. Official JSON documentation/privacy reread; previously
+recorded same-day terms review and10second/ASCII contract remain applicable.
+Evidence includes /tmp/ops14-provider-recheck.json and starting-registry.json.
+
+Data decisions: full admits all validated entries; airgap admits exactly local/true
+using1.1's isLocalOnly. Validation runs before filtering, including excluded entries.
+Emptycategories disappear; excluded descriptors contain only path and the neutral
+edition-unavailable state, never name/provider/importmetadata. Preserve25starting
+IDs/paths/categories and theirorder. Add exactlyone DNS Lookup entry, remote/false,
+with explicit provider/transmission description and no endpoint/adapter import.
+Fullprivacy copy will state localtools remainlocal andDNS sends the entered domain
+only on Look up; airgap has no connected-tool discovery entry or implementation.
+The unavailable page will explain the edition locally without provider details.
+
+RED: missing editionManifest module prevented new tests loading. GREEN:38tests in
+editionManifest/toolRegistry pass, covering sixcapabilitycombinations,invalidand
+missingmetadata,neutraldescriptors,emptycategories,immutability,startinginventory
+anduniqueDNSaddition. Root reviewed data/wording before generating entrypoints.
+This gate completes data only; UI/build/runtime gates remain open.

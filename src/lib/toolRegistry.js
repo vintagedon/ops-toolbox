@@ -46,6 +46,18 @@ export const toolRegistry = [
     status: 'stable',
   },
   {
+    id: 'dns-lookup',
+    name: 'DNS Lookup',
+    description: 'Query DNS records through Cloudflare only when you choose Look up. The entered domain is sent to the provider.',
+    path: 'dns-lookup',
+    category: 'Networking',
+    icon: 'Globe',
+    componentPath: './tools/DnsLookup',
+    processingMode: 'remote',
+    offlineCapable: false,
+    status: 'stable',
+  },
+  {
     id: 'jwt-decoder',
     name: 'JWT Decoder',
     description: 'Inspect JSON Web Token headers and payload claims without exposing secrets.',

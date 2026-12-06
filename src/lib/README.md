@@ -22,6 +22,7 @@ Utility modules with zero React dependencies. Computation modules transform inpu
 
 | Module | Purpose |
 |--------|---------|
+| `editionManifest.js` | Build-time full/airgap admission and neutral excluded-route descriptors using shared capability rules |
 | `toolFilters.js` | Validated local-only admission, composed search and category route derivation for selected entries |
 | `toolRegistry.js` | Canonical tool metadata and query helpers |
 | `dnsLookup.js` | ASCII hostname validation, six DNS record types, text-only response normalization and CSV escaping |
