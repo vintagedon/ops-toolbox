@@ -568,3 +568,31 @@ This follow-up commit only records receipts; application/build code remains the
 qualified aa3f62f source. Publish the follow-up under existing authority; await
 fresh hosted CI, preview and Codex/Kilo review before conditional merge. Production
 and ML01a refresh remain subsequent actions, then 1.3 integration.
+
+
+### Gate 1.4.6 reopened — second publication review
+
+Don repeated the conditional merge/production/ML01a/1.3 authority. Kilo's
+follow-up on 10ec4c2 completed with six new findings, so no merge occurred.
+Actual-source/browser checks disprove the Iconify and ELK export claims. Three
+confirmed runtime/packaging defects have bounded repairs and regression coverage;
+the development/watch claim is being checked separately. Work continues in the
+existing checkout. The eight obsolete checkout folders separately named by Don
+were already removed, with their branches/history retained; no replacement
+checkout folders were created for this review pass.
+
+
+Second follow-up local checkpoint: 1,051/1,051 tests pass, 81 files, 14.70 seconds.
+Independent review is clean (72 focused checks; final 3/3 real build/dev/Vitest
+watch checks). Normal development already refreshed, while Vitest watch required
+the bounded HMR-disabled restart hook. The artifact browser runner adds one local
+icon-fallback case per edition, bringing its expected deterministic count to 121;
+that expanded suite has not yet qualified fresh artifacts. No workflow, dependency
+or product-theme changes. Source remains local pending fresh artifact qualification
+and publication/re-review under existing authority.
+
+During this checkpoint Don raised a visual mismatch in the already shipped 1.1
+home page. The original workspace study used compact searchable/collapsible
+navigation and tool panels; the November 22 spec added the console reference's
+grouped home table. Current visual acceptance is under discussion. That concern
+is separate from these bounded repairs; no speculative redesign was applied.

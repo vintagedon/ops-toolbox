@@ -28,6 +28,13 @@ function moduleName(id) {
 
 const editions={
   name:'ops-edition-selection', enforce:'pre',
+  configureServer(server){
+    // Vitest disables Vite HMR and watches only the config file for restarts.
+    // A registry edit changes all virtual modules, so restart that server as one unit.
+    if(server.config.server.hmr===false)server.watcher.on('change',file=>{
+      if(resolve(file)===registryPath)void server.restart().catch(error=>server.config.logger.error(error.message,{error}));
+    });
+  },
   async buildStart(){
     // A build watcher keeps this config alive: resample the data, not Node's first import.
     const revision=createHash('sha256').update(readFileSync(registryPath)).digest('hex');

@@ -1,9 +1,9 @@
 // @vitest-environment node
 /** @file Self-contained edition build, provenance, packaging and exclusion regressions. */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, readdirSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, readdirSync, symlinkSync, chmodSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, posix, win32 } from 'node:path';
+import { join, dirname, posix, win32 } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { buildEdition, getBuildPaths, readProvenance, bundleNotices } from '../../scripts/build-editions.mjs';
 import { verifyEdition, writeEditionManifest } from '../../scripts/verify-editions.mjs';
@@ -126,5 +126,37 @@ describe('archive publication safety',()=>{
   expect(()=>packageEdition({directory,outputDirectory,entries,run:failTar})).toThrow('tar failed');
   expect(readdirSync(outputDirectory).sort()).toEqual(prior?[prior.archive,prior.checksum].map(p=>p.split('/').at(-1)).sort():[]);
   if(prior){expect(readFileSync(prior.archive)).toEqual(before[0]);expect(readFileSync(prior.checksum)).toEqual(before[1]);}
+ });
+});
+
+
+describe('physical archive boundaries and cleanup failures',()=>{
+ it.each(['direct','ancestor'])('rejects a %s symlink into the payload without changing it',kind=>{
+  const root=fixture();const {directory}=build(root);
+  const link=join(root,'payload-link');symlinkSync(directory,link,'dir');
+  const outputDirectory=kind==='direct'?link:join(link,'new','archives');
+  const before=readdirSync(directory).sort();const run=vi.fn();
+  expect(()=>packageEdition({directory,outputDirectory,entries,run})).toThrow(/outside the payload/);
+  expect(run).not.toHaveBeenCalled();expect(readdirSync(directory).sort()).toEqual(before);
+  expect(verifyEdition({directory,entries}).edition).toBe('airgap');
+ });
+ it('allows a symlink to an outside directory and a symlinked payload path',()=>{
+  const root=fixture();const {directory}=build(root);const outside=join(root,'archives');mkdirSync(outside);
+  const outLink=join(root,'archive-link'),payloadLink=join(root,'payload-link');
+  symlinkSync(outside,outLink,'dir');symlinkSync(directory,payloadLink,'dir');
+  const result=packageEdition({directory:payloadLink,outputDirectory:join(outLink,'nested'),entries});
+  expect(existsSync(result.archive)).toBe(true);expect(existsSync(result.checksum)).toBe(true);
+  expect(verifyEdition({directory,entries}).edition).toBe('airgap');
+ });
+ it.skipIf(process.platform==='win32'||process.getuid?.()===0)('retains the tar failure and cleanup failure when staging cannot be removed',()=>{
+  const root=fixture();const {directory}=build(root);let staging;
+  const original=new Error('tar failed before completion');
+  const failTar=(_command,args)=>{const archive=args[args.indexOf('-czf')+1];staging=dirname(archive);writeFileSync(archive,'partial');chmodSync(staging,0o500);throw original;};
+  try {
+   let observed;try{packageEdition({directory,outputDirectory:join(root,'archives'),entries,run:failTar});}catch(error){observed=error;}
+   expect(observed.message).toContain('tar failed before completion');
+   expect(observed.message).toContain('cleanup');expect(observed.cause).toBe(original);
+   expect(observed.errors).toHaveLength(2);expect(observed.errors[1].code).toMatch(/EACCES|EPERM/);
+  } finally {if(staging)chmodSync(staging,0o700);}
  });
 });

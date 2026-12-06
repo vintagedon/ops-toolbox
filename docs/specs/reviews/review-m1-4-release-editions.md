@@ -174,3 +174,30 @@ font/file-fidelity, Mermaid export and DNS checks pass. The worklog records exac
 artifact hashes and durable evidence. Only fresh hosted CI/preview/reviews remain
 before the already-approved conditional merge. The original fc110ff receipts above
 are retained as history and superseded for current artifact qualification.
+
+
+## Second publication review follow-up
+
+Kilo's second review completed on 10ec4c2 with six new findings. Its current
+report, not the green completion check, keeps the merge held. Three bounded
+repairs are being qualified: retain an already completed Mermaid preview after a
+quick edit-and-undo; resolve physical archive output ancestors before creating
+staging; and report both the original archive error and a cleanup failure.
+
+Two library claims are disproved against installed code and runtime evidence:
+Mermaid 12.3.0 only loads explicitly registered icon packs and falls back to a
+bundled question-mark SVG for `logos:mermaid`; the app registers no network icon
+loaders. Its exact browser probe makes zero external/resource requests. The
+both-edition artifact runner now pins that behavior. The installed ELK 1.0.2
+export is a seven-entry descriptor array, not a registration function. Component
+tests now use the actual installed array. No icon syntax ban, dependency change
+or unrelated renderer restriction was added. Dev/watch behavior is being checked
+with the actual running tools rather than inferred from isolated plugin hooks.
+
+
+Second follow-up verification: 1,051 tests across 81 files pass. Independent
+implementation review is clean; 72 focused checks and the final three real watch
+modes pass. Normal Vite dev already refreshed; Vitest watch did not. A bounded
+HMR-disabled registry restart hook fixes that actual gap. Fresh built-artifact
+qualification and hosted re-review are still required before merge; earlier
+receipts do not certify this follow-up source.

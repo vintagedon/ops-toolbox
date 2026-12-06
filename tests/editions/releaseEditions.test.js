@@ -231,6 +231,20 @@ try {
         assert.match(await page.locator('main').innerText(), /not found/i);
       }));
       for (const [tool, action] of Object.entries(localActions)) await run(`${surface.edition}: action ${tool}`, result => visit(surface, '/' + tool, result, action));
+      await run(`${surface.edition}: Mermaid unregistered icon remains local`, result => visit(surface, '/mermaid-renderer', result, async (page, requests) => {
+        const start = requests.length;
+        await page.locator('main .cm-content[contenteditable=true]').fill('flowchart TD\n A@{icon: "logos:mermaid", label: "IconProbe"}');
+        const diagram = page.locator('main svg').filter({hasText:'IconProbe'}).first();
+        await diagram.waitFor();
+        // Mermaid resolves only registered packs; no network loader is installed.
+        // Unknown packs render the bundled question-mark icon, without a fetch.
+        assert.match(await diagram.textContent(), /\?/);
+        assert.equal(await diagram.locator('img, image').count(), 0);
+        assert(await page.getByTitle('Download SVG').isEnabled());
+        await page.waitForTimeout(800);
+        assert.deepEqual(requests.slice(start).filter(event => ['fetch', 'xhr', 'image', 'media', 'stylesheet', 'font'].includes(event.type)), []);
+        await localActions['mermaid-renderer'](page);
+      }));
       for (const [name, label] of literalMermaidImages) {
         await run(`${surface.edition}: Mermaid literal ${name}`, result => visit(surface, '/mermaid-renderer', result, async (page, requests) => {
           const start = requests.length;

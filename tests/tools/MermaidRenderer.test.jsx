@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import mermaid from 'mermaid';
+import elkLayouts from '@mermaid-js/layout-elk';
 import MermaidRenderer from '../../src/tools/mermaid-renderer/MermaidRenderer.jsx';
 import { getMermaidConfig } from '../../src/tools/mermaid-renderer/config.js';
 
@@ -19,8 +20,6 @@ vi.mock('mermaid', () => ({
   },
 }));
 vi.mock('../../src/tools/mermaid-renderer/Editor.jsx',()=>({default:({value,onChange})=><textarea aria-label="Diagram source" value={value} onChange={event=>onChange(event.target.value)}/>}));
-
-vi.mock('@mermaid-js/layout-elk', () => ({ default: [] }));
 
 // Mock localStorage
 const mockLocalStorage = {
@@ -208,6 +207,9 @@ describe('Mermaid render scheduling', () => {
     expect(mermaid.render).not.toHaveBeenCalled();
     await advance(600);
     expect(mermaid.registerLayoutLoaders).toHaveBeenCalledTimes(1);
+    expect(Array.isArray(elkLayouts)).toBe(true);
+    expect(elkLayouts.some(loader => loader.name === 'elk' && typeof loader.loader === 'function')).toBe(true);
+    expect(mermaid.registerLayoutLoaders).toHaveBeenCalledWith(elkLayouts);
     expect(mermaid.render).toHaveBeenCalledTimes(1);
     expect(mermaid.initialize.mock.calls[0][0].layout).toBe('elk');
   });
@@ -239,6 +241,47 @@ describe('Mermaid render scheduling', () => {
     expect(mermaid.render.mock.calls[0][1]).toBe('flowchart TD\n A --> C');
     await advance(600);
     expect(mermaid.render).toHaveBeenCalledTimes(1);
+  });
+
+  it('retains a completed diagram when a source edit is undone before the debounce settles', async () => {
+    render(<MermaidRenderer />);
+    await advance(600);
+    const editor = screen.getByLabelText('Diagram source');
+    const source = editor.value;
+    const diagram = screen.getByTestId('diagram-output');
+    mermaid.render.mockClear();
+    fireEvent.change(editor, {target:{value:'flowchart TD\n A --> C'}});
+    await advance(100);
+    fireEvent.change(editor, {target:{value:source}});
+    expect(screen.getByTestId('diagram-output')).toBe(diagram);
+    expect(screen.getByTitle('Download SVG')).toBeEnabled();
+    await advance(600);
+    expect(mermaid.render).not.toHaveBeenCalled();
+    expect(screen.getByTestId('diagram-output')).toBe(diagram);
+  });
+
+  it('retries a failed source once after an edit is undone, without looping on failure', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      render(<MermaidRenderer />);
+      await advance(600);
+      mermaid.render.mockRejectedValue(new Error('Temporary render failure'));
+      mermaid.render.mockClear();
+      const source = 'flowchart TD\n A --> B';
+      fireEvent.change(screen.getByLabelText('Diagram source'), {target:{value:source}});
+      await advance(600);
+      expect(mermaid.render).toHaveBeenCalledTimes(1);
+      expect(screen.getByRole('alert')).toHaveTextContent('Temporary render failure');
+      fireEvent.change(screen.getByLabelText('Diagram source'), {target:{value:'flowchart TD\n A --> C'}});
+      await advance(100);
+      fireEvent.change(screen.getByLabelText('Diagram source'), {target:{value:source}});
+      await advance(1200);
+      expect(mermaid.render).toHaveBeenCalledTimes(2);
+      expect(screen.getByRole('alert')).toHaveTextContent('Temporary render failure');
+      expect(screen.getByTitle('Download SVG')).toBeDisabled();
+    } finally {
+      errors.mockRestore();
+    }
   });
 
   it('retries a canceled request when source returns to its previous text', async () => {

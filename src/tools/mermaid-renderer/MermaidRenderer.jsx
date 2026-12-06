@@ -189,14 +189,16 @@ function MermaidRenderer() {
 
   // One scheduler owns both immediate configuration changes and debounced edits.
   // Recording the requested source avoids a second render when a pending source
-  // debounce settles after a theme/layout change or a manual render.
+  // debounce settles after a theme/layout change or a manual render. A completed
+  // preview can also survive an edit-and-undo before the debounce expires; a
+  // failed or canceled request has no completed source and must still retry.
   useEffect(() => {
     if (!elkReady && layout === 'elk') return;
     const previous = lastRenderRequest.current;
     const configurationChanged = !previous || previous.theme !== theme || previous.layout !== layout;
-    const sourceSettled = autoUpdate && debouncedCode === code && previous?.revision !== sourceRevision.current;
+    const sourceSettled = autoUpdate && debouncedCode === code && renderedSource !== code && previous?.revision !== sourceRevision.current;
     if (configurationChanged || sourceSettled) reRender();
-  }, [code, debouncedCode, theme, layout, autoUpdate, elkReady, reRender]);
+  }, [code, debouncedCode, renderedSource, theme, layout, autoUpdate, elkReady, reRender]);
 
   const toggleTheme = () => {
     setTheme(prev => prev === 'dark' ? 'light' : 'dark');
