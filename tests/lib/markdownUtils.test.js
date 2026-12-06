@@ -210,3 +210,15 @@ it.each(['href', 'xlink:href'])('removes SVG image fragment %s references', attr
   const template = document.createElement('template'); template.innerHTML = html;
   expect(template.content.querySelector('image').hasAttribute(attribute)).toBe(false);
 });
+
+// DOMPurify's default data-URI allowlist excludes input, independently of our
+// hook. Keep that policy identical for every HTML spelling of the image type.
+it.each(['image', 'IMAGE', 'ImAgE'])('keeps image-input resource policy consistent for type %s', type => {
+  for (const source of ['data:image/png;base64,iVBORw0KGgo=', 'https://example.invalid/pixel.png']) {
+    const template = document.createElement('template');
+    template.innerHTML = renderMarkdown(`<input type="${type}" src="${source}">`);
+    const input = template.content.querySelector('input');
+    expect(input).not.toBeNull();
+    expect(input.hasAttribute('src')).toBe(false);
+  }
+});

@@ -172,6 +172,15 @@ const mermaidProbes = [
   ['style import', '%%{init: {"themeCSS": "@import url(https://example.invalid/style.css);"}}%%\nflowchart TD\n A[HostileProbe]'],
 ];
 
+// Mermaid 12.3.0 uses marked's lexer but its own HTML renderer: image
+// tokens fall back to literal node.raw. Keep the review's three examples in
+// the real-browser suite so a future parser upgrade cannot silently load them.
+const literalMermaidImages = [
+  ['nested image alt', '![a[b]](https://example.invalid/pixel.png)'],
+  ['escaped image alt', '![a\\]](https://example.invalid/pixel.png)'],
+  ['reference image', '![a][r]\n\n  [r]: https://example.invalid/pixel.png'],
+];
+
 async function rendererProbe(surface, tool, name, source, result) {
   await visit(surface, '/' + tool, result, async (page, requests) => {
     const start = requests.length;
@@ -222,6 +231,20 @@ try {
         assert.match(await page.locator('main').innerText(), /not found/i);
       }));
       for (const [tool, action] of Object.entries(localActions)) await run(`${surface.edition}: action ${tool}`, result => visit(surface, '/' + tool, result, action));
+      for (const [name, label] of literalMermaidImages) {
+        await run(`${surface.edition}: Mermaid literal ${name}`, result => visit(surface, '/mermaid-renderer', result, async (page, requests) => {
+          const start = requests.length;
+          await page.locator('main .cm-content[contenteditable=true]').fill('flowchart TD\n A["`' + label + '`"]');
+          const diagram = page.locator('main svg').filter({ hasText: 'example.invalid/pixel.png' }).first();
+          await diagram.waitFor();
+          assert.match(await diagram.textContent(), /!\[/);
+          assert.equal(await diagram.locator('img, image').count(), 0);
+          assert(await page.getByTitle('Download SVG').isEnabled());
+          await page.waitForTimeout(800);
+          assert.deepEqual(requests.slice(start).filter(event => ['image', 'media', 'stylesheet', 'font'].includes(event.type)), []);
+          await localActions['mermaid-renderer'](page);
+        }));
+      }
       for (const [tool, probes] of [['markdown-previewer', markdownProbes], ['mermaid-renderer', mermaidProbes]]) {
         for (const [name, source] of probes) await run(`${surface.edition}: ${tool} ${name}`, result => rendererProbe(surface, tool, name, source, result));
       }

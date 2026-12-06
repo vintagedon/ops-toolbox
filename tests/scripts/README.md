@@ -46,3 +46,12 @@ even with the dirty-development override. Missing provenance still fails.
 Injected mid-build revision, dirty-state and lockfile mutations must each reject
 the staged artifact while preserving both existing edition outputs. A stable
 Git checkout and explicit container provenance remain accepted.
+
+
+Archive safety cases cover POSIX/Windows output containment and preserve an existing
+archive/checksum when an injected tar process fails after writing partial output.
+`editionWatch.test.js` runs `editionWatch.fixture.mjs` in an isolated temporary
+project with the real Vite watcher. It changes registry capabilities in both
+directions and executes the resulting bundles to verify registry, component and
+excluded-route parity. It needs no browser or network and leaves the real registry
+untouched. Run with `npm test -- tests/scripts/editionWatch.test.js`.

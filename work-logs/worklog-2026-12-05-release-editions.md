@@ -517,3 +517,25 @@ exception. Public release uploads are separate from this proposed PR.
 Local execution and evidence preservation are complete. No unavailable qualification
 is marked passed. The remaining operator decision is publication of the reviewed
 branch and conditional merge/deployment after hosted checks and reviews are clean.
+
+
+### Gate 1.4.6 reopened — publication review follow-up, December 6
+
+Operator explicitly approved PR32 publication/readiness and conditional merge,
+production verification, ML01a refresh, then 1.3. Kilo completed on c956f18 with six
+findings; CI and Codex were clean, but the Kilo report held the merge. Repairs and
+regression verification proceed under that approval. No merge or new production
+acceptance is claimed yet. The publication review document records the verified
+Mermaid false-positive disposition and bounded packaging/rendering follow-up.
+Historical artifact receipts retain their original source identities.
+
+
+Follow-up verification before commit: 1,043 tests across 81 files pass. The first
+full run exposed a new test's late ELK-import callback crossing test boundaries;
+explicit import draining corrected isolation without relaxing call-count checks.
+Independent focused run: 115/115 pass and no actionable implementation findings.
+The expanded browser runner passes all 119 cases against the original qualified
+archive pair, including all three literal Markdown image examples in each edition.
+Clean rebuilt archives/images and hosted checks remain pending for the repaired
+source. Root evidence: `/opt/agents/scratch/tmp/ops14-kilo/` (to be preserved with
+source-bound qualification receipts before merge).

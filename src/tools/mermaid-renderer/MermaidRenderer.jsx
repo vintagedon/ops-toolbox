@@ -22,6 +22,7 @@ import mermaid from 'mermaid';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getMermaidConfig } from './config';
 import { renderMermaidLocally } from '../../lib/mermaidSourcePolicy';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import Editor from './Editor';
 
 const DEFAULT_DIAGRAM = `flowchart TB
@@ -110,14 +111,23 @@ function MermaidRenderer() {
     }
   });
   const containerRef = useRef(null);
-  const renderTimeout = useRef(null);
+  const debouncedCode = useDebouncedValue(code, 300);
+  const lastRenderRequest = useRef(null);
   const renderGeneration = useRef(0);
   const currentSource = useRef(code);
-  currentSource.current = code;
+  const sourceRevision = useRef(0);
+  if (currentSource.current !== code) {
+    currentSource.current = code;
+    sourceRevision.current++;
+  }
   const [renderedSource, setRenderedSource] = useState(null);
   const canExport = renderedSource === code && !error;
 
-  useEffect(() => () => { renderGeneration.current++; }, []);
+  useEffect(() => () => {
+    renderGeneration.current++;
+    // A StrictMode effect restart must be able to replace the canceled request.
+    lastRenderRequest.current = null;
+  }, []);
 
   // Register ELK layout engine (runs once on module load)
   useEffect(() => {
@@ -142,8 +152,10 @@ function MermaidRenderer() {
   // Memoized render function
   const reRender = useCallback(async () => {
     if (!containerRef.current) return;
+    const revision = sourceRevision.current;
+    lastRenderRequest.current = { revision, theme, layout };
     const generation = ++renderGeneration.current;
-    const isCurrent = () => containerRef.current && generation === renderGeneration.current && currentSource.current === code;
+    const isCurrent = () => containerRef.current && generation === renderGeneration.current && sourceRevision.current === revision && currentSource.current === code;
 
     try {
       setError(null);
@@ -175,24 +187,16 @@ function MermaidRenderer() {
     localStorage.setItem('mermaid-auto-update', JSON.stringify(autoUpdate));
   }, [theme, layout, autoUpdate]);
 
-  // Initialize mermaid and render on theme/layout/elkReady change
+  // One scheduler owns both immediate configuration changes and debounced edits.
+  // Recording the requested source avoids a second render when a pending source
+  // debounce settles after a theme/layout change or a manual render.
   useEffect(() => {
     if (!elkReady && layout === 'elk') return;
-    reRender();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [theme, layout, elkReady]);
-
-  // Debounced rendering for code changes
-  useEffect(() => {
-    if (!autoUpdate) return;
-    if (!elkReady && layout === 'elk') return;
-
-    if (renderTimeout.current) clearTimeout(renderTimeout.current);
-    renderTimeout.current = setTimeout(() => {
-      reRender();
-    }, 300);
-    return () => clearTimeout(renderTimeout.current);
-  }, [code, autoUpdate, reRender, elkReady, layout]);
+    const previous = lastRenderRequest.current;
+    const configurationChanged = !previous || previous.theme !== theme || previous.layout !== layout;
+    const sourceSettled = autoUpdate && debouncedCode === code && previous?.revision !== sourceRevision.current;
+    if (configurationChanged || sourceSettled) reRender();
+  }, [code, debouncedCode, theme, layout, autoUpdate, elkReady, reRender]);
 
   const toggleTheme = () => {
     setTheme(prev => prev === 'dark' ? 'light' : 'dark');

@@ -1,0 +1,50 @@
+/** @file Isolated real Vite watch fixture; invoked only by editionWatch.test.js. */
+import {mkdtempSync,mkdirSync,readFileSync,writeFileSync,symlinkSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import assert from 'node:assert/strict';
+const repo=process.argv[2];
+const {build}=await import(pathToFileURL(join(repo,'node_modules/vite/dist/node/index.js')));
+const root=mkdtempSync(join(tmpdir(),'ops-watch-'));
+let watcher;
+try {
+ mkdirSync(join(root,'src/lib'),{recursive:true});mkdirSync(join(root,'src/tools'),{recursive:true});
+ symlinkSync(join(repo,'node_modules'),join(root,'node_modules'),'dir');
+ writeFileSync(join(root,'package.json'),'{"type":"module"}');
+ for(const file of ['vite.config.js','src/lib/editionManifest.js','src/lib/toolFilters.js'])writeFileSync(join(root,file),readFileSync(join(repo,file)));
+ const local={id:'local',path:'local',name:'WATCH_LOCAL',description:'Local tool',category:'Data',processingMode:'local',offlineCapable:true,componentPath:'./tools/Local'};
+ const remote={id:'dns',path:'dns',name:'WATCH_DNS',description:'Remote tool',category:'Data',processingMode:'remote',offlineCapable:false,componentPath:'./tools/Dns'};
+ const registry=entries=>`export const toolRegistry = [\n${entries.map(e=>JSON.stringify(e)).join(',\n')}\n];\n`;
+ writeFileSync(join(root,'src/lib/toolRegistry.js'),registry([local,remote]));
+ writeFileSync(join(root,'src/tools/Local.js'),'export default function Local(){ return "LOCAL_COMPONENT"; }');
+ writeFileSync(join(root,'src/tools/Dns.js'),'export default function Dns(){ return "DNS_COMPONENT"; }');
+ writeFileSync(join(root,'index.html'),'<script type="module" src="/src/main.js"></script>');
+ writeFileSync(join(root,'src/main.js'),'import {toolRegistry} from "./lib/toolRegistry.js";import components from "virtual:tool-components";import {excludedRoutes} from "virtual:edition";globalThis.result={toolRegistry,components,excludedRoutes};');
+ process.env.OPS_EDITION='airgap';
+ watcher=await build({root,configFile:join(root,'vite.config.js'),logLevel:'error',build:{watch:{},minify:false}});
+ const next=()=>new Promise((resolve,reject)=>{const timeout=setTimeout(()=>{watcher.off('event',listener);reject(new Error('No rebuilt bundle after registry change'));},15000);const listener=e=>{if(e.code==='ERROR'){clearTimeout(timeout);reject(e.error);}if(e.code==='END'){clearTimeout(timeout);watcher.off('event',listener);resolve();}};watcher.on('event',listener);});
+ await next();
+ const inventory=()=>JSON.parse(readFileSync(join(root,'dist/module-inventory.json'),'utf8'));
+ let inspection=0;
+ const inspect=async()=>{
+  const entry=inventory().find(chunk=>chunk.modules.includes('src/main.js'));
+  globalThis.document={createElement:()=>({relList:{supports:()=>true}})};
+  await import(`${pathToFileURL(join(root,'dist',entry.fileName)).href}?inspection=${inspection++}`);
+  return {entries:globalThis.result.toolRegistry.map(t=>t.id),components:Object.keys(globalThis.result.components),excluded:globalThis.result.excludedRoutes.map(t=>t.path)};
+ };
+ assert.deepEqual(await inspect(),{entries:['local'],components:['local'],excluded:['dns']});
+ const changed=next();
+ writeFileSync(join(root,'src/lib/toolRegistry.js'),registry([local,{...remote,processingMode:'local',offlineCapable:true}]));
+ await changed;
+ const after=inventory();
+ assert.deepEqual(await inspect(),{entries:['local','dns'],components:['local','dns'],excluded:[]});
+ const modules=after.flatMap(x=>x.modules);
+ if(!modules.includes('src/tools/Dns.js'))throw new Error('Registry rebuilt but component selection remains stale');
+ const reverted=next();
+ writeFileSync(join(root,'src/lib/toolRegistry.js'),registry([local,remote]));
+ await reverted;
+ assert.deepEqual(await inspect(),{entries:['local'],components:['local'],excluded:['dns']});
+ assert.equal(inventory().some(chunk=>chunk.modules.includes('src/tools/Dns.js')),false);
+ console.log('Registry watch updated registry, components and excluded routes in both directions');
+} finally {await watcher?.close();rmSync(root,{recursive:true,force:true});}

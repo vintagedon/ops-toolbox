@@ -7,15 +7,16 @@ import {defineConfig} from 'vite';
 import {configDefaults} from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {dirname, isAbsolute, relative, resolve} from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 import {toolRegistry} from './src/lib/toolRegistry.js';
 import {selectEdition} from './src/lib/editionManifest.js';
 
 const root=fileURLToPath(new URL('.',import.meta.url));
 const registryPath=resolve(root,'src/lib/toolRegistry.js');
 const registryId='\0ops:registry', componentsId='\0ops:components', editionId='\0ops:edition';
-const selection=selectEdition(toolRegistry,process.env.OPS_EDITION??'full');
+let selection=selectEdition(toolRegistry,process.env.OPS_EDITION??'full');
 
 function moduleName(id) {
   const normalized=id.replaceAll('\\','/');
@@ -27,6 +28,12 @@ function moduleName(id) {
 
 const editions={
   name:'ops-edition-selection', enforce:'pre',
+  async buildStart(){
+    // A build watcher keeps this config alive: resample the data, not Node's first import.
+    const revision=createHash('sha256').update(readFileSync(registryPath)).digest('hex');
+    const fresh=await import(`${pathToFileURL(registryPath).href}?ops-registry=${revision}`);
+    selection=selectEdition(fresh.toolRegistry,process.env.OPS_EDITION??'full');
+  },
   resolveId(source,importer){
     if(source==='virtual:tool-components')return componentsId;
     if(source==='virtual:edition')return editionId;
@@ -35,6 +42,8 @@ const editions={
     if(target.replace(/\.js$/,'')===registryPath.replace(/\.js$/,''))return registryId;
   },
   load(id){
+    // Each virtual module must be invalidated when capability or component metadata changes.
+    if([registryId,componentsId,editionId].includes(id))this.addWatchFile(registryPath);
     if(id===registryId){
       // Retain canonical query helpers verbatim; substitute only their selected data.
       const source=readFileSync(registryPath,'utf8');

@@ -32,7 +32,7 @@ function sanitizePreview(html) {
         return;
       }
       if (['src', 'poster', 'background'].includes(name)) {
-        const imageReference = (name === 'src' && (tag === 'img' || (tag === 'input' && node.getAttribute('type') === 'image')))
+        const imageReference = (name === 'src' && (tag === 'img' || (tag === 'input' && node.getAttribute('type')?.toLowerCase() === 'image')))
           || (name === 'poster' && tag === 'video');
         if (!imageReference || !embeddedRaster.test(value)) attribute.keepAttr = false;
         return;

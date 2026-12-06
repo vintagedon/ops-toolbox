@@ -165,8 +165,10 @@ function assertMarkup(value) {
       if(paintAttributes.has(name))assertCss(text,name==='style'?'':name);
     }
   }
-  // Mermaid's Markdown labels use image syntax inside quoted/backtick source;
-  // inspect these independently of the outer diagram's quoting.
+  // Conservative inline-image admission, independent of diagram quoting.
+  // The pinned Mermaid renderer uses marked.lexer with its own output function;
+  // unsupported image tokens remain literal node.raw (not marked.parse HTML).
+  // Real-browser edition tests pin nested/escaped/reference image literals.
   for(const match of decoded.matchAll(/!\[[^\]]*\]\(\s*<?([^\s)>]+)>?(?:\s+[^)]*)?\)/g))assertImage(match[1]);
 }
 

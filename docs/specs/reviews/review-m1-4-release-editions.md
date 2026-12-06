@@ -2,7 +2,7 @@
 title: "1.4 release editions — publication review"
 description: "Qualified local artifacts, approved repairs, evidence and proposed publication"
 date: "2026-12-05"
-status: "local qualification passed; publication approval pending"
+status: "publication approved; review repairs in verification"
 tags:
   - type: reference
   - domain: architecture
@@ -100,7 +100,7 @@ separate from these local artifacts. Neither zero-attempt local qualification no
 an Azure-origin result certifies an edge-injected public deployment. Keep that
 exception explicit during production verification. No hosting setting was changed.
 
-## Proposed publication action
+## Original proposed publication action (approved December 6)
 
 Approve pushing `task/1-4-release-editions` to the existing Ops Toolbox repository
 and opening a draft PR with `Closes #28`. Run hosted CI, preview verification and
@@ -128,3 +128,41 @@ subnet UI selectors with substantive assertions; these receipts cannot certify a
 later planner implementation. Detailed runnable commands are in
 [edition browser qualification](../../../tests/editions/README.md) and
 [release instructions](../../releases/editions.md).
+
+
+## Publication review follow-up — December 6
+
+The operator approved PR32 publication, readiness and conditional merge after clean
+CI and reviews, followed by production verification, ML01a refresh and 1.3. That
+approval supersedes the pending publication decision above. Kilo completed on
+`c956f18` with six findings; its successful check status meant completion, not a
+clean review. Merge remains held while this follow-up is verified and re-reviewed.
+
+- **Markdown-image claim:** disproved for the pinned Mermaid 12.3.0. Its
+  `markdownToHTML` uses `marked.lexer` and a separate renderer that returns
+  `node.raw` for unsupported image tokens; it does not use `marked.parse` to turn
+  those tokens into images. All three exact review examples (nested brackets,
+  escaped brackets and references) rendered literal text in the built airgap
+  browser, with zero image elements, resource attempts or page errors. The
+  artifact browser runner now checks those cases for both editions, retaining
+  compatibility rather than banning harmless literal text. The version pin and
+  existing admission checks remain.
+- **Archive paths and failed tar:** native path-relative containment covers
+  Windows and POSIX. Archive/checksum construction is staged outside the payload;
+  a failed tar leaves neither a partial release name nor damage to an existing
+  archive/checksum. Failure injection exercises both fresh and existing output.
+- **Markdown input case:** the reported final-output difference does not occur:
+  DOMPurify removes data URIs from input elements in every case. Normalize the
+  hook comparison and pin case parity without broadening the sanitizer policy.
+- **Registry watch:** a real isolated Vite watch build reproduced the missed
+  rebuild. All three virtual modules now watch the registry and resample its
+  selected data at build start. The regression changes remote to local and back,
+  then executes each built bundle to check data, lazy imports and exclusions.
+- **Duplicate rendering:** one scheduler coordinates debounced source changes,
+  immediate theme/layout changes and manual rendering. Source revisions preserve
+  cancellation even when an edit returns to the same text; StrictMode restart,
+  ELK readiness and manual/live transitions are regression cases.
+
+Fresh qualification and review receipts will be appended before merge. Prior
+`fc110ff` artifacts above remain historical proof of that source, not certification
+of these follow-up changes. Public release uploads are still outside this action.

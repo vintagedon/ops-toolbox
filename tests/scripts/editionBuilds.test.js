@@ -3,11 +3,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, posix, win32 } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { buildEdition, getBuildPaths, readProvenance, bundleNotices } from '../../scripts/build-editions.mjs';
 import { verifyEdition, writeEditionManifest } from '../../scripts/verify-editions.mjs';
-import { packageEdition } from '../../scripts/package-editions.mjs';
+import { packageEdition, isWithinPayload } from '../../scripts/package-editions.mjs';
 const roots=[];
 const local={id:'local',path:'local',name:'Local Tool',description:'Transform text locally.',category:'Data',processingMode:'local',offlineCapable:true,componentPath:'./tools/Local'};
 const remote={id:'dns-lookup',path:'dns-lookup',name:'DNS Lookup',description:'Explicit DNS lookup.',category:'Networking',processingMode:'remote',offlineCapable:false,componentPath:'./tools/DnsLookup'};
@@ -99,5 +99,32 @@ describe('source stability during compilation',()=>{
   const run=(command,args,options)=>command==='npm'?'12.0.2':fakeRun(command,args,options);
   const {directory}=build(root,'airgap',{provenance:undefined,run});
   expect(verifyEdition({directory,entries}).source).toEqual({sha:source.sha,dirty:false});
+ });
+});
+
+
+describe('archive publication safety',()=>{
+ it.each([
+  [posix,'/payload','/payload',true], [posix,'/payload','/payload/archives',true],
+  [posix,'/payload','/payload-other',false], [posix,'/payload','/archives',false],
+  [win32,'C:\\payload','C:\\payload',true], [win32,'C:\\payload','C:\\payload\\archives',true],
+  [win32,'C:\\payload','C:\\payload-other',false], [win32,'C:\\payload','D:\\archives',false],
+  [win32,'C:\\Payload','c:\\payload\\archives',true],
+ ])('checks native path containment (%s, %s, %s)',(paths,payload,output,inside)=>{
+  expect(isWithinPayload(payload,output,paths)).toBe(inside);
+ });
+ it('rejects archives inside the verified payload before creating output',()=>{
+  const root=fixture();const {directory}=build(root);const outputDirectory=join(directory,'archives');
+  expect(()=>packageEdition({directory,outputDirectory,entries})).toThrow(/outside the payload/);
+  expect(existsSync(outputDirectory)).toBe(false);
+ });
+ it.each([false,true])('leaves no partial publication after tar failure (existing archive: %s)',existing=>{
+  const root=fixture();const {directory}=build(root);const outputDirectory=join(root,'artifacts');
+  const prior=existing?packageEdition({directory,outputDirectory,entries}):null;
+  const before=prior?[readFileSync(prior.archive),readFileSync(prior.checksum)]:null;
+  const failTar=(_command,args)=>{writeFileSync(args[args.indexOf('-czf')+1],'incomplete archive');throw new Error('tar failed');};
+  expect(()=>packageEdition({directory,outputDirectory,entries,run:failTar})).toThrow('tar failed');
+  expect(readdirSync(outputDirectory).sort()).toEqual(prior?[prior.archive,prior.checksum].map(p=>p.split('/').at(-1)).sort():[]);
+  if(prior){expect(readFileSync(prior.archive)).toEqual(before[0]);expect(readFileSync(prior.checksum)).toEqual(before[1]);}
  });
 });
