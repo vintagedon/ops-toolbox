@@ -50,3 +50,42 @@ Validation evidence:
 - `npm run test` — **706 passed**, 69 files (`/tmp/ops-planner-gate1-full.log`), no prior dist/browser prerequisite.
 
 Gate 1.3.1 is locally implemented and tested, pending independent review. UI and edition acceptance are not claimed.
+
+## Gate 1.3.3-prep — Pure imports and exports
+
+Gate 1.3.1 local commit: `f73a323d133af4a710cbf149142a73f504f7fbf6`.
+
+Prepared schema-v1 JSON Save/Load, CSV leaf serialization and a self-contained SVG
+with a proportional map, numbered complete leaf ledger, wrapped notes, legend and
+profile/rule date metadata. JSON rejects unknown schema/profile/revision and
+structural violations atomically; load clears undo and establishes root selection.
+Derived counts and supplied IDs are discarded. Structurally valid profile-invalid
+plans remain saveable and load invalid; CSV/SVG refuse them.
+
+The pure `assertImportSize(file.size)` guard is mandatory **before** future UI file
+reading; parsing also independently checks the 2 MiB UTF-8 limit. This preparation
+does not implement file reading, downloads, print or UI handlers. CSV neutralizes
+formula prefixes behind Unicode whitespace/control/format characters; SVG escapes
+markup, replaces XML-invalid characters, includes local styles and preserves tiny
+proportional widths without a minimum-area distortion.
+
+Additional regressions found and fixed two boundary defects while building imports:
+array-valued profiles were coerced to object keys; imported host bits were normalized
+without the normalization flag. The final model rejects nonstring profiles and
+exposes normalization when any imported node changes. Their failing evidence is
+retained in `/tmp/ops-planner-profile-type-red.log` (1 failed/29 passed) and
+`/tmp/ops-planner-import-normalization-red.log` (1 failed/29 passed).
+
+Final frozen implementation validation (Node v22.23.5 / npm 12.0.2):
+
+- `npm run test -- tests/lib/subnet.test.js tests/lib/subnetProfiles.test.js tests/lib/subnetPlan.test.js tests/lib/subnetExports.test.js tests/tools/CidrExpander.test.jsx` — **108 passed**, five files. `/tmp/ops-planner-final-focused.log`.
+- `npm run test` — **736 passed**, 70 files. `/tmp/ops-planner-final-full.log`. This is the run after all source fixes; the earlier full run had the same counts but preceded import-normalization visibility.
+- `npm run build` — **passed**, 27 prerendered route pages and 27 sitemap entries. `/tmp/ops-planner-final-build.log`. Existing large-chunk warning remains; no build setting or dependency changes were made. This is the ordinary current application build, not full/airgap qualification.
+- `git diff --check` — passed.
+- Initial export suite ran before its production module existed (`/tmp/ops-planner-exports-red.log`); first implementation passed 28 cases (`/tmp/ops-planner-exports-green.log`). Final focused tests contain the strengthened 30 export/import cases.
+
+The implementation is frozen for independent review. This checkpoint is **partial
+1.3.3 preparation**, not gate completion. Gate 1.3.2 UI/accessible map, remaining
+1.3.3 Save/Load/download/print UI and rendered SVG/print inspection, integrated
+1.3.4/1.3.5 edition/browser checks and 1.3.6 closeout remain pending their upstream
+prerequisites. No browser/print portability or release readiness is claimed.

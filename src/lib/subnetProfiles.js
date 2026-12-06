@@ -18,7 +18,7 @@ export const SUBNET_PROFILES = Object.freeze(Object.fromEntries(Object.entries(p
 
 /** Reject unknown profiles, including inherited Object keys. */
 export function getProfile(id) {
-  if (!Object.hasOwn(SUBNET_PROFILES, id)) throw new Error('Unknown subnet profile');
+  if (typeof id !== 'string' || !Object.hasOwn(SUBNET_PROFILES, id)) throw new Error('Unknown subnet profile');
   return SUBNET_PROFILES[id];
 }
 

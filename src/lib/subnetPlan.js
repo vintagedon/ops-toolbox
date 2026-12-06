@@ -44,7 +44,10 @@ export function validateTree(root) {
 export function planFromTree(root, profile, { input = null, normalized = false } = {}) {
   getProfile(profile);
   const tree = validateTree(root);
-  return { root: tree, profile, ruleRevision: RULE_REVISION, input: input ?? nodeId(tree), normalized, selection: nodeId(tree), undo: null };
+  function wasNormalized(raw, canonical) {
+    return raw.network !== canonical.network || Boolean(canonical.children?.some((child, index) => wasNormalized(raw.children[index], child)));
+  }
+  return { root: tree, profile, ruleRevision: RULE_REVISION, input: input ?? nodeId(tree), normalized: normalized || wasNormalized(root, tree), selection: nodeId(tree), undo: null };
 }
 
 /** New cloud inputs must fit the supported private scope; size-invalid leaves can be repaired. */

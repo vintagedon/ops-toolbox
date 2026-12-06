@@ -1,0 +1,130 @@
+/**
+ * @file subnetExports.js
+ * @description Bounded atomic JSON parsing and safe self-contained CSV/SVG serialization
+ * @license MIT
+ */
+import { getProfile, RULE_REVISION, RULE_VERIFIED_DATE } from './subnetProfiles.js';
+import { inspectPlan, nodeId, planFromTree, validateTree } from './subnetPlan.js';
+
+export const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
+export const PLAN_SCHEMA_VERSION = 1;
+const knownRevisions = new Set([RULE_REVISION]);
+
+/** Call with File.size BEFORE reading a browser file; parsing also checks actual UTF-8 bytes. */
+export function assertImportSize(bytes) {
+  if (!Number.isSafeInteger(bytes) || bytes < 0 || bytes > MAX_IMPORT_BYTES) throw new Error('Plan import must be at most 2 MiB');
+}
+
+/** Save remains available for invalid plans, explicitly marked as needing validation. */
+export function exportPlanJSON(state) {
+  const summary = inspectPlan(state);
+  return JSON.stringify({ schemaVersion: PLAN_SCHEMA_VERSION, profile: state.profile, ruleRevision: RULE_REVISION, verifiedDate: RULE_VERIFIED_DATE, needsValidation: !summary.valid, root: validateTree(state.root) }, null, 2);
+}
+
+/**
+ * All-or-nothing load. Unknown metadata or invalid structure leaves the identical state.
+ * Derived counts, IDs and validation claims in input are discarded, never trusted.
+ * A known rules revision is recalculated against this bundle; load resets undo/selection.
+ */
+export function importPlanJSON(text, previousState) {
+  try {
+    if (typeof text !== 'string') throw new Error('Plan JSON must be text');
+    // Fast rejection avoids allocating another copy of obviously oversized input.
+    assertImportSize(text.length);
+    assertImportSize(new TextEncoder().encode(text).byteLength);
+    const data = JSON.parse(text);
+    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Plan JSON must be an object');
+    if (data.schemaVersion !== PLAN_SCHEMA_VERSION) throw new Error('Unknown plan schema version');
+    getProfile(data.profile);
+    if (!knownRevisions.has(data.ruleRevision)) throw new Error('Unknown plan rule revision');
+    const state = planFromTree(data.root, data.profile);
+    return { state, error: null };
+  } catch (error) { return { state: previousState, error: error.message }; }
+}
+
+function validSummary(state) {
+  const summary = inspectPlan(state);
+  if (!summary.valid) throw new Error('Invalid plan: repair marked leaves before CSV, SVG or print export');
+  return summary;
+}
+
+function csvCell(value) {
+  let text = String(value);
+  // Cc/Cf cover control/format characters in addition to Unicode whitespace.
+  if (/^[\s\p{Cc}\p{Cf}]*[=+\-@]/u.test(text)) text = "'" + text;
+  return `"${text.replaceAll('"', '""')}"`;
+}
+
+/** RFC4180-style leaf table; every field quoted, spreadsheet formula prefixes neutralized. */
+export function exportPlanCSV(state) {
+  const { leaves } = validSummary(state);
+  const profile = getProfile(state.profile);
+  const rows = [['CIDR', 'Profile', 'Total', 'Reserved', 'Assignable', 'Note', 'RuleRevision', 'VerifiedDate'],
+    ...leaves.map(leaf => [leaf.id, profile.label, leaf.total, leaf.reserved, leaf.assignable, leaf.note, RULE_REVISION, RULE_VERIFIED_DATE])];
+  return rows.map(row => row.map(csvCell).join(',')).join('\r\n');
+}
+
+/** Replace XML 1.0-invalid characters (including lone surrogates), then escape all markup. */
+function xml(text) {
+  return String(text).replace(/[^\u0009\u000A\u000D\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, '\uFFFD')
+    .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&apos;');
+}
+function wrapNote(note) {
+  return note.split(/\r\n|\r|\n/).flatMap(line => {
+    const chars = Array.from(line);
+    if (!chars.length) return [''];
+    const lines = [];
+    for (let i = 0; i < chars.length; i += 110) lines.push(chars.slice(i, i + 110).join(''));
+    return lines;
+  });
+}
+
+/**
+ * Standalone SVG: proportional overview plus numbered full leaf ledger and wrapped notes.
+ * Export-local semantic tokens use the current light palette; no external fonts/resources.
+ * This serializer is prepared independently of the future accessible in-app map/print UI.
+ */
+export function exportPlanSVG(state) {
+  const summary = validSummary(state);
+  const profile = getProfile(state.profile);
+  const mapWidth = 960;
+  const rectangles = summary.leaves.map((leaf, index) => {
+    const x = 20 + ((leaf.network - summary.leaves[0].network) / summary.total) * mapWidth;
+    const width = (leaf.total / summary.total) * mapWidth;
+    return `<rect data-subnet="${leaf.id}" x="${x}" y="110" width="${width}" height="64" class="${index % 2 ? 'alternate' : 'base'}"><title>${index + 1}. ${leaf.id}</title></rect>`;
+  });
+  let y = 230;
+  const ledger = [];
+  for (const [index, leaf] of summary.leaves.entries()) {
+    ledger.push(`<text x="20" y="${y}">${index + 1}. ${leaf.id} — total ${leaf.total}; reserved ${leaf.reserved}; assignable ${leaf.assignable}</text>`);
+    y += 20;
+    if (leaf.note) {
+      for (const line of wrapNote(leaf.note)) {
+        ledger.push(`<text class="note" xml:space="preserve" x="40" y="${y}">${xml(line)}</text>`);
+        y += 18;
+      }
+    }
+    y += 10;
+  }
+  const height = y + 20;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="${height}" viewBox="0 0 1000 ${height}" role="img" aria-labelledby="title description">
+<title id="title">${xml(profile.label)} subnet plan — ${nodeId(state.root)}</title>
+<desc id="description">Address-space map and complete leaf ledger. Rule revision ${RULE_REVISION}, verified ${RULE_VERIFIED_DATE}. Capacity planning only; not actual utilization or deployment certification.</desc>
+<style>
+:root { --color-surface-1: 0 0% 100%; --color-surface-2: 220 15% 95%; --color-text-primary: 220 20% 10%; --color-text-secondary: 220 15% 35%; --color-accent-muted: 180 30% 90%; }
+.background { fill: hsl(var(--color-surface-1)); }
+text { fill: hsl(var(--color-text-primary)); font: 14px monospace; }
+.note { fill: hsl(var(--color-text-secondary)); }
+.base { fill: hsl(var(--color-accent-muted)); }
+.alternate { fill: url(#hatch); }
+</style>
+<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="8" height="8"><rect width="8" height="8" fill="hsl(var(--color-surface-2))"/><path d="M0 8L8 0" stroke="hsl(var(--color-text-secondary))" stroke-width="1"/></pattern></defs>
+<rect class="background" width="1000" height="${height}"/>
+<text x="20" y="30">${xml(profile.label)} — ${nodeId(state.root)}</text>
+<text x="20" y="55">Rules ${RULE_REVISION} | verified ${RULE_VERIFIED_DATE}</text>
+<text x="20" y="80">Total ${summary.total} | reserved ${summary.reserved} | assignable ${summary.assignable}</text>
+${rectangles.join('\n')}
+<text x="20" y="200">Legend: alternating solid/hatched leaves in address order; widths show address count.</text>
+${ledger.join('\n')}
+</svg>`;
+}
