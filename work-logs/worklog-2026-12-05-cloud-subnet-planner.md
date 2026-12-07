@@ -270,3 +270,13 @@ changed relative to the edition baseline. This closeout changes docs only.
 See the [review and proposed PR body](../docs/specs/reviews/review-m1-3-cloud-subnet-planner.md).
 The finished planner is awaiting Don's visual and publication review. No
 push, PR, external upload or deployment has been performed.
+
+### Gate 1.3.6 — Published review follow-up
+
+Don approved publication, conditional merge, production verification, and
+ML01a refresh. PR #34 opened and became ready. Initial hosted CI, Codex,
+and 143 preview/airgap cases passed at `9f5d6f8`. Kilo raised five points:
+two were contradicted by pinned provider documentation, and three informed
+a current library README, print color fallback and pending-import fix.
+The two new import regressions reproduced the rejected-action race before
+the fix. Fresh CI and exact-head reviews are required after the follow-up.

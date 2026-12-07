@@ -198,6 +198,25 @@ describe('planner portability controls', () => {
     expect(screen.getByLabelText('Subnet note')).toHaveValue('Edited while reading');
   });
 
+  it.each(['invalid reset', 'invalid split'])('keeps a pending file read after an %s rejects without changing the plan', async failure => {
+    render(<SubnetCalculator />);
+    if (failure === 'invalid reset') {
+      edit('Network Address', 'not an address');
+    } else {
+      edit('/ Prefix', '28');
+      press('Go');
+      edit('Planning profile', 'aws');
+    }
+    let finishRead;
+    load({name:'pending.json',size:100,arrayBuffer:()=>new Promise(resolve=>{finishRead=resolve;})});
+    press(failure === 'invalid reset' ? 'Go' : 'Split');
+    expect(screen.getByRole('alert')).toHaveTextContent(failure === 'invalid reset' ? /Invalid CIDR/ : /profile-invalid children/);
+    expect(screen.getByText('Reading pending.json…')).toBeVisible();
+    await act(async () => finishRead(bytes(json()).buffer));
+    expect(screen.getByText('Loaded pending.json.')).toBeVisible();
+    expect(screen.getByLabelText('Subnet note')).toHaveValue('Imported office');
+  });
+
   it('keeps JSON Save available for an invalid plan but disables CSV, SVG and print', async () => {
     render(<SubnetCalculator />);
     load(file(json({ profile:'aws', root:{network:167777280,prefix:29,note:'Keep the invalid work',children:null} })));

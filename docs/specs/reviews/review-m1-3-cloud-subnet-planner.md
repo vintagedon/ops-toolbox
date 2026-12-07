@@ -56,3 +56,17 @@ Based on the merged Sentinel workspace and release editions in PR #32.
 Verified 1,165 tests and 143 release-artifact browser cases. Full and airgap
 both preserve the existing route and tool count. Planner actions make no
 off-origin requests. See the review and worklog for exact receipts.
+
+## Publication review follow-up
+
+Kilo's two provider comments were checked against the official Azure and Google
+Cloud pages, confirming the existing prefix bounds and GCP's first-two/last-two
+reservation model. Provider values and rule revision remain unchanged. The
+library documentation now distinguishes prefix bounds from private containment
+and describes the shipped file and print controls.
+
+Two failing regressions confirmed rejected Go and Split actions could silently
+cancel a pending import. The fix preserves the read on rejection while still
+canceling when the workspace actually changes. The print map also includes
+the legacy prefixed print-color property as a compatibility fallback. Nothing
+about the approved workspace or edition selection changed.

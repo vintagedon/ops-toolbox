@@ -21,7 +21,7 @@
   .subnet-print-results > section { margin-block-end: .75rem; }
   .subnet-print-results > section:first-child { break-inside: avoid; }
   .subnet-print-results .workbench-panel-body { padding: .5rem; }
-  .subnet-print-results figure svg { print-color-adjust: exact; }
+  .subnet-print-results figure svg { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .subnet-print-results figure [data-leaf-index] { fill: var(--color-accent-subtle); }
   .subnet-print-results figure [data-alternate="true"] { fill: var(--color-bg-surface); }
   .subnet-print-ledger { overflow: visible; border: 0; }

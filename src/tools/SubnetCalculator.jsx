@@ -135,8 +135,8 @@ export default function SubnetCalculator() {
   }
 
   function apply(action) {
-    cancelPendingLoad();
     const result = applyPlanAction(plan, action);
+    if (result.state !== plan) cancelPendingLoad();
     setActionError(result.error);
     setPlan(result.state);
     return result;
@@ -149,10 +149,10 @@ export default function SubnetCalculator() {
 
   function calculate(event) {
     event.preventDefault();
-    cancelPendingLoad();
     const result = applyPlanAction(plan, { type: 'reset', cidr: `${address}/${prefix}` });
     setInputError(result.error);
     if (!result.error) {
+      cancelPendingLoad();
       setPlan(result.state);
       setActionError(null);
       setJoinTarget(null);
