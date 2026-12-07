@@ -78,5 +78,5 @@ const editions={
 export default defineConfig({
   plugins:[editions,react()],
   base:'/',
-  test:{environment:'jsdom',globals:true,setupFiles:'./tests/setup.js',exclude:[...configDefaults.exclude,'tests/editions/releaseEditions.test.js']},
+  test:{environment:'jsdom',globals:true,setupFiles:'./tests/setup.js',exclude:[...configDefaults.exclude,'tests/editions/releaseEditions.test.js','tests/editions/subnetPlanner.test.js']},
 });

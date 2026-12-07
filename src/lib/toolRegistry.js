@@ -24,7 +24,7 @@ export const toolRegistry = [
   {
     id: 'subnet-calculator',
     name: 'Subnet Calculator',
-    description: 'IPv4 CIDR arithmetic — network, broadcast, host range, and mask calculations.',
+    description: 'Plan IPv4 subnets with Generic, AWS, Azure or GCP rules, an address map, and JSON, CSV, SVG and print.',
     path: 'subnet-calculator',
     category: 'Networking',
     icon: 'Network',

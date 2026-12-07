@@ -29,7 +29,10 @@ Utility modules with zero React dependencies. Computation modules transform inpu
 | `dnsClient.js` | Explicit Cloudflare lookup with a ten-second timeout, cancellation and stale-result suppression; loaded only by the connected DNS workspace |
 | `password.js` | Cryptographic password/passphrase generation (rejection sampling) with numeric padding bounded to 0–12 digits |
 | `secretBatch.js` | CSV serialization for generated secret batches |
-| `subnet.js` | IPv4 CIDR math, subnet info, and interactive tree model |
+| `subnet.js` | Strict decimal IPv4 parsing, canonical CIDR math, subnet info and legacy tree helpers |
+| `subnetProfiles.js` | Bundled dated generic/AWS/Azure/GCP-primary rules with separate private scope checks |
+| `subnetPlan.js` | Bounded immutable plan actions, leaf accounting, structural validation and one-step undo |
+| `subnetExports.js` | Atomic schema-v1 JSON loading and safe leaf CSV/self-contained SVG serialization |
 | `epochUtils.js` | Unix epoch ↔ human date conversion with timezone support |
 | `csvToJson.js` | CSV parsing wrapper (PapaParse) with delimiter detection |
 | `url-parser.js` | URL component extraction via native URL API |
@@ -95,3 +98,53 @@ and explicit built-artifact qualification; see tests/editions/README.md.
 | [Source Root](../README.md) | Parent directory |
 | [Tests](../../tests/lib/) | Unit tests for these modules |
 | [Tool Reference](../../docs/apps/tool-reference.md) | How tools use these functions |
+
+## Planner API
+
+`createPlan(cidr, profile)` preserves the entered CIDR and exposes `normalized`
+when its canonical spelling differs. Cloud creation rejects ranges outside one
+RFC1918 block; size-invalid leaves may remain for repair. `inspectPlan(state)`
+recomputes leaf errors and total/reserved/assignable counts. Invalid capacity is
+`null`, never a deployability or utilization claim.
+
+Provider prefix bounds and private containment are separate checks. The
+[Azure FAQ](https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-faq)
+documents /2 through /29. The
+[Google Cloud subnet guide](https://docs.cloud.google.com/vpc/docs/subnets)
+documents /4 through /29 before other validations, recommends /8 as a practical
+largest size, and reserves the first two and last two addresses of a primary IPv4
+range. Within the planner, a cloud plan's root must also fit inside one RFC1918
+block, so the broader provider-only prefix bounds are not valid private plans.
+
+`applyPlanAction(state, action)` returns `{ state, error, requiresConfirmation }`.
+Actions are `split`, `join`, `profile`, `note`, `select`, `undo`, and `reset`.
+Node actions use canonical CIDR `id`; `profile` uses `profile`; `note` uses `note`;
+`reset` uses `cidr` and an optional `profile`. A join with descendant notes requires
+`confirmed: true`; `confirmed: false` leaves the exact state unchanged. Split,
+join and profile actions replace the single undo snapshot; note/selection actions
+retain it. Undo restores the complete pre-action tree/profile/selection/input.
+Reset and successful JSON load establish a fresh baseline.
+
+JSON saves `schemaVersion: 1`, profile, rule revision/date, needsValidation and a
+root hierarchy of `{ network, prefix, note, children }`. Children are null or an
+ordered pair. Identity and counts are never taken from imported fields. Unknown
+schema/profile/revision or structural errors return the previous state unchanged.
+Known revisions are recalculated against current bundled rules; structurally
+valid invalid-profile work is preserved with leaf errors.
+
+The planner checks `assertImportSize(file.size)` before reading the selected
+file, decodes UTF-8 without replacing damaged bytes, and calls
+`importPlanJSON(text, previousState)`. Text parsing checks the 2 MiB UTF-8
+limit separately. Save uses compact JSON and the same byte budget so every
+successful Save can be loaded again. Imports check canonical saved size before
+replacing state. Metadata and normalized numbers may increase bytes, so an
+oversized canonical document fails atomically even if the raw input fits.
+If local notes make Save exceed 2 MiB, the planner shows an error asking the user
+to shorten them. No notes are truncated and no unloadable file is downloaded.
+
+The UI can save invalid plans as JSON. CSV, SVG and print are enabled only for
+valid plans. CSV neutralizes formula prefixes behind whitespace or control
+characters. SVG includes the full leaf ledger, notes and local styles without
+resource loads. Print uses the same validity check and paginates the full leaf
+table. The serializers do not read files or persist history. See
+[edition qualification](../../tests/editions/README.md) for browser coverage.

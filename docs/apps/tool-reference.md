@@ -65,9 +65,18 @@ and evidence. Later builds require their own qualification.
 | | |
 |---|---|
 | **Route** | `/subnet-calculator` |
-| **Source** | `src/tools/SubnetCalculator.jsx` + `src/lib/subnet.js` |
-| **Mode** | Local |
-| **Description** | IPv4 CIDR arithmetic with interactive subnet tree. Enter a CIDR block to see network address, broadcast, host range, subnet mask, and wildcard mask. The tree view supports splitting and joining subnets interactively. |
+| **Source** | `src/tools/SubnetCalculator.jsx`, `src/tools/subnet-planner/`, and `src/lib/subnet{,Plan,Profiles}.js` |
+| **Mode** | Local in both editions |
+| **Description** | Plan IPv4 subnets with Generic, AWS, Azure or GCP primary rules. Split and join blocks, annotate them, and select a subnet from the proportional map or table. Capacity separates total, reserved and assignable addresses. The cloud profiles cover standard private IPv4 within one RFC1918 block, without contacting a provider. |
+
+Use **Save JSON** to keep the whole plan (including annotated parents and
+invalid subnets). **Load JSON** replaces the workspace only after the selected
+file passes structure and size checks. Files are limited to 2 MiB. **Export
+CSV**, **Export SVG**, and **Print plan** are available when all leaves are
+valid under the current profile. The print view uses a paginated leaf ledger
+and includes the address map and rule revision. No entered data is persisted
+or sent off-device.
+
 
 ### CIDR Expander
 

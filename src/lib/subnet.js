@@ -15,11 +15,13 @@
 
 /** Convert dotted-quad string to uint32 */
 export function ipToUint32(ip) {
+  if (typeof ip !== 'string') throw new Error('Invalid IP: expected dotted decimal');
   const parts = ip.split('.');
   if (parts.length !== 4) throw new Error('Invalid IP: must have 4 octets');
   let n = 0;
   for (let i = 0; i < 4; i++) {
-    const octet = parseInt(parts[i], 10);
+    if (!/^[0-9]+$/.test(parts[i])) throw new Error('Invalid IP: complete decimal octets required');
+    const octet = Number(parts[i]);
     if (isNaN(octet) || octet < 0 || octet > 255) throw new Error('Invalid IP: octets must be 0-255');
     n = (n << 8) | octet;
   }
@@ -38,6 +40,10 @@ export function uint32ToIp(num) {
 
 /** Calculate subnet details from network (uint32) and prefix length */
 export function getSubnetInfo(network, prefix) {
+  if (!Number.isInteger(network) || network < 0 || network > 0xffffffff ||
+      !Number.isInteger(prefix) || prefix < 0 || prefix > 32) {
+    throw new Error('Invalid IPv4 network or prefix');
+  }
   // Build mask by shifting all-ones left; >>> 0 keeps it unsigned
   const mask = prefix === 0 ? 0 : (~0 << (32 - prefix)) >>> 0;
   const networkAddr = (network & mask) >>> 0;
@@ -75,13 +81,14 @@ export function getSubnetInfo(network, prefix) {
 /** Parse "10.0.0.0/16" into { network: uint32, prefix: number }, or null if invalid */
 export function parseCIDR(cidr) {
   if (!cidr || typeof cidr !== 'string') return null;
-  const parts = cidr.split('/');
+  const parts = cidr.trim().split('/');
   if (parts.length !== 2) return null;
   try {
     const network = ipToUint32(parts[0]);
-    const prefix = parseInt(parts[1], 10);
+    if (!/^[0-9]+$/.test(parts[1])) return null;
+    const prefix = Number(parts[1]);
     if (isNaN(prefix) || prefix < 0 || prefix > 32) return null;
-    return { network, prefix };
+    return { network: getSubnetInfo(network, prefix).network, prefix };
   } catch {
     return null;
   }
@@ -103,13 +110,15 @@ export function createRootNode(cidr) {
 /** Split a leaf node into two equal children (prefix + 1). Returns null if prefix >= 32. */
 export function splitSubnet(node) {
   if (node.prefix >= 32) return null;
+  const network = getSubnetInfo(node.network, node.prefix).network;
   const newPrefix = node.prefix + 1;
   const halfSize = Math.pow(2, 32 - newPrefix) >>> 0;
   return {
     ...node,
+    network,
     children: [
-      { network: node.network, prefix: newPrefix, color: null, note: '', children: null },
-      { network: (node.network + halfSize) >>> 0, prefix: newPrefix, color: null, note: '', children: null },
+      { network, prefix: newPrefix, color: null, note: '', children: null },
+      { network: (network + halfSize) >>> 0, prefix: newPrefix, color: null, note: '', children: null },
     ],
   };
 }

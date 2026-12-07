@@ -30,3 +30,17 @@ describe('CidrExpander', () => {
     expect(result.queryByRole('heading', { name: 'Summary' })).not.toBeInTheDocument();
   });
 });
+
+
+describe('CIDR Expander shared-math regressions', () => {
+  it('shows the canonical range for host-bit input', async () => {
+    render(<CidrExpander />);
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '255.255.255.255/30' } });
+    expect(await screen.findByText('255.255.255.252\n255.255.255.253\n255.255.255.254\n255.255.255.255', { exact: true, normalizer: value => value })).toBeInTheDocument();
+  });
+  it('rejects malformed prefixes visibly', async () => {
+    render(<CidrExpander />);
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '10.0.0.1/24x' } });
+    expect(await screen.findByText('Invalid CIDR format')).toBeInTheDocument();
+  });
+});
