@@ -1,10 +1,12 @@
 import { StrictMode } from 'react';
+import { setImmediate as nextTurn } from 'node:timers/promises';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import mermaid from 'mermaid';
 import elkLayouts from '@mermaid-js/layout-elk';
 import MermaidRenderer from '../../src/tools/mermaid-renderer/MermaidRenderer.jsx';
 import { getMermaidConfig } from '../../src/tools/mermaid-renderer/config.js';
+import * as renderPolicy from '../../src/lib/mermaidSourcePolicy';
 
 // Mock mermaid module
 vi.mock('mermaid', () => ({
@@ -183,6 +185,61 @@ describe('MermaidRenderer component', () => {
 });
 
 
+function finishOlderRequest(request, outcome) {
+  if (outcome === 'success') request.resolve({svg: '<svg data-testid="stale-output"></svg>'});
+  else request.reject(new Error('stale render failure'));
+}
+
+function expectExports(enabled) {
+  for (const title of ['Download SVG', 'Download PNG', 'Copy SVG']) {
+    const button = screen.getByTitle(title);
+    if (enabled) expect(button).toBeEnabled();
+    else expect(button).toBeDisabled();
+  }
+}
+
+describe('MermaidRenderer unmount safeguards', () => {
+  it.each(['success', 'rejection'])('ignores late %s after unmount', async outcome => {
+    await vi.dynamicImportSettled();
+    vi.clearAllMocks();
+    mockLocalStorage.getItem.mockImplementation(key => key === 'mermaid-layout' ? 'dagre' : null);
+    mermaid.parse.mockResolvedValue({diagramType: 'flowchart-v2', config: {}});
+    const pending = Promise.withResolvers();
+    mermaid.render.mockReturnValueOnce(pending.promise);
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const unhandled = [];
+    const recordRejection = reason => unhandled.push(reason);
+    process.on('unhandledRejection', recordRejection);
+    let write;
+    try {
+      const { unmount, container } = render(<MermaidRenderer />);
+      await act(async () => { await vi.dynamicImportSettled(); });
+      expect(mermaid.render).toHaveBeenCalledTimes(1);
+      expect(mermaid.render).toHaveReturnedWith(pending.promise);
+      const output = container.querySelector('.workbench-diagram-output');
+      expect(output).toBeInTheDocument();
+      unmount();
+      expect(output).not.toBeInTheDocument();
+      // A stale error handler could clear an already empty detached preview.
+      write = vi.spyOn(output, 'innerHTML', 'set');
+      await act(async () => {
+        finishOlderRequest(pending, outcome);
+        // Give Node a turn to report any unhandled rejection from the component.
+        await nextTurn();
+      });
+      expect(unhandled).toEqual([]);
+      expect(write).not.toHaveBeenCalled();
+      expect(output).toBeEmptyDOMElement();
+      expect(errors).not.toHaveBeenCalled();
+    } finally {
+      process.off('unhandledRejection', recordRejection);
+      write?.mockRestore();
+      errors.mockRestore();
+      pending.resolve(null);
+    }
+  });
+});
+
 describe('Mermaid render scheduling', () => {
   beforeEach(async () => {
     // A dynamic import can settle after fake timers: finish prior mounts before
@@ -346,5 +403,109 @@ describe('Mermaid render scheduling', () => {
     await advance(600);
     expect(mermaid.render).toHaveBeenCalledTimes(2);
     expect(mermaid.render.mock.calls[1][1]).toBe('flowchart TD\n A --> C');
+  });
+
+  it.each(['success', 'rejection'])('ignores superseded %s while the edited diagram is queued', async outcome => {
+    const older = Promise.withResolvers();
+    const newer = Promise.withResolvers();
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    mermaid.render.mockReturnValueOnce(older.promise).mockReturnValueOnce(newer.promise);
+    try {
+      const { container } = render(<MermaidRenderer />);
+      await advance(600);
+      expect(mermaid.render).toHaveBeenCalledTimes(1);
+      const editor = screen.getByRole('textbox', {name: 'Diagram source'});
+      const edited = 'flowchart TD\n A --> C';
+      fireEvent.change(editor, {target: {value: edited}});
+      await advance(300);
+      // The real policy serializes renders. Only the first has reached Mermaid.
+      expect(mermaid.render).toHaveBeenCalledTimes(1);
+      await act(async () => { finishOlderRequest(older, outcome); });
+      await advance(0);
+      expect(mermaid.render).toHaveBeenCalledTimes(2);
+      expect(mermaid.render.mock.calls[1][1]).toBe(edited);
+      expect(container.querySelector('.workbench-diagram-output')).toBeEmptyDOMElement();
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expectExports(false);
+
+      await act(async () => { newer.resolve({svg: '<svg data-testid="current-output"></svg>'}); });
+      await advance(0);
+      expect(screen.getByTestId('current-output')).toBeInTheDocument();
+      expect(screen.queryByTestId('stale-output')).not.toBeInTheDocument();
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expectExports(true);
+      expect(errors).not.toHaveBeenCalled();
+      expect(mermaid.initialize).toHaveBeenLastCalledWith(expect.objectContaining({
+        securityLevel: 'strict', startOnLoad: false,
+      }));
+    } finally {
+      older.resolve(null);
+      newer.resolve(null);
+      errors.mockRestore();
+    }
+  });
+
+  it.each(['success', 'rejection'])('keeps the newer theme preview after an older %s arrives last', async outcome => {
+    render(<MermaidRenderer />);
+    await advance(600);
+    expect(screen.getByTestId('diagram-output')).toBeInTheDocument();
+    const older = Promise.withResolvers();
+    const newer = Promise.withResolvers();
+    // Control completion above the queue for this pair only. Both requests
+    // have identical source, so a source comparison alone cannot protect B.
+    const request = vi.spyOn(renderPolicy, 'renderMermaidLocally')
+      .mockReturnValueOnce(older.promise).mockReturnValueOnce(newer.promise);
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      fireEvent.click(screen.getByTitle('Toggle Theme'));
+      await advance(0);
+      expect(request).toHaveBeenCalledTimes(1);
+      fireEvent.click(screen.getByTitle('Toggle Theme'));
+      await advance(0);
+      expect(request).toHaveBeenCalledTimes(2);
+      expect(request.mock.calls[0][2]).toBe(request.mock.calls[1][2]);
+      expect(request.mock.calls[0][1].theme).not.toBe(request.mock.calls[1][1].theme);
+      expectExports(false);
+      await act(async () => { newer.resolve({svg: '<svg data-testid="new-theme"></svg>'}); });
+      await advance(0);
+      const current = screen.getByTestId('new-theme');
+      expectExports(true);
+
+      await act(async () => { finishOlderRequest(older, outcome); });
+      await advance(0);
+      expect(screen.getByTestId('new-theme')).toBe(current);
+      expect(screen.queryByTestId('stale-output')).not.toBeInTheDocument();
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expectExports(true);
+      expect(errors).not.toHaveBeenCalled();
+    } finally {
+      request.mockRestore();
+      errors.mockRestore();
+      older.resolve(null);
+      newer.resolve(null);
+    }
+  });
+
+  it('reports a current render failure and disables exports of the previous preview', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      render(<MermaidRenderer />);
+      await advance(600);
+      expect(screen.getByTestId('diagram-output')).toBeInTheDocument();
+      expectExports(true);
+      const failure = new Error('intended current diagnostic');
+      mermaid.render.mockRejectedValueOnce(failure);
+      fireEvent.change(screen.getByRole('textbox', {name: 'Diagram source'}), {
+        target: {value: 'flowchart TD\n A --> C'},
+      });
+      await advance(600);
+      expect(screen.getByRole('alert')).toHaveTextContent(failure.message);
+      expect(screen.queryByTestId('diagram-output')).not.toBeInTheDocument();
+      expectExports(false);
+      expect(errors).toHaveBeenCalledTimes(1);
+      expect(errors).toHaveBeenCalledWith('Mermaid render error:', failure);
+    } finally {
+      errors.mockRestore();
+    }
   });
 });
