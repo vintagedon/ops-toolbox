@@ -34,7 +34,10 @@ node tests/editions/releaseEditions.test.js
 - All unexpected external requests are recorded at the raw browser request event and aborted by interception. A CSP block is not treated as proof of zero attempts. Service workers are disabled.
 - Representative local actions work: known subnet split/join, Unicode blank-line transform plus Apply/Undo, byte-exact bundled Doom banner, normal Markdown with an explicit navigation link, and a Mermaid flowchart with ordinary styling.
 - Hostile Markdown and Mermaid image/style fixtures cause zero automatic image/media/stylesheet/font requests after input, including same-origin requests. Markdown SVG image fragment/xlink fragment and Mermaid HTML background-fragment fixtures guard against accidentally loading the current document. Normal rendering must still work afterward. Remote links are preserved but never clicked.
-- Full-edition DNS performs no implicit or invalid-input query. A single explicit action sends the exact name/type with GET and displays a deterministic intercepted answer. A later blocked query reports failure, after which subnet, text and banner actions still work locally. The default run makes **no real provider connection**.
+- Full-edition DNS performs no implicit or invalid-input query: zero provider requests on opening, while typing and after invalid input; exactly one GET per valid submit, with retries, duplicates, wrong methods and any other external attempt failing the check. Only the exact `example.com` A request is answered with synthetic responses; deterministic modes never continue a provider request. A later blocked query reports failure, after which subnet, text and banner actions still work locally. The default run makes **no real provider connection**.
+- Full-edition DNS transitions are checked in the same page. Each case first establishes a visible `192.0.2.1` answer, submits again through a held response released by a bounded barrier, and verifies that the old answer, table and copy/download controls disappear while pending. Completed `Status 0` with empty `Answer`, `Status 3` NXDOMAIN and `Status 2` fixtures (each echoing `Question: [{name: "example.com", type: 1}]`) yield exact distinct statuses, a completed-query panel, no answer rows and byte-exact CSV downloads matching that query with no stale data.
+- Full-edition DNS failures show distinct alerts for HTTP 503 and an HTTP 200 response with a mismatched `Question` name. Neither leaves a completed query, table or exports. The cancellation case arms a `requestfailed` listener before clicking Cancel, verifies `net::ERR_ABORTED` for the held request, then releases the held success. The status must stay `Lookup cancelled.` with no table or exports until a fresh lookup succeeds.
+- Every deterministic DNS case ends on exactly its script. The counts asserted inside a case are read before the runner's final 400 ms observation pause, so after that pause the runner totals again: raw browser request events at the provider endpoint and intercepted attempts must both equal the scripted GET count (two for the explicit-action case, then six, four and three), every raw event must be the exact GET query, and any attempt beyond the script is aborted as `aborted-unscripted` and fails the case. A late retry therefore fails even when every visible outcome is correct. The opt-in real provider run keeps its own single check.
 
 ## Real DNS provider check
 
@@ -47,7 +50,38 @@ node tests/editions/releaseEditions.test.js --dns-online
 
 ## Release evidence still required
 
-This runner covers every route but only representative actions. A full action pass for all 25 local tools (or the current manifest's local inventory after later additions), visual/accessibility checks, downloads, DNS cancellation/deadline/stale-response behavior and Docker qualification remain separate release requirements. Record their evidence alongside this report. Unit/component tests cover the detailed DNS state machine; this runner does not duplicate them.
+This runner covers every route but only representative actions. A full action pass for all 25 local tools (or the current manifest's local inventory after later additions), visual/accessibility checks, downloads other than the DNS CSV, DNS deadline/stale-response behavior and Docker qualification remain separate release requirements. Record their evidence alongside this report. Unit/component tests cover the detailed DNS state machine; this runner does not duplicate them.
+
+## DNS negative controls
+
+Use disposable copies of the runner for the following checks. Keep the expected UI outcomes fixed and record which assertion fails in each copy.
+
+1. Return HTTP 503 in place of the empty reply. The expected empty status must fail to appear.
+2. Return the prior success in place of the malformed reply. The expected invalid-response alert must fail to appear.
+3. Simulate a skipped cancellation. In the cancellation case, replace the block from `const requestfailed =` through the first `heldSuccess.release();` inclusive with the following code. This replaces the Cancel click and the abort checks together.
+
+   ```js
+   const finished = page.waitForEvent('requestfinished', {
+     predicate: request => request.url() === expectedQuery,
+     timeout: 10_000,
+   });
+   heldSuccess.release();
+   await finished;
+   await page.getByRole('table', { name: 'DNS answers' }).waitFor();
+   result.completedBeforeAssertion = true;
+   ```
+
+   Require `completedBeforeAssertion: true` in the report and a failure at the unchanged `Lookup cancelled.` status assertion. A timeout waiting for the request or table invalidates this control.
+
+Run the unmodified candidate twice with fresh reports after the controls. Both runs must pass.
+
+The final provider total is sensitivity-checked with a late-retry control. In a disposable copy of this runner, leave every assertion of the cancellation recovery case unchanged and append directly after its final count check:
+
+```js
+await page.evaluate(url => { setTimeout(() => fetch(url).catch(() => {}), 70); }, expectedQuery);
+```
+
+The matching GET is issued 70 ms later, inside the final observation pause, after the three allowed requests; the rejected fetch is caught, so no other observation changes. Before the repair the runner recorded four intercepted GETs, the fourth `aborted-unscripted`, and still passed. The repaired runner must fail the same mutation for the extra attempt alone: raw 4 and intercepted 4 against 3 scripted GETs with one unscripted attempt, while every visible outcome stays correct. Focused copies may select the artifact identity and cancellation cases by name; the candidate itself is never filtered. Record the outcome of both copies.
 
 For spec 1.3 and later, route discovery follows the supplied manifests automatically. Update the subnet action selector/assertions when its UI changes, and add meaningful cloud-planning/export fixtures rather than weakening the existing split/join check. Run against each required archive/image surface; one passing pair does not qualify other packaging surfaces or production.
 
